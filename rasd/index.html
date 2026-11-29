@@ -182,6 +182,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   /* Approved special message (wording approved by the user, Nov 30 2026). Single editable string. */
   var SPECIAL_MESSAGE_DEFAULT = 'حفاظاً على درجات طلابك، احتفظ بمفتاح الدخول ولا تشاركه مع أحد، وخذ نسخة احتياطية من بياناتك بانتظام.';
+  var SPECIAL_MESSAGE2_DEFAULT = 'عند رصد درجات الطلاب استخدم نفس الجهاز ( محمول أو كمبيوتر ) حتى لا تفقد ما تم إنجازه';
 
   /* Letter grades (Omani scale). DRAFT: bands applied to the CA percentage — pending user confirmation. */
   var LETTER_GRADES = [
@@ -303,7 +304,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         schoolName: '',
         directorate: '',
         semesterLabel: '',
-        specialMessage: SPECIAL_MESSAGE_DEFAULT
+        specialMessage: SPECIAL_MESSAGE_DEFAULT,
+        specialMessage2: SPECIAL_MESSAGE2_DEFAULT
       },
       classes: [],
       archives: [],
@@ -567,6 +569,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     APP_VERSION: APP_VERSION,
     STORAGE_KEY: STORAGE_KEY,
     SPECIAL_MESSAGE_DEFAULT: SPECIAL_MESSAGE_DEFAULT,
+    SPECIAL_MESSAGE2_DEFAULT: SPECIAL_MESSAGE2_DEFAULT,
     LETTER_GRADES: LETTER_GRADES,
     GRADE_STRUCTURES: GRADE_STRUCTURES,
     DESCRIPTOR_BANDS: DESCRIPTOR_BANDS,
@@ -657,6 +660,7 @@ var STR = {
   setSchool: { ar: 'اسم المدرسة', en: 'School name' },
   setDirectorate: { ar: 'المديرية / المحافظة التعليمية', en: 'Directorate / governorate' },
   setSemester: { ar: 'بيان الفصل (مثال: العام الدراسي 2026/2027)', en: 'Semester label (e.g. 2026/2027)' },
+  setMsg2: { ar: 'رسالة تذكيرية ثانية', en: 'Second reminder message' },
   setMsg: { ar: 'الرسالة التذكيرية', en: 'Reminder message' },
   setLang: { ar: 'لغة الواجهة / Interface language', en: 'Interface language / لغة الواجهة' },
   archiveBtn: { ar: 'أرشفة الفصل الدراسي الحالي', en: 'Archive current semester' },
@@ -746,6 +750,7 @@ function render() {
   if (VIEW.archiveId) h += '<span class="ro-badge">' + esc(t('readOnly')) + '</span> <button class="btn small ghost" id="btnExitArchive">' + esc(t('back')) + '</button>';
   h += '</div>';
   h += '<div class="msg-bar">' + esc(S.settings.specialMessage || C.SPECIAL_MESSAGE_DEFAULT) + '</div>';
+  h += '<div class="msg-bar">' + esc(S.settings.specialMessage2 || C.SPECIAL_MESSAGE2_DEFAULT) + '</div>';
   if (!storageOk) h += '<div class="warn-bar">' + esc(t('storageWarn')) + '</div>';
   else {
     var hasStudents = S.classes.some(function (c) { return c.students.length; });
@@ -1171,6 +1176,7 @@ function renderSettings(v) {
   h += fld('setDirectorate', 'setDirectorate', S.settings.directorate);
   h += fld('setSemester', 'setSemester', S.settings.semesterLabel);
   h += '<label class="lb">' + esc(t('setMsg')) + '<textarea id="setMsg" rows="2">' + esc(S.settings.specialMessage || '') + '</textarea></label>';
+  h += '<label class="lb">' + esc(t('setMsg2')) + '<textarea id="setMsg2" rows="2">' + esc(S.settings.specialMessage2 || C.SPECIAL_MESSAGE2_DEFAULT) + '</textarea></label>';
   if (!ro) h += '<button class="btn" id="btnSaveSettings">' + esc(t('save')) + '</button>';
   h += '</div></section>';
   h += '<section class="card"><h3>' + esc(t('archivesTitle')) + '</h3>';
@@ -1204,6 +1210,7 @@ function renderSettings(v) {
       S.settings[key] = document.getElementById(id).value.trim();
     });
     S.settings.specialMessage = document.getElementById('setMsg').value.trim() || C.SPECIAL_MESSAGE_DEFAULT;
+    S.settings.specialMessage2 = document.getElementById('setMsg2').value.trim() || C.SPECIAL_MESSAGE2_DEFAULT;
     save(); render();
   };
   var ba = document.getElementById('btnArchive');
