@@ -1,6 +1,6 @@
 /* رصد درجات طلابي — offline cache (all data stays on device). Network first so updates arrive; cache is the offline fallback. */
-var CACHE = 'rasd-v102';
-var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+var CACHE = 'rasd-v103';
+var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './pdf.worker.min.js'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return Promise.all(FILES.map(function (f) {
