@@ -608,11 +608,13 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var APP_VERSION = '1.1.1';
+  var APP_VERSION = '1.1.2';
   var STORAGE_KEY = 'rasd-darajat-v1';
 
   /* Approved special message (wording approved by the user, Nov 30 2026). Single editable string. */
   var SPECIAL_MESSAGE_DEFAULT = 'حفاظاً على درجات طلابك، احتفظ بمفتاح الدخول ولا تشاركه مع أحد، وخذ نسخة احتياطية من بياناتك بانتظام.';
+  var SPECIAL_MESSAGE_EN = 'To protect your students\' grades, keep your access key private, do not share it with anyone, and take a backup of your data regularly.';
+  var SPECIAL_MESSAGE2_EN = 'When recording student marks, use the same device (mobile or computer) so you do not lose what you have done.';
   var SPECIAL_MESSAGE2_DEFAULT = 'عند رصد درجات الطلاب استخدم نفس الجهاز ( محمول أو كمبيوتر ) حتى لا تفقد ما تم إنجازه';
 
   /* Letter grades (Omani scale). DRAFT: bands applied to the CA percentage — pending user confirmation. */
@@ -742,7 +744,8 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
     return {
       version: APP_VERSION,
       settings: {
-        lang: 'ar',
+        lang: 'en',
+        langMigrated: true,
         structureId: 'g5s1',
         teacherName: 'ياسر حسن',
         schoolName: '',
@@ -1136,6 +1139,8 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
     STORAGE_KEY: STORAGE_KEY,
     SPECIAL_MESSAGE_DEFAULT: SPECIAL_MESSAGE_DEFAULT,
     SPECIAL_MESSAGE2_DEFAULT: SPECIAL_MESSAGE2_DEFAULT,
+    SPECIAL_MESSAGE_EN: SPECIAL_MESSAGE_EN,
+    SPECIAL_MESSAGE2_EN: SPECIAL_MESSAGE2_EN,
     LETTER_GRADES: LETTER_GRADES,
     GRADE_STRUCTURES: GRADE_STRUCTURES,
     DESCRIPTOR_BANDS: DESCRIPTOR_BANDS,
@@ -1295,7 +1300,12 @@ function save() {
 function load() {
   try {
     var raw = localStorage.getItem(C.STORAGE_KEY);
-    if (raw) { S = JSON.parse(raw); return; }
+    if (raw) {
+      S = JSON.parse(raw);
+      /* v1.1.2: English by default; one-time switch for data saved before. Arabic toggle still available. */
+      if (!S.settings.langMigrated) { S.settings.lang = 'en'; S.settings.langMigrated = true; }
+      return;
+    }
   } catch (e) { storageOk = false; }
   S = C.createDefaultState();
 }
@@ -1340,8 +1350,12 @@ function render() {
   if (!VIEW.archiveId) h += '<button class="btn small" id="btnAddClass">' + esc(t('addClass')) + '</button>';
   if (VIEW.archiveId) h += '<span class="ro-badge">' + esc(t('readOnly')) + '</span> <button class="btn small ghost" id="btnExitArchive">' + esc(t('back')) + '</button>';
   h += '</div>';
-  h += '<div class="msg-bar">' + esc(S.settings.specialMessage || C.SPECIAL_MESSAGE_DEFAULT) + '</div>';
-  h += '<div class="msg-bar">' + esc(S.settings.specialMessage2 || C.SPECIAL_MESSAGE2_DEFAULT) + '</div>';
+  function noticeText(cur, defAr, defEn) {
+    cur = cur || defAr;
+    return (lang() === 'en' && cur === defAr) ? defEn : cur;
+  }
+  h += '<div class="msg-bar">' + esc(noticeText(S.settings.specialMessage, C.SPECIAL_MESSAGE_DEFAULT, C.SPECIAL_MESSAGE_EN)) + '</div>';
+  h += '<div class="msg-bar">' + esc(noticeText(S.settings.specialMessage2, C.SPECIAL_MESSAGE2_DEFAULT, C.SPECIAL_MESSAGE2_EN)) + '</div>';
   var endDate = S.settings.semesterEnd ? new Date(S.settings.semesterEnd + 'T23:59:59') : null;
   var daysLeft = endDate ? Math.ceil((endDate.getTime() - Date.now()) / 864e5) : null;
   h += '<div class="msg-bar semester">' + esc(t('noticeSemester')) + (endDate ? ' (' + esc(S.settings.semesterEnd) + ')' : '') + '</div>';
