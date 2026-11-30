@@ -608,7 +608,7 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var APP_VERSION = '1.1.0';
+  var APP_VERSION = '1.1.1';
   var STORAGE_KEY = 'rasd-darajat-v1';
 
   /* Approved special message (wording approved by the user, Nov 30 2026). Single editable string. */
@@ -633,17 +633,17 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
       total: 100,
       caTotal: 60,
       components: [
-        { id: 'presentations',     ar: 'العروض والتقديم',              en: 'Presentations',            max: 5,  group: 'ca' },
-        { id: 'interacting',       ar: 'التفاعل والمشاركة',            en: 'Interacting',              max: 10, group: 'ca' },
-        { id: 'reading',           ar: 'القراءة (فهم المقروء)',         en: 'Reading comprehension',    max: 10, group: 'ca' },
-        { id: 'writing_sentences', ar: 'كتابة الجمل',                  en: 'Writing sentences',        max: 5,  group: 'ca' },
-        { id: 'writing_texts',     ar: 'كتابة النصوص القصيرة',          en: 'Writing short texts',      max: 5,  group: 'ca' },
-        { id: 'grammar_vocab',     ar: 'القواعد والمفردات',            en: 'Grammar & Vocabulary',     max: 5,  group: 'ca' },
-        { id: 'test_listening',    ar: 'اختبار قصير: الاستماع',         en: 'Short test: Listening',    max: 5,  group: 'test' },
-        { id: 'test_reading',      ar: 'اختبار قصير: القراءة',          en: 'Short test: Reading',      max: 5,  group: 'test' },
-        { id: 'test_grammar',      ar: 'اختبار قصير: القواعد والمفردات', en: 'Short test: Grammar/Vocab', max: 5,  group: 'test' },
-        { id: 'test_writing',      ar: 'اختبار قصير: الكتابة',          en: 'Short test: Writing',      max: 5,  group: 'test' },
-        { id: 'semtest',           ar: 'اختبار الفصل الدراسي',          en: 'Semester test',            max: 40, group: 'sem' }
+        { id: 'test_listening',    ar: 'اختبار قصير 1: الاستماع',       en: 'CLT1 Listening',                 max: 5,  group: 'test' },
+        { id: 'test_reading',      ar: 'اختبار قصير 1: القراءة',        en: 'CLT1 Reading',                   max: 5,  group: 'test' },
+        { id: 'test_grammar',      ar: 'اختبار قصير 2: القواعد والمفردات', en: 'CLT2 GRM/VCB',                max: 5,  group: 'test' },
+        { id: 'test_writing',      ar: 'اختبار قصير 2: الكتابة',        en: 'CLT2 Writing',                   max: 5,  group: 'test' },
+        { id: 'presentations',     ar: 'التحدث: العروض والتقديم',       en: 'Speaking: Presentations',        max: 5,  group: 'ca' },
+        { id: 'interacting',       ar: 'التحدث: التفاعل مع الآخرين',    en: 'Speaking: Interacting',          max: 10, group: 'ca' },
+        { id: 'reading',           ar: 'القراءة (فهم المقروء)',          en: 'Reading',                        max: 10, group: 'ca' },
+        { id: 'writing_sentences', ar: 'الكتابة: الجمل',                en: 'Writing: Sentences',             max: 5,  group: 'ca' },
+        { id: 'writing_texts',     ar: 'الكتابة: النصوص القصيرة',       en: 'Writing: Short texts',           max: 5,  group: 'ca' },
+        { id: 'grammar_vocab',     ar: 'القواعد والمفردات',             en: 'G/V (Grammar & Vocabulary)',     max: 5,  group: 'ca' },
+        { id: 'semtest',           ar: 'اختبار الفصل الدراسي',          en: 'Semester Test',                  max: 40, group: 'sem' }
       ]
     }
   };
@@ -832,7 +832,7 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
 
   /* ---------- Excel (SheetJS AOA builders; run in browser and node) ---------- */
 
-  function compLabel(c, lang) { return lang === 'en' ? c.en : c.ar; }
+  function compLabel(c, lang) { return lang === 'ar' ? c.ar : c.en; }
 
   function buildTemplateAOA(structure, lang) {
     var header = [(lang === 'en' ? 'No.' : 'م'), (lang === 'en' ? 'Student name' : 'اسم الطالب')];
@@ -843,14 +843,13 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
   }
 
   function buildRegisterAOA(cls, structure, settings, lang) {
-    var ar = lang !== 'en';
+    var ar = false;
     var title = 'Continuous Assessment Grade Record — English Language';
     var meta = ['School: ' + (settings.schoolName || '………………'), 'Class: ' + cls.name,
          structure.label.en + (settings.semesterLabel ? ' — ' + settings.semesterLabel : ''), 'Teacher: ' + settings.teacherName];
     var header = [(ar ? 'م' : 'No.'), (ar ? 'اسم الطالب' : 'Student name')];
     structure.components.forEach(function (c) { header.push(compLabel(c, lang) + ' (' + c.max + ')'); });
-    header.push(ar ? 'المجموع (' + structure.total + ')' : 'Total (' + structure.total + ')',
-                ar ? 'التقدير' : 'Grade', ar ? 'النسبة %' : '%');
+    header.push('Total (' + structure.total + ')', 'Grade', '%');
     var rows = [[title], meta, [], header];
     cls.students.forEach(function (s, i) {
       var row = [i + 1, s.name];
@@ -859,7 +858,7 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
         row.push(typeof v === 'number' ? v : '');
       });
       var t = studentTotal(s, structure), p = studentPct(s, structure), g = letterFor(p);
-      row.push(t === null ? '' : t, g ? (ar ? g.ar + ' (' + g.letter + ')' : g.letter) : '', p === null ? '' : p);
+      row.push(t === null ? '' : t, g ? g.en + ' (' + g.letter + ')' : '', p === null ? '' : p);
       rows.push(row);
     });
     var avg = classAverage(cls, structure);
@@ -886,46 +885,46 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
     var showSignatures = opts.signatures !== false;
     var school = settings.schoolName || '…………………………';
     var directorate = settings.directorate || '…………………………';
-    var sem = settings.semesterLabel || structure.label.en;
-    var thStyle = 'border:1px solid #444;background:#e8eef5;padding:4px 6px;font-size:11pt;text-align:center;';
-    var tdStyle = 'border:1px solid #444;padding:3px 6px;font-size:11pt;text-align:center;';
+    var sem = settings.semesterLabel || '';
+    var thStyle = 'border:1px solid #444;background:#e8eef5;padding:4px 6px;font-size:10pt;text-align:center;';
+    var tdStyle = 'border:1px solid #444;padding:3px 6px;font-size:10pt;text-align:center;';
     var html = '';
-    html += '<div style="font-family:\'Traditional Arabic\',\'Simplified Arabic\',Tahoma,Arial;direction:rtl;text-align:right;color:#000;">';
+    html += '<div style="font-family:Calibri,Arial,Tahoma,sans-serif;direction:ltr;text-align:left;color:#000;">';
     if (showHeader) html += '<table style="width:100%;border:none;margin-bottom:6pt;"><tr>' +
-      '<td style="border:none;text-align:right;font-size:12pt;">Sultanate of Oman<br/>' + esc(directorate) + '<br/>' + esc(school) + '</td>' +
+      '<td style="border:none;text-align:left;font-size:12pt;">Sultanate of Oman<br/>' + esc(directorate) + '<br/>' + esc(school) + '</td>' +
       '<td style="border:none;text-align:center;font-size:14pt;font-weight:bold;">Continuous Assessment Grade Record<br/>English Language</td>' +
-      '<td style="border:none;text-align:left;font-size:12pt;">' + esc(structure.label.en) + '<br/>' + esc(sem) + '<br/>Class: ' + esc(cls.name) + '</td>' +
+      '<td style="border:none;text-align:right;font-size:12pt;">' + esc(structure.label.en) + (sem ? '<br/>' + esc(sem) : '') + '<br/>Class: ' + esc(cls.name) + '</td>' +
       '</tr></table>';
     if (!showHeader) html += '<p style="font-size:11pt;margin:0 0 4pt;">Continuous Assessment Grade Record — English Language — Class: ' + esc(cls.name) + ' (cont.)</p>';
-    html += '<table style="width:100%;border-collapse:collapse;" dir="rtl"><thead><tr>';
-    html += '<th style="' + thStyle + '">م</th><th style="' + thStyle + '">اسم الطالب</th>';
+    html += '<table style="width:100%;border-collapse:collapse;" dir="ltr"><thead><tr>';
+    html += '<th style="' + thStyle + '">No</th><th style="' + thStyle + 'min-width:150pt;">Student Name</th>';
     structure.components.forEach(function (c) {
-      html += '<th style="' + thStyle + '">' + esc(c.ar) + '<br/>(' + c.max + ')</th>';
+      html += '<th style="' + thStyle + '">' + esc(c.en) + '<br/>(' + c.max + ')</th>';
     });
-    html += '<th style="' + thStyle + '">المجموع<br/>(' + structure.total + ')</th><th style="' + thStyle + '">التقدير</th><th style="' + thStyle + '">النسبة %</th>';
+    html += '<th style="' + thStyle + '">Total<br/>(' + structure.total + ')</th><th style="' + thStyle + '">Grade</th><th style="' + thStyle + '">%</th>';
     html += '</tr></thead><tbody>';
     cls.students.slice(from, to).forEach(function (s, i0) {
       var i = from + i0;
       html += '<tr><td style="' + tdStyle + '">' + (i + 1) + '</td>' +
-        '<td style="' + tdStyle + 'text-align:right;">' + esc(s.name) + '</td>';
+        '<td style="' + tdStyle + 'text-align:left;min-width:150pt;white-space:nowrap;" dir="auto">' + esc(s.name) + '</td>';
       structure.components.forEach(function (c) {
         var v = s.marks[c.id];
         html += '<td style="' + tdStyle + '">' + (typeof v === 'number' ? v : '—') + '</td>';
       });
       var t = studentTotal(s, structure), p = studentPct(s, structure), g = letterFor(p);
       html += '<td style="' + tdStyle + 'font-weight:bold;">' + (t === null ? '—' : t) + '</td>' +
-        '<td style="' + tdStyle + '">' + (g ? esc(g.ar) + ' (' + g.letter + ')' : '—') + '</td>' +
+        '<td style="' + tdStyle + '">' + (g ? esc(g.en) + ' (' + g.letter + ')' : '—') + '</td>' +
         '<td style="' + tdStyle + '">' + (p === null ? '—' : p) + '</td></tr>';
     });
     html += '</tbody></table>';
     if (showSummary) {
       var avg = classAverage(cls, structure);
-      html += '<p style="font-size:12pt;">متوسط الصف: ' + (avg === null ? '—' : avg + '%') + '</p>';
+      html += '<p style="font-size:12pt;">Class average: ' + (avg === null ? '—' : avg + '%') + '</p>';
     }
     if (showSignatures) {
       html += '<table style="width:100%;border:none;margin-top:18pt;"><tr>' +
-        '<td style="border:none;text-align:right;font-size:12pt;">معلم المادة: ' + esc(settings.teacherName) + '<br/><br/>التوقيع: …………………………</td>' +
-        '<td style="border:none;text-align:left;font-size:12pt;">التاريخ: …… / …… / …………<br/><br/>يعتمد: …………………………</td>' +
+        '<td style="border:none;text-align:left;font-size:12pt;">Teacher: ' + esc(settings.teacherName) + '<br/><br/>Signature: …………………………</td>' +
+        '<td style="border:none;text-align:right;font-size:12pt;">Date: …… / …… / …………<br/><br/>Approved by: …………………………</td>' +
         '</tr></table>';
     }
     html += '</div>';
@@ -939,7 +938,7 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
       '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom>' +
       '<w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->' +
       '<style>@page{size:A4 landscape;margin:1.5cm;}</style></head>' +
-      '<body dir="rtl">' + buildReportHTML(cls, structure, settings) + '</body></html>';
+      '<body dir="ltr">' + buildReportHTML(cls, structure, settings) + '</body></html>';
   }
 
   /* ---------- Excel import (XLSX passed in; works in browser and node) ----------
@@ -1458,7 +1457,7 @@ function renderRegister(v) {
   h += '<span class="stat">' + esc(t('studentCount')) + ': <b>' + cls.students.length + '</b></span>';
   h += '<span class="stat">' + esc(t('average')) + ': <b>' + (avg === null ? '—' : avg + '%') + '</b></span>';
   h += '</div>';
-  h += '<div class="tbl-wrap"><table class="reg"><thead><tr><th class="num">م</th><th class="nm">' + (lang() === 'en' ? 'Student' : 'اسم الطالب') + '</th>';
+  h += '<div class="tbl-wrap"><table class="reg"><thead><tr><th class="num">' + (lang() === 'en' ? 'No' : 'م') + '</th><th class="nm">' + (lang() === 'en' ? 'Student' : 'اسم الطالب') + '</th>';
   st.components.forEach(function (c) {
     h += '<th title="' + esc(compL(c)) + '">' + esc(compL(c)) + '<br/><small>(' + c.max + ')</small></th>';
   });
@@ -1773,29 +1772,29 @@ function buildStudentCardHTML(s, cls, st) {
   var tot = C.studentTotal(s, st), p = C.studentPct(s, st), g = C.letterFor(p);
   var thS = 'border:1px solid #444;background:#e8eef5;padding:5px 8px;font-size:12pt;';
   var tdS = 'border:1px solid #444;padding:4px 8px;font-size:12pt;';
-  var h = '<div style="font-family:\'Traditional Arabic\',Tahoma,Arial;direction:rtl;text-align:right;">';
+  var h = '<div style="font-family:Calibri,Arial,Tahoma,sans-serif;direction:ltr;text-align:left;">';
   h += '<h2 style="text-align:center;font-size:16pt;">Continuous Assessment Student Card — English Language</h2>';
   h += '<p style="font-size:12pt;">School: ' + esc(S.settings.schoolName || '…………………………') +
     ' &nbsp;|&nbsp; Class: ' + esc(cls.name) +
     ' &nbsp;|&nbsp; ' + esc(st.label.en) + (S.settings.semesterLabel ? ' — ' + esc(S.settings.semesterLabel) : '') + '</p>';
-  h += '<p style="font-size:14pt;font-weight:bold;">Student name: ' + esc(s.name) + '</p>';
-  h += '<table style="width:100%;border-collapse:collapse;" dir="rtl"><thead><tr>' +
-    '<th style="' + thS + '">المكوّن</th><th style="' + thS + '">الدرجة</th><th style="' + thS + '">من</th><th style="' + thS + '">وصف المستوى</th></tr></thead><tbody>';
+  h += '<p style="font-size:14pt;font-weight:bold;">Student name: <span dir="auto">' + esc(s.name) + '</span></p>';
+  h += '<table style="width:100%;border-collapse:collapse;" dir="ltr"><thead><tr>' +
+    '<th style="' + thS + '">Component</th><th style="' + thS + '">Mark</th><th style="' + thS + '">Out of</th><th style="' + thS + '">Level descriptor</th></tr></thead><tbody>';
   st.components.forEach(function (c) {
     var val = s.marks[c.id];
-    var d = C.descriptorFor(c.id, typeof val === 'number' ? val : null, c.max, S.descriptorOverrides, 'ar');
-    h += '<tr><td style="' + tdS + '">' + esc(c.ar) + '</td>' +
+    var d = C.descriptorFor(c.id, typeof val === 'number' ? val : null, c.max, S.descriptorOverrides, 'en');
+    h += '<tr><td style="' + tdS + '">' + esc(c.en) + '</td>' +
       '<td style="' + tdS + 'text-align:center;font-weight:bold;">' + (typeof val === 'number' ? val : '—') + '</td>' +
       '<td style="' + tdS + 'text-align:center;">' + c.max + '</td>' +
       '<td style="' + tdS + '">' + esc(d.text) + '</td></tr>';
   });
-  h += '<tr><td style="' + tdS + 'font-weight:bold;">المجموع</td>' +
+  h += '<tr><td style="' + tdS + 'font-weight:bold;">Total</td>' +
     '<td style="' + tdS + 'text-align:center;font-weight:bold;">' + (tot === null ? '—' : tot) + '</td>' +
     '<td style="' + tdS + 'text-align:center;font-weight:bold;">' + C.studentDenom(s, st) + '</td>' +
-    '<td style="' + tdS + '">التقدير: ' + (g ? esc(g.ar) + ' (' + g.letter + ')' : '—') + ' — النسبة: ' + (p === null ? '—' : p + '%') + '</td></tr>';
+    '<td style="' + tdS + '">Grade: ' + (g ? esc(g.en) + ' (' + g.letter + ')' : '—') + ' — Percentage: ' + (p === null ? '—' : p + '%') + '</td></tr>';
   h += '</tbody></table>';
-  h += '<p style="font-size:12pt;margin-top:16pt;">معلم المادة: ' + esc(S.settings.teacherName) +
-    ' &nbsp;&nbsp;&nbsp; التوقيع: ………………………… &nbsp;&nbsp;&nbsp; التاريخ: …… / …… / …………</p>';
+  h += '<p style="font-size:12pt;margin-top:16pt;">Teacher: ' + esc(S.settings.teacherName) +
+    ' &nbsp;&nbsp;&nbsp; Signature: ………………………… &nbsp;&nbsp;&nbsp; Date: …… / …… / …………</p>';
   h += '</div>';
   return h;
 }
@@ -1966,7 +1965,7 @@ function downloadBlob(blob, filename) {
 }
 
 function downloadTemplate() {
-  var aoa = C.buildTemplateAOA(structure(), lang());
+  var aoa = C.buildTemplateAOA(structure(), 'en');
   var wb = XLSX.utils.book_new();
   wb.Workbook = { Views: [{ RTL: lang() !== 'en' }] };
   var ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -1976,11 +1975,11 @@ function downloadTemplate() {
 }
 
 function exportExcel(cls) {
-  var aoa = C.buildRegisterAOA(cls, structure(), S.settings, lang());
+  var aoa = C.buildRegisterAOA(cls, structure(), S.settings, 'en');
   var wb = XLSX.utils.book_new();
   wb.Workbook = { Views: [{ RTL: lang() !== 'en' }] };
   var ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = [{ wch: 5 }, { wch: 30 }].concat(structure().components.map(function () { return { wch: 14 }; })).concat([{ wch: 10 }, { wch: 9 }, { wch: 16 }]);
+  ws['!cols'] = [{ wch: 5 }, { wch: 38 }].concat(structure().components.map(function () { return { wch: 14 }; })).concat([{ wch: 10 }, { wch: 9 }, { wch: 16 }]);
   ws['!merges'] = [
     { s: { r: 0, c: 0 }, e: { r: 0, c: 13 } },
     { s: { r: 1, c: 0 }, e: { r: 1, c: 3 } },
@@ -2148,6 +2147,7 @@ function boot() {
     S.settings.semesterEnd = soon.toISOString().slice(0, 10); save();
   }
   if (hash === '#demo-settings') VIEW.tab = 'settings';
+  if (hash === '#demo-en') S.settings.lang = 'en';
   render();
   if (hash === '#test-pdfimport' && window.__TEST_PDF_B64) {
     try {
