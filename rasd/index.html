@@ -608,7 +608,7 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var APP_VERSION = '1.1.2';
+  var APP_VERSION = '1.2.1';
   var STORAGE_KEY = 'rasd-darajat-v1';
 
   /* Approved special message (wording approved by the user, Nov 30 2026). Single editable string. */
@@ -658,6 +658,38 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
       label: { ar: 'الصف ' + names[g] + ' — الفصل الدراسي الأول', en: 'Grade ' + g + ' — Semester 1' },
       total: base.total, caTotal: base.caTotal,
       components: base.components.map(function (x) { return Object.assign({}, x); })
+    };
+  });
+
+  /* Grades 10-12: OFFICIAL distribution from the teacher's handbook pages (Nov 30 2026).
+     G10/G11: CA 40 (Speaking 10+10, Reading 5, Writing 5+5, G/V 5) + semester test 60 = 100.
+     G12 core: CA 30 only (Speaking 5+10, Reading 5, Writing 5+5); no semester row shown. */
+  var AR_GRADE = { 10: 'العاشر', 11: 'الحادي عشر', 12: 'الثاني عشر' };
+  function oldComps(g) {
+    var hi = g < 12;
+    var list = [
+      { id: 'presentations', ar: 'التحدث: العروض والتقديم', en: 'Speaking: Can give presentations', max: hi ? 10 : 5, group: 'ca' },
+      { id: 'interacting', ar: 'التحدث: التفاعل مع الآخرين', en: 'Speaking: Can interact with others', max: 10, group: 'ca' },
+      { id: 'reading', ar: 'القراءة: فهم أنواع متنوعة من النصوص', en: 'Reading: Can understand a variety of written texts', max: 5, group: 'ca' }
+    ];
+    if (hi) {
+      list.push({ id: 'writing_info', ar: 'الكتابة: نصوص تقدم معلومات', en: 'Writing: Can write texts to provide information', max: 5, group: 'ca' });
+      list.push({ id: 'writing_letters', ar: 'الكتابة: الرسائل والبريد الإلكتروني', en: 'Writing: Can write and respond to letters and emails', max: 5, group: 'ca' });
+      list.push({ id: 'grammar_vocab', ar: 'القواعد والمفردات', en: 'G/V: Can understand and use grammar and vocabulary', max: 5, group: 'ca' });
+      list.push({ id: 'semtest', ar: 'اختبار الفصل الدراسي', en: 'Semester Test', max: 60, group: 'sem' });
+    } else {
+      list.push({ id: 'writing_stories', ar: 'الكتابة: القصص وسرد أحداث الماضي', en: 'Writing: Can write stories and narrate events in the past', max: 5, group: 'ca' });
+      list.push({ id: 'writing_opinions', ar: 'الكتابة: نصوص تعبر عن الرأي وتبرره', en: 'Writing: Can write texts that express and justify opinions', max: 5, group: 'ca' });
+    }
+    return list;
+  }
+  [10, 11, 12].forEach(function (g) {
+    GRADE_STRUCTURES['g' + g + 's1'] = {
+      id: 'g' + g + 's1',
+      label: { ar: 'الصف ' + AR_GRADE[g] + (g === 10 ? '' : ' (أساسي)') + ' — الفصل الدراسي الأول', en: 'Grade ' + g + (g === 10 ? '' : " 'Core'") + ' — Semester 1' },
+      total: g < 12 ? 100 : 30,
+      caTotal: g < 12 ? 40 : 30,
+      components: oldComps(g)
     };
   });
 
@@ -740,13 +772,13 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
     return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
   }
 
-  function createDefaultState() {
+  function createDefaultState(group) {
     return {
       version: APP_VERSION,
       settings: {
         lang: 'en',
         langMigrated: true,
-        structureId: 'g5s1',
+        structureId: group === '12' ? 'g12s1' : (group === '10-11' ? 'g10s1' : 'g5s1'),
         teacherName: 'ياسر حسن',
         schoolName: '',
         directorate: '',
@@ -807,6 +839,7 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
   }
 
   /* Descriptor for a mark: override first, then band default. Empty mark = not assessed. */
+  var BAND_ALIAS = { writing_info: 'writing_texts', writing_letters: 'writing_texts', writing_stories: 'writing_texts', writing_opinions: 'writing_texts' };
   function descriptorFor(compId, mark, max, overrides, lang) {
     overrides = overrides || {};
     if (mark === null || mark === undefined || mark === '' || isNaN(mark)) {
@@ -814,7 +847,7 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
     }
     var ov = overrides[compId] && overrides[compId][String(mark)];
     if (ov) return { text: ov, source: 'override' };
-    var bands = DESCRIPTOR_BANDS[compId] || [];
+    var bands = DESCRIPTOR_BANDS[compId] || DESCRIPTOR_BANDS[BAND_ALIAS[compId]] || [];
     var ratio = max > 0 ? mark / max : 0;
     for (var i = 0; i < bands.length; i++) {
       if (ratio >= bands[i].min) {
@@ -889,8 +922,8 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
     var school = settings.schoolName || '…………………………';
     var directorate = settings.directorate || '…………………………';
     var sem = settings.semesterLabel || '';
-    var thStyle = 'border:1px solid #444;background:#e8eef5;padding:4px 6px;font-size:10pt;text-align:center;';
-    var tdStyle = 'border:1px solid #444;padding:3px 6px;font-size:10pt;text-align:center;';
+    var thStyle = 'border:1px solid #444;background:#e8eef5;padding:2px 4px;font-size:9pt;line-height:1.15;text-align:center;';
+    var tdStyle = 'border:1px solid #444;padding:3px 5px;font-size:10.5pt;line-height:1.15;text-align:center;white-space:nowrap;';
     var html = '';
     html += '<div style="font-family:Calibri,Arial,Tahoma,sans-serif;direction:ltr;text-align:left;color:#000;">';
     if (showHeader) html += '<table style="width:100%;border:none;margin-bottom:6pt;"><tr>' +
@@ -908,7 +941,7 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
     html += '</tr></thead><tbody>';
     cls.students.slice(from, to).forEach(function (s, i0) {
       var i = from + i0;
-      html += '<tr><td style="' + tdStyle + '">' + (i + 1) + '</td>' +
+      html += '<tr style="page-break-inside:avoid;"><td style="' + tdStyle + '">' + (i + 1) + '</td>' +
         '<td style="' + tdStyle + 'text-align:left;min-width:150pt;white-space:nowrap;" dir="auto">' + esc(s.name) + '</td>';
       structure.components.forEach(function (c) {
         var v = s.marks[c.id];
@@ -1113,17 +1146,17 @@ this.attribute(att));if(0===node.children.length||node.children.every(function(e
 
   /* ---------- Demo data (original, invented names) ---------- */
 
-  function demoState() {
-    var st = createDefaultState();
+  function demoState(group) {
+    var st = createDefaultState(group);
     st.settings.schoolName = 'مدرسة النور للتعليم الأساسي';
     st.settings.semesterLabel = 'العام الدراسي 2026/2027';
-    var cls = createClass('خامس/1');
+    var cls = group === '12' ? createClass('ثاني عشر/1', 12) : (group === '10-11' ? createClass('عاشر/2', 10) : createClass('خامس/1'));
     var names = ['أحمد بن سالم البلوشي', 'مريم بنت خالد الهنائية', 'يوسف بن ناصر المعمري',
       'فاطمة بنت عبدالله الشيدية', 'عمر بن حمود السيابي', 'زينب بنت سعيد الريامية',
       'خالد بن مسلم الكندي', 'نورة بنت راشد البادية'];
     names.forEach(function (n, i) {
       var s = createStudent(n);
-      getStructure(st).components.forEach(function (c) {
+      getStructure(st, cls).components.forEach(function (c) {
         var base = 0.55 + ((i * 7 + c.id.length * 3) % 40) / 100;
         var v = Math.round(c.max * Math.min(base, 1) * 2) / 2;
         s.marks[c.id] = Math.min(v, c.max);
@@ -1182,6 +1215,7 @@ var STR = {
   tabReports: { ar: 'التقارير', en: 'Reports' },
   tabSettings: { ar: 'الإعدادات', en: 'Settings' },
   gradePrompt: { ar: 'الصف (من 5 إلى 9):', en: 'Grade (5 to 9):' },
+  gradePromptN: { ar: 'الصف (من {a} إلى {b}):', en: 'Grade ({a} to {b}):' },
   addClass: { ar: '+ فصل جديد', en: '+ New class' },
   classNamePrompt: { ar: 'اسم الفصل (مثال: خامس/1)', en: 'Class name (e.g. 5/1)' },
   noClasses: { ar: 'ابدأ بإنشاء فصل جديد من الزر بالأعلى.', en: 'Start by creating a class from the button above.' },
@@ -1282,6 +1316,18 @@ var STR = {
 };
 
 var S = null;               // app state
+var GROUPS = {
+  '5-9':   { min: 5,  max: 9,  key: C.STORAGE_KEY },
+  '10-11': { min: 10, max: 11, key: 'rasd-darajat-g1011-v1' },
+  '12':    { min: 12, max: 12, key: 'rasd-darajat-g12-v1' }
+};
+var GROUP = (function () {
+  var m = /[?&]grades=([0-9-]+)/.exec(location.search);
+  var g = m ? m[1] : '5-9';
+  if (g === '10-12') g = '10-11';   /* link used by the earlier placeholder card */
+  return GROUPS[g] ? g : '5-9';
+})();
+var KEY = GROUPS[GROUP].key;
 var VIEW = { tab: 'register', studentId: null, archiveId: null, archiveClassId: null };
 var storageOk = true;
 var pastePreview = null;    // pending pasted names
@@ -1294,12 +1340,12 @@ function lang() { return S.settings.lang; }
 /* ---------- persistence ---------- */
 function save() {
   if (!storageOk) return;
-  try { localStorage.setItem(C.STORAGE_KEY, JSON.stringify(S)); }
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) { storageOk = false; render(); }
 }
 function load() {
   try {
-    var raw = localStorage.getItem(C.STORAGE_KEY);
+    var raw = localStorage.getItem(KEY);
     if (raw) {
       S = JSON.parse(raw);
       /* v1.1.2: English by default; one-time switch for data saved before. Arabic toggle still available. */
@@ -1307,7 +1353,7 @@ function load() {
       return;
     }
   } catch (e) { storageOk = false; }
-  S = C.createDefaultState();
+  S = C.createDefaultState(GROUP);
 }
 
 function currentClass() {
@@ -1448,8 +1494,12 @@ function bindHeader() {
   if (ac) ac.onclick = function () {
     var name = window.prompt(t('classNamePrompt'));
     if (!name) return;
-    var gr = window.prompt(t('gradePrompt'), '5');
-    var c = C.createClass(name.trim(), parseInt(gr, 10));
+    var G = GROUPS[GROUP], gr = G.min;
+    if (G.max > G.min) {
+      gr = parseInt(window.prompt(t('gradePromptN').replace('{a}', G.min).replace('{b}', G.max), String(G.min)), 10);
+      if (!(gr >= G.min && gr <= G.max)) return;
+    }
+    var c = C.createClass(name.trim(), gr);
     S.classes.push(c); VIEW.classId = c.id; save(); render();
   };
   var ex = document.getElementById('btnExitArchive');
@@ -1945,7 +1995,7 @@ function renderSettings(v) {
   });
   var bd = document.getElementById('btnDemo');
   if (bd) bd.onclick = function () {
-    var demo = C.demoState();
+    var demo = C.demoState(GROUP);
     demo.settings.teacherName = S.settings.teacherName;
     demo.settings.lang = S.settings.lang;
     demo.settings.specialMessage = S.settings.specialMessage;
@@ -1962,7 +2012,7 @@ function renderSettings(v) {
   var bw = document.getElementById('btnWipe');
   if (bw) bw.onclick = function () {
     if (!window.confirm(t('confirmWipe'))) return;
-    S = C.createDefaultState(); VIEW.classId = null; save(); render();
+    S = C.createDefaultState(GROUP); VIEW.classId = null; save(); render();
   };
 }
 
@@ -2056,7 +2106,7 @@ function buildRegisterPdf(cls, st, cb) {
   var n = cls.students.length;
   var chunks = [], idx = 0, firstChunk = true;
   while (idx < n) {
-    var sz = firstChunk ? 6 : 9;
+    var sz = firstChunk ? 22 : 24;
     chunks.push([idx, Math.min(idx + sz, n)]);
     idx += sz; firstChunk = false;
   }
@@ -2132,14 +2182,6 @@ function printHTML(inner) {
 
 /* ---------- boot ---------- */
 function boot() {
-  if (/[?&]grades=10-12/.test(location.search)) {
-    document.getElementById('app').innerHTML = '<div style="max-width:520px;margin:60px auto;padding:24px;text-align:center;font-family:Tahoma,Arial;direction:rtl;background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.12);">' +
-      '<h2 style="color:#0e5a4e;">رصد درجات الطلاب — الصفوف 10 إلى 12</h2>' +
-      '<p style="font-size:1.1rem;">قريباً: يجري إعداد هذه الأداة وفق نموذج الدرجات المعتمد للصفوف 10 إلى 12.</p>' +
-      '<p dir="ltr" style="color:#555;">Marks recorder for Grades 10–12: coming soon.</p>' +
-      '<p style="color:#777;font-size:.85rem;">إعداد المعلم: ياسر حسن — Yasser Hassan</p></div>';
-    return;
-  }
   load();
   if (typeof pdfjsLib !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
     /* pdf.worker.min.js ships beside index.html; if it is missing (single-file
@@ -2148,7 +2190,7 @@ function boot() {
   }
   var hash = location.hash || '';
   if ((hash.indexOf('#demo') === 0 || hash.indexOf('#test') === 0) && !S.classes.length) {
-    S = C.demoState(); save();
+    S = C.demoState(GROUP); save();
   }
   if (hash === '#demo-student' && S.classes[0] && S.classes[0].students[0]) {
     VIEW.studentId = S.classes[0].students[0].id;
@@ -2162,6 +2204,8 @@ function boot() {
   }
   if (hash === '#demo-settings') VIEW.tab = 'settings';
   if (hash === '#demo-en') S.settings.lang = 'en';
+  if (hash === '#demo-x' && S.classes[0]) { }
+  if (hash === '#demo-g11' && S.classes[0]) { S.classes[0].structureId = 'g11s1'; S.classes[0].name = 'Grade 11/1'; }
   render();
   if (hash === '#test-pdfimport' && window.__TEST_PDF_B64) {
     try {
@@ -2175,6 +2219,7 @@ function boot() {
   }
   if (hash === '#test-pdf' || hash === '#test-card') {
     var tcls = currentClass(), tst = structure();
+    if (location.search.indexOf('many=') >= 0) { var base = tcls.students.slice(); var k = 0; while (tcls.students.length < 47) { var cp = JSON.parse(JSON.stringify(base[k % base.length])); cp.id = 'x' + k; cp.name = cp.name; tcls.students.push(cp); k++; } }
     var finish = function (pdf) { document.body.setAttribute('data-pdf', pdf ? pdf.output('datauristring') : 'FAIL'); };
     if (hash === '#test-pdf') buildRegisterPdf(tcls, tst, finish);
     else buildCardsPdf(tcls, tst, [0, 1], finish);
