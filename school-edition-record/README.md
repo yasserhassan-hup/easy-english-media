@@ -84,3 +84,10 @@ Requested by Houssem; previewed only, awaiting his approval.
   `.homec` compaction CSS, and the footer About-link pattern (only if an
   About page exists there).
 - Do NOT apply any of this to the student platform until Yasser asks.
+
+## Update 2026-12-02: round 3b (welcome absorbs About, DRAFT, not published)
+- About page, banner (#schband) and all entries removed entirely: aboutPage(), #/about route, band injection in App.tsx, header habout link, footer About link (the round-3a footer link is superseded by 3b).
+- Welcome is now the single front page: logo banner reordered Ministry of Education, school, Oman Vision 2040; school name on two lines (Arabic line, English line); administration names moved from About (principal فاطمة البوسعيدية right, assistant ناصر السعيدي left); vision and mission as a collapsible accordion (Arabic and English inside); Sultan portrait with flags, creator pill and "Let's get started" unchanged; creator pill split to two lines so the credit never wraps awkwardly.
+- src-draft-v156-round3/ re-snapshotted with these changes (build filerevision-01M8SK8H7WBP2MTRBS27GTQB10, preview only, awaiting Houssem's approval; school live stays at gen 38 / v155).
+- Also 2026-12-02: the rating dialog fix (delegated listeners + visible-band centering) was applied to the student platform (v144, gen 139) and teacher platform (v114, gen 26) with Yasser's approval — same pattern as school v155.
+- Standing reminder: when these saved edits are later applied to the main student platform, strip everything specific to Wadi Al-Hawasina (school name, banner, administration names, school logos, vision text).

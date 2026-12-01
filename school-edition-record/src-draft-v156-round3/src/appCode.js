@@ -88,14 +88,15 @@ function welcomePage(){
  <div class="card" style="padding:24px 18px 20px">
   ${sul?`<div style="display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap"><span style="font-size:34px;line-height:1">🇴🇲</span><img src="${sul}" alt="حضرة صاحب الجلالة السلطان هيثم بن طارق المعظم" style="width:92px;height:92px;object-fit:cover;border-radius:50%;border:3px solid var(--teal)"><span style="font-size:34px;line-height:1">🇴🇲</span></div>
   <div class="ar" style="font-size:13px;color:var(--sub);margin-top:8px">جلالة السلطان هيثم بن طارق المعظم، قائد مسيرة النهضة المتجددة</div>`:''}
-  ${(logo||window.__MINLOGO||window.__VIS2040)?`<div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px;flex-wrap:wrap">${window.__VIS2040?`<img src="${window.__VIS2040}" alt="Oman Vision 2040" style="height:46px;width:auto">`:''}${window.__MINLOGO?`<img src="${window.__MINLOGO}" alt="وزارة التعليم" style="height:64px;width:auto">`:''}${logo?`<img src="${logo}" alt="مدرسة وادي الحواسنة" style="height:64px;width:auto">`:''}</div>`:''}
+  ${(logo||window.__MINLOGO||window.__VIS2040)?`<div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px;flex-wrap:wrap">${window.__MINLOGO?`<img src="${window.__MINLOGO}" alt="وزارة التعليم" style="height:64px;width:auto">`:''}${logo?`<img src="${logo}" alt="مدرسة وادي الحواسنة" style="height:64px;width:auto">`:''}${window.__VIS2040?`<img src="${window.__VIS2040}" alt="Oman Vision 2040" style="height:46px;width:auto">`:''}</div>`:''}
   <h1 style="margin:10px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:clamp(32px,7vw,48px);line-height:1.1;font-weight:900;color:var(--teal2)">Easy English</h1>
-  <div class="ar" style="font-weight:800;font-size:18px;margin-top:2px">مدرسة وادي الحواسنة <span dir="ltr" style="font-weight:600;font-size:13px;color:var(--sub)">· Wadi Al Hawasina School</span></div>
-  <div style="margin:12px auto 0;display:inline-block;background:var(--teal);color:#fff;font-weight:800;font-size:clamp(14px,3vw,18px);padding:5px 18px;border-radius:40px"><span class="ar">إعداد الأستاذ ياسر حسن</span> · Mr. Yasser Hassan</div>
+  <div class="ar" style="font-weight:800;font-size:18px;margin-top:2px">مدرسة وادي الحواسنة</div>
+  <div dir="ltr" style="font-weight:600;font-size:14px;color:var(--sub);margin-top:2px">Wadi Al Hawasina School</div>
+  <div dir="ltr" style="display:flex;justify-content:center;gap:44px;margin-top:10px"><div><div style="font-size:12px;color:#6b7a8c">مساعد المدير</div><div class="ar" style="font-size:16px;font-weight:700;color:var(--teal2)">ناصر السعيدي</div></div><div><div style="font-size:12px;color:#6b7a8c">مديرة المدرسة</div><div class="ar" style="font-size:16px;font-weight:700;color:var(--teal2)">فاطمة البوسعيدية</div></div></div>
+  <div style="margin:12px auto 0;display:inline-block;background:var(--teal);color:#fff;font-weight:800;font-size:15px;padding:6px 22px;border-radius:40px;line-height:1.45"><span class="ar" style="display:block;white-space:nowrap">إعداد الأستاذ ياسر حسن</span><span dir="ltr" style="display:block;white-space:nowrap;font-size:12px;font-weight:600">Mr. Yasser Hassan</span></div>
  </div>
- <div class="card" style="padding:18px;margin-top:12px">
-  <div dir="rtl" style="text-align:right"><b>🎯 الرؤية</b><p class="ar" style="margin:4px 0 10px">إعداد طلبة يتمسكون بالقيم الاسلامية والهوية الوطنية والمهارات الرقمية</p><b>الرسالة</b><p class="ar" style="margin:4px 0 0">ستكون المدرسة قادرة على توفير بيئة ملائمة للطلاب لتعزيز القيم الاسلامية والهوية الوطنية وتمكينهم من اكتساب واستغلال المهارات التكنولوجية والتطبيقات الالكترونية بما يسهم في رفع مستوياتهم التعليمية</p></div>
-  <div dir="ltr" style="text-align:left;border-top:1px solid #e2e8f0;padding-top:10px;margin-top:10px"><b>Vision</b><p style="margin:4px 0 8px;color:var(--sub);font-size:14px">Preparing students who hold fast to Islamic values, national identity and digital skills.</p><b>Mission</b><p style="margin:4px 0 0;color:var(--sub);font-size:14px">The school will be able to provide a suitable environment for students to strengthen Islamic values and national identity, and to enable them to acquire and make use of technological skills and electronic applications, contributing to raising their educational levels.</p></div>
+ <div class="card" style="padding:10px 12px;margin-top:12px">
+  <div dir="rtl" class="sbvm" style="margin-top:0"><button type="button" class="sbvmb" aria-expanded="false"><span class="sbvmi">🎯</span> <b>رؤية ورسالة المدرسة</b> · School Vision &amp; Mission <span class="sbvch">▾</span></button><div class="sbvmc"><div class="sbb"><div class="sba" dir="rtl"><b>الرؤية</b><p>إعداد طلبة يتمسكون بالقيم الاسلامية والهوية الوطنية والمهارات الرقمية</p><b>الرسالة</b><p>ستكون المدرسة قادرة على توفير بيئة ملائمة للطلاب لتعزيز القيم الاسلامية والهوية الوطنية وتمكينهم من اكتساب واستغلال المهارات التكنولوجية والتطبيقات الالكترونية بما يسهم في رفع مستوياتهم التعليمية</p></div><div class="sbe" dir="ltr"><b>Vision</b><p>Preparing students who hold fast to Islamic values, national identity and digital skills.</p><b>Mission</b><p>The school will be able to provide a suitable environment for students to strengthen Islamic values and national identity, and to enable them to acquire and make use of technological skills and electronic applications, contributing to raising their educational levels.</p></div></div></div></div>
  </div>
  <button class="btn" style="margin-top:16px;font-size:19px;padding:13px 34px;border-radius:40px" data-go-home>🚀 <span class="ar">هيّا نبدأ</span> · Let's get started</button>
  <div style="margin-top:10px"><a href="#/" data-go-home style="color:var(--sub);font-size:14px;text-decoration:underline"><span class="ar">تخطَّ المقدمة</span> · Skip</a></div>
@@ -170,7 +171,7 @@ function home(){
 ${__PLAT()=='student'?'':` <h2><span class="ar">للمعلمين</span> · For teachers</h2>
  <a class="card" href="#/teachers" style="max-width:520px;text-decoration:none;color:inherit;border:2px solid var(--amber)"><h3>🧑‍🏫 <span class="ar">أنا معلم</span> · I am a teacher</h3><p style="margin:0;color:var(--sub)"><span class="ar">دلائل المعلم وروابط الوزارة، تحضير الدروس، ومعلمين خاص.</span> Teacher's Books and Ministry links, lesson preparation, and private area.</p></a>
  <div style="margin-top:12px">${rasdCard()}</div>`}
- <footer>v156 school · <a href="#/about" style="color:#8a98a8;font-size:12px"><span class="ar">عن المدرسة</span> · About the school</a> · <a href="#/diag" style="color:#8a98a8;font-size:12px">Video not playing? الفيديو لا يعمل؟</a></footer></div>`;
+ <footer>v156 school · <a href="#/diag" style="color:#8a98a8;font-size:12px">Video not playing? الفيديو لا يعمل؟</a></footer></div>`;
 }
 function g5(){
  $('#app').innerHTML=`<div class="crumbs"><a href="#/">Home</a> › Grade 5 · 5B</div><h1><span class="ar">الصف الخامس · الفصل الثاني</span> <small style="font-size:16px;color:var(--sub)">Grade 5 · Semester 2</small></h1>
@@ -809,15 +810,10 @@ function hbInject(){
  d.innerHTML=x[1]?`<h2><span class="ar">المذكرة</span> · Handbook</h2><div class="grid"><a class="card" href="${HB_BASE}${x[0]}.pdf" target="_blank" rel="noopener" style="border:2px solid var(--teal);max-width:520px"><div class="num" style="background:var(--teal)">📖</div><h3>Grade ${x[0]} Handbook · Download PDF</h3><div class="ar" style="color:var(--sub)">تحميل مذكرة ${x[2]} (PDF)</div><span class="tag">Watermarked · copy-protected · للاستخدام الشخصي فقط</span></a></div>`:`<h2><span class="ar">المذكرة</span> · Handbook</h2><div class="grid"><div class="card off" style="max-width:520px"><div class="num" style="background:#9fb2c2">📖</div><h3>Grade ${x[0]} Handbook</h3><span class="tag soon">In preparation · قيد الإعداد</span></div></div>`;
  app.appendChild(d);
 }
-function aboutPage(){
- $('#app').innerHTML=`<div class="crumbs"><a href="#/">Home</a> › <span class="ar">عن المدرسة</span></div><h1><span class="ar">عن المدرسة</span> <small style="font-size:16px;color:var(--sub)">About the school</small></h1><p style="color:var(--sub);max-width:680px"><span class="ar">الهوية الرسمية للمدرسة أعلاه: صورة جلالة السلطان وعلم السلطنة وشعارات الوزارة والمدرسة وأسماء الإدارة، مع رؤية المدرسة ورسالتها.</span><br>The school's official identity above: the Sultan's portrait, the flag, ministry and school logos, the administration, and the school's vision and mission.</p><div class="nav"><a class="btn ghost" style="text-decoration:none" href="#/">← Home</a><span></span></div>`;
-}
 function route(){
  setTimeout(hbInject,80);if(__PLAT()=='teacher')setTimeout(thomeBtn,90);
 VP.st=null;try{speechSynthesis.cancel()}catch(e){}
  const gt0=$('#gradetop');if(gt0)gt0.innerHTML=''; const h=decodeURIComponent(location.hash).replace(/^#\/?/,'').split('/');window.scrollTo(0,0);
- var bd=$('#schband');if(bd)bd.style.display=(h[0]=='about'?'':'none');
- if(h[0]=='about')return aboutPage();
  if(h[0]=='welcome')return welcomePage();
  if(!h[0])return __PLAT()=='teacher'?teacherHome():(SCHOOL_WELCOME&&!welcSeen()?welcomePage():home());
  if(__PLAT()=='student'&&__TROUTES.indexOf(h[0])>=0)return nfPage();
