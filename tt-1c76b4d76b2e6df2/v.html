@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lesson plan</title>
+<style>body{margin:0;font-family:Arial,sans-serif;background:#f3f7f8;color:#16303a}.t{background:#0f766e;color:#fff;padding:10px 14px;font-weight:700}iframe{width:100%;height:calc(100vh - 92px);border:0;background:#fff}.b{padding:8px 14px}a{color:#0f766e;font-weight:700}#m{padding:20px}</style></head><body>
+<div class="t">Easy English with Yasser Hassan · Authored draft for review · not an official document</div>
+<div id="m">Opening…</div><div class="b" id="d" hidden></div><iframe id="f" hidden></iframe>
+<script>
+(async()=>{const m=document.getElementById('m');try{
+const [k,f,t]=location.hash.slice(1).split('.');
+const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+const r=await fetch(f);if(!r.ok)throw 0;const buf=new Uint8Array(await r.arrayBuffer());
+const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
+const url=URL.createObjectURL(new Blob([pt],{type:'application/pdf'}));
+document.title=decodeURIComponent(t||'Lesson plan');m.hidden=true;
+const fr=document.getElementById('f');fr.src=url;fr.hidden=false;
+const d=document.getElementById('d');d.innerHTML='<a download="lesson-plan.pdf" href="'+url+'">Download PDF · تحميل</a>';d.hidden=false;
+}catch(e){m.textContent='Could not open this file. The code may be wrong or the trial may have ended. · تعذّر فتح الملف'}})();
+</script></body></html>
