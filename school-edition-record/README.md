@@ -121,3 +121,20 @@ Yasser finds the teacher-desk banner (laptop with "Easy English" on screen, "One
 - Yasser confirmed: in the school edition only, remove "Rate this platform" (card, rating dialog, [data-rate]/showRate logic), "My progress" (card, #/progress route, progressPage) and the Daily challenge (home card/section). Keep the welcome gate page (he likes it).
 - These removals are for the school edition only and must NOT be carried to the student platform if these saved edits are ever ported. The student platform keeps its own rating/progress/challenge features unchanged.
 - Draft build pending; publish only on Yasser's/Houssem's explicit go.
+
+## DRAFT v159 (2 Dec 2026) - Houssem batch - BUILT, NOT PUBLISHED (publish only on Yasser's/Houssem's go)
+Draft revision filerevision-01M8SNN17WXWMNWRQ8FYJJ3YAZ (footer label "v159 draft school"). Snapshot: src-draft-v159-houssem-batch/. Contents:
+- Approved removals: Rate this platform (card, dialog, showRate, [data-rate] and rateopen/rateclose listeners, back-button trap, video onended), My progress (card, #/progress route, progressPage), Daily challenge (home card, dailyHTML, data-chal listener). Welcome gate KEPT per Yasser. DO NOT PORT these removals to the student platform.
+- E10: Arabic listening labels fixed to match each exam's script: G7 سلمى وأمها (was لينا), G6 حمد وأمه, G8 حمد ومعلمته; G5 (Lina) already correct.
+- C3: grade-1 "In preparation" placeholder grid removed; gxHub empty-term placeholder and Short Tests off-card removed; step-level prepPanel reduced to a one-line "Coming soon · قريباً" note.
+- C4: repeated WR_NOTE box removed from every writing sub-page and the rubric page; one small credit line remains on the Writing hub only.
+- C5: home "Easy English" hero card removed (branding lives in the welcome page); single footer credit "Easy English with Yasser Hassan".
+- C6: #/talk goes straight to the dictionary (2-card landing skipped).
+- D7: grades 10/11 hub term sections are now collapsible <details> groups (open by default).
+- D8: "Semester" replaced by "Term" everywhere (75 spots).
+- D9: bottom "← Home" buttons removed (top logo is the only Home link); Writing breadcrumb no longer shows "Home › Home".
+- E11: video-check page shows "App version: v159" and no longer lists browser UA / fetch-native technical lines.
+- E12: footer "Video not playing?" link removed from both footers.
+- A2: speak() now calls speechSynthesis.resume() and defers speak() 70ms after cancel() (Android Chrome cancel-then-speak race); the silent-failure watchdog note now also covers dictionary .dsay/.usay buttons so a failed tap tells the user what to do.
+Verified on the private preview (desktop): welcome gate intact, home clean, G11 collapsible terms, G7 exam label, G1 hub without placeholders, writing hub breadcrumb + single credit, #/talk dictionary. Mobile (390px) pass still pending.
+Still open from the batch: the /30-vs-40 marks-text inconsistency and grade-coverage question (progress-related, under investigation); mobile visual pass.
