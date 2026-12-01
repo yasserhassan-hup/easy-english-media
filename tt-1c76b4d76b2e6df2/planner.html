@@ -53,7 +53,7 @@ function draw(){
  <div class="panel np"><b>📄 Model unit planners (PDF)</b><p class="sub">One printable file per grade and semester, with objectives, activities and the scheme of work.</p>${mdl}</div>
  <div class="panel np"><label>Grade · الصف<select id="g">${[5,6,7,8,9,10,11,12].map(g=>`<option value="${g}" ${g==S.gr?'selected':''}>Grade ${g}</option>`).join('')}</select></label><label>Term 1 starts<input type="date" id="s1" value="${S.s1}"></label><label>Term 2 starts<input type="date" id="s2" value="${S.s2}"></label><label>Periods per week<input type="number" min="1" max="12" id="p" value="${S.ppw||P.PPW[S.gr]}" style="width:90px"></label><label>&nbsp;<button class="btn g" id="rs" type="button">↺ Suggested</button></label><label>&nbsp;<button class="btn" id="pr" type="button">🖨 Print</button></label></div>
  ${sets.map(term).join('')}
- <div class="ft">Prepared by Yasser Hassan · Easy English with Yasser Hassan · Teachers trial</div>`;
+ <div class="ft">Prepared by Yasser Hassan · Easy English with Yasser Hassan · Teachers trial</div><div class="ft">&copy; 2026 Easy English with Yasser Hassan. All rights reserved.<br><span dir="ltr" lang="ar">&copy; 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span></div>`;
  const A=id=>document.getElementById(id),re=()=>{save();draw()};
  A('g').onchange=e=>{S.gr=e.target.value;S.ppw=null;re()};A('s1').onchange=e=>{S.s1=e.target.value;re()};A('s2').onchange=e=>{S.s2=e.target.value;re()};A('p').onchange=e=>{S.ppw=e.target.value;re()};
  A('rs').onclick=()=>{S.w={};S.ppw=null;re()};A('pr').onclick=()=>window.print();
