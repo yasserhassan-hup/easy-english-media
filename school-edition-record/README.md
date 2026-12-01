@@ -138,3 +138,10 @@ Draft revision filerevision-01M8SNN17WXWMNWRQ8FYJJ3YAZ (footer label "v159 draft
 - A2: speak() now calls speechSynthesis.resume() and defers speak() 70ms after cancel() (Android Chrome cancel-then-speak race); the silent-failure watchdog note now also covers dictionary .dsay/.usay buttons so a failed tap tells the user what to do.
 Verified on the private preview (desktop): welcome gate intact, home clean, G11 collapsible terms, G7 exam label, G1 hub without placeholders, writing hub breadcrumb + single credit, #/talk dictionary. Mobile (390px) pass still pending.
 Still open from the batch: the /30-vs-40 marks-text inconsistency and grade-coverage question (progress-related, under investigation); mobile visual pass.
+
+## v159 PUBLISHED (2 Dec 2026, gen 43, revision filerevision-01M8SNWYZVJ7FTP3GAYY77EAHJ) - Houssem batch, live
+Published on Yasser's go after desktop screenshots were sent and the 390px mobile pass found no layout problems. Snapshot: src-v159-published/. Footer "v159 school". On top of the draft listed above:
+- The blue "Content by Yasser Hassan, for review. Unit topics are suggested." notice (EA_NOTE) removed from the grade 1-4 hubs, unit pages and exam pages too.
+- Marks-display consistency: exam total chips now read "Auto-marked X / 20 (+5 writing, self-marked)" on the 5 term-1 exam pages and "Auto-marked X / 30 (+10 writing, self-marked)" on the term-2 practice exam, matching the 25-mark / 40-mark headers and cards (the chips previously showed /20 and /30 with no explanation).
+Live-verified with trusted taps: welcome gate, home (no Rate/progress/daily), #/talk direct to dictionary, G7 exam start + answer tap marks correctly, Arabic سلمى وأمها live. DO NOT PORT the school removals to the student platform.
+Still open: real-device check of the Android Chrome dictionary voice fix (A2).
