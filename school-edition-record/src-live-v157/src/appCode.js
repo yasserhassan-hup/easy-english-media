@@ -100,7 +100,7 @@ function welcomePage(){
  </div>
  <button class="btn" style="margin-top:16px;font-size:19px;padding:13px 34px;border-radius:40px" data-go-home>🚀 <span class="ar">هيّا نبدأ</span> · Let's get started</button>
  <div style="margin-top:10px"><a href="#/" data-go-home style="color:var(--sub);font-size:14px;text-decoration:underline"><span class="ar">تخطَّ المقدمة</span> · Skip</a></div>
- <footer>v156 school · <a href="#/diag" style="color:#8a98a8;font-size:12px">Video not playing? الفيديو لا يعمل؟</a></footer></div>`;
+ <footer>v157 school · <a href="#/diag" style="color:#8a98a8;font-size:12px">Video not playing? الفيديو لا يعمل؟</a></footer></div>`;
 }
 // Leave the welcome screen: mark seen, then render home DIRECTLY (some mobile in-app
 // browsers swallow hash changes from sandboxed iframes, so never rely on location.hash).
@@ -171,7 +171,7 @@ function home(){
 ${__PLAT()=='student'?'':` <h2><span class="ar">للمعلمين</span> · For teachers</h2>
  <a class="card" href="#/teachers" style="max-width:520px;text-decoration:none;color:inherit;border:2px solid var(--amber)"><h3>🧑‍🏫 <span class="ar">أنا معلم</span> · I am a teacher</h3><p style="margin:0;color:var(--sub)"><span class="ar">دلائل المعلم وروابط الوزارة، تحضير الدروس، ومعلمين خاص.</span> Teacher's Books and Ministry links, lesson preparation, and private area.</p></a>
  <div style="margin-top:12px">${rasdCard()}</div>`}
- <footer>v156 school · <a href="#/diag" style="color:#8a98a8;font-size:12px">Video not playing? الفيديو لا يعمل؟</a></footer></div>`;
+ <footer>v157 school · <a href="#/diag" style="color:#8a98a8;font-size:12px">Video not playing? الفيديو لا يعمل؟</a></footer></div>`;
 }
 function g5(){
  $('#app').innerHTML=`<div class="crumbs"><a href="#/">Home</a> › Grade 5 · 5B</div><h1><span class="ar">الصف الخامس · الفصل الثاني</span> <small style="font-size:16px;color:var(--sub)">Grade 5 · Semester 2</small></h1>
@@ -312,7 +312,7 @@ document.addEventListener('click',e=>{
   if(e.target&&e.target.id=='rateov'){e.target.remove();}
  }catch(_){ }
 });
-document.addEventListener('click',e=>{const rb=e.target.closest('[data-rate]');if(!rb)return;const i=+rb.dataset.rate;store.set('rate',{s:i,at:Date.now()});const d=document.getElementById('rateov');if(d)d.innerHTML=`<div style="background:#fff;border-radius:20px;padding:28px 26px;max-width:420px;width:100%;text-align:center"><div style="font-size:40px">${'⭐'.repeat(i)}</div><div style="font-size:20px;font-weight:800;color:#0b3d91;margin-top:10px">Thank you! <span class="ar">شكراً لتقييمك</span></div><div style="font-size:14px;color:#5a6b7f;margin-top:6px"><span class="ar">تقييمك محفوظ على هذا الجهاز.</span> Your rating is saved on this device.</div><button class="btn ghost" style="margin-top:14px" onclick="document.getElementById('rateov').remove()">Close <span class="ar">إغلاق</span></button></div>`;});
+document.addEventListener('click',e=>{const rb=e.target.closest('[data-rate]');if(!rb)return;const i=+rb.dataset.rate;store.set('rate',{s:i,at:Date.now()});const d=document.getElementById('rateov');if(d)d.innerHTML=`<div style="background:#fff;border-radius:20px;padding:28px 26px;max-width:420px;width:100%;text-align:center"><div style="font-size:40px">${'⭐'.repeat(i)}</div><div style="font-size:20px;font-weight:800;color:#0b3d91;margin-top:10px">Thank you! <span class="ar">شكراً لتقييمك</span></div><div style="font-size:14px;color:#5a6b7f;margin-top:6px"><span class="ar">تقييمك محفوظ على هذا الجهاز.</span> Your rating is saved on this device.</div><button class="btn ghost" style="margin-top:14px;padding:12px 30px;font-size:17px" data-rateclose>Close <span class="ar">إغلاق</span></button></div>`;});
 function vidOpen(n,kind,gr){
  const u=(gr=='g6b'?DATA6:gr=='g7b'?DATA7:gr=='g8b'?DATA8:DATA).find(x=>x.n==n);
  const vid=(window.__VIDS||{})[(gr=='g6b'?'g6u':gr=='g7b'?'g7u':gr=='g8b'?'g8u':'u')+n+kind];

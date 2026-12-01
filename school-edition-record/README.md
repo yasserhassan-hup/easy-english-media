@@ -96,3 +96,11 @@ Requested by Houssem; previewed only, awaiting his approval.
 - First publish (gen 39, filerevision-01M8SK8H7WBP2MTRBS27GTQB10) surfaced a regression: the round-3 draft branch still carried the pre-v155 rating dialog close (inline onclick), so "Maybe later" and backdrop close were broken in the sandbox again. Caught in live verification.
 - Ported the v155 close fix into the draft (data-rateclose + delegated listener with try/catch + backdrop close) and republished: gen 40, filerevision-01M8SKTM9ZVJSSBXATBSJGVEP6, v156 school. Live-verified: welcome, logo order, admin names, two-line creator pill, accordion toggle, Let's get started, Skip, one-screen home, rating open/Maybe later/backdrop.
 - src-draft-v156-round3/ re-snapshotted to the published gen 40 source.
+
+## Update 2026-12-02 (evening): v157 - thank-you Close fix (Houssem bug report, Android Chrome)
+- Bug: after tapping a rating star, the thank-you view's Close button did nothing on Android Chrome (popup stuck).
+- Cause: same class as v155 - the thank-you view (injected by the [data-rate] star handler) still used an inline onclick attribute; inline handlers are blocked on the hosted file, delegated listeners work. v155 fixed the rate dialog but missed this second Close.
+- Fix: Close now uses data-rateclose (handled by the existing delegated listener, which also covers child-element taps via closest()); backdrop close unchanged. Published as v157, generation 41, revision filerevision-01M8SMKVA3TPJMRRN9DZE49JDA. Live-verified: star -> thank-you -> Close (child span tap) closes; Maybe later still closes.
+- Student and teacher editions checked: their stars are external WhatsApp links with no [data-rate] handler and no thank-you step, so this bug does not exist there. No republish needed.
+- KNOWN REMAINING RISK (not yet fixed): a few exam navigation buttons still use inline onclick (window.gxExam, window.sem30Exam, window.eaUnit - appCode.js ~3265/3323/3358) and are very likely dead on phones for the same reason. Recommend a follow-up fix round converting them to delegated listeners.
+- src-live-v157/ snapshots the published source.
