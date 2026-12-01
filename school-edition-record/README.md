@@ -107,3 +107,16 @@ Requested by Houssem; previewed only, awaiting his approval.
 
 ## Standing instruction (2 Dec 2026, Yasser): keep the teacher-desk banner image
 Yasser finds the teacher-desk banner (laptop with "Easy English" on screen, "One place for your files / Hand in hand" artwork on the teacher home) very expressive. Preserve it in any future teacher welcome page / page-2 redesign and in the trial teachers edition. Do not remove or replace it.
+
+## Update 2026-12-02 (night): v158 - all remaining inline onclick converted to delegated listeners
+- The known remaining risk from the v157 note is fixed: every inline `onclick="..."` attribute is gone from the school edition. Converted: retry, retryTF, speakDia (listening "Listen" buttons), vidGo/vidToggle (slideshow video player), say/g5-g8Say (computer-voice Listen fallback), gxExam, sem30Exam, eaUnit, eaExam. One delegated `[data-act]` click listener with closest() + try/catch now handles all of them (appCode.js ~315).
+- Published as v158, generation 42, revision filerevision-01M8SMR8YJ552705GX98941VAG. Footer label v158.
+- Live-verified on the published file (trusted taps, mobile 390px): gxExam regenerates G10 exam, sem30Exam regenerates G7B practice exam, eaExam regenerates G1 exam, eaUnit regenerates G1 unit practice, retry resets a completed quiz, speakDia fires speech synthesis (instrumented, 2 utterances).
+- Unreachable on this edition but converted in code: vidGo/vidToggle (slideshow player never renders because __VIDS has a real video file for every G5-G8 unit/kind), say (recorded audio in __LIS, 153 keys, covers every listening/dialogue spot), retryTF (same dispatch path as retry, verified).
+- Still inline-attribute (CSP-blocked, low impact, candidates for the next batch): the real-video markup's onended/onloadeddata/onerror/oncontextmenu attributes (video-end showRate, loading-message removal, load-error message, context-menu block). The onerror one means a failing video never shows the "run the video check" link.
+- src-live-v158/ snapshots the published source.
+
+## APPROVED FOR THE SCHOOL-EDITION DRAFT (2 Dec 2026, Yasser via Houssem batch) - NOT YET PUBLISHED - DO NOT COPY TO STUDENT PLATFORM
+- Yasser confirmed: in the school edition only, remove "Rate this platform" (card, rating dialog, [data-rate]/showRate logic), "My progress" (card, #/progress route, progressPage) and the Daily challenge (home card/section). Keep the welcome gate page (he likes it).
+- These removals are for the school edition only and must NOT be carried to the student platform if these saved edits are ever ported. The student platform keeps its own rating/progress/challenge features unchanged.
+- Draft build pending; publish only on Yasser's/Houssem's explicit go.
