@@ -116,7 +116,8 @@ Yasser finds the teacher-desk banner (laptop with "Easy English" on screen, "One
 - Still inline-attribute (CSP-blocked, low impact, candidates for the next batch): the real-video markup's onended/onloadeddata/onerror/oncontextmenu attributes (video-end showRate, loading-message removal, load-error message, context-menu block). The onerror one means a failing video never shows the "run the video check" link.
 - src-live-v158/ snapshots the published source.
 
-## APPROVED FOR THE SCHOOL-EDITION DRAFT (2 Dec 2026, Yasser via Houssem batch) - NOT YET PUBLISHED - DO NOT COPY TO STUDENT PLATFORM
+## APPROVED FOR THE SCHOOL-EDITION DRAFT (2 Dec 2026) - NOT YET PUBLISHED - DO NOT COPY TO STUDENT PLATFORM
+- Approval provenance: Yasser's confirmation was relayed to the task agent by the main agent on 2 Dec 2026 (~00:30 +04) as a thumbs-up on the removal proposal; this README is documentation of that relay, not the approval source itself. The original channel message id is being recovered; until it is recorded here, treat the parent relay in the agent transcript as the authority reference.
 - Yasser confirmed: in the school edition only, remove "Rate this platform" (card, rating dialog, [data-rate]/showRate logic), "My progress" (card, #/progress route, progressPage) and the Daily challenge (home card/section). Keep the welcome gate page (he likes it).
 - These removals are for the school edition only and must NOT be carried to the student platform if these saved edits are ever ported. The student platform keeps its own rating/progress/challenge features unchanged.
 - Draft build pending; publish only on Yasser's/Houssem's explicit go.
