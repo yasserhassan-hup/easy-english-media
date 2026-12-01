@@ -91,3 +91,8 @@ Requested by Houssem; previewed only, awaiting his approval.
 - src-draft-v156-round3/ re-snapshotted with these changes (build filerevision-01M8SK8H7WBP2MTRBS27GTQB10, preview only, awaiting Houssem's approval; school live stays at gen 38 / v155).
 - Also 2026-12-02: the rating dialog fix (delegated listeners + visible-band centering) was applied to the student platform (v144, gen 139) and teacher platform (v114, gen 26) with Yasser's approval — same pattern as school v155.
 - Standing reminder: when these saved edits are later applied to the main student platform, strip everything specific to Wadi Al-Hawasina (school name, banner, administration names, school logos, vision text).
+
+## Update 2026-12-02 (later): round 3 PUBLISHED (Houssem approved, Yasser approved publish)
+- First publish (gen 39, filerevision-01M8SK8H7WBP2MTRBS27GTQB10) surfaced a regression: the round-3 draft branch still carried the pre-v155 rating dialog close (inline onclick), so "Maybe later" and backdrop close were broken in the sandbox again. Caught in live verification.
+- Ported the v155 close fix into the draft (data-rateclose + delegated listener with try/catch + backdrop close) and republished: gen 40, filerevision-01M8SKTM9ZVJSSBXATBSJGVEP6, v156 school. Live-verified: welcome, logo order, admin names, two-line creator pill, accordion toggle, Let's get started, Skip, one-screen home, rating open/Maybe later/backdrop.
+- src-draft-v156-round3/ re-snapshotted to the published gen 40 source.

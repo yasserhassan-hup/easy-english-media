@@ -300,12 +300,18 @@ function showRate(){
   ${SHOW_WHATSAPP?'<div style="font-size:14px;color:#5a6b7f;margin-top:8px">Your rating is sent to the teacher on WhatsApp. <span class="ar">تقييمك يُرسل للمعلم عبر واتساب.</span></div>':'<div style="font-size:14px;color:#5a6b7f;margin-top:8px">Your rating is saved on this device. <span class="ar">تقييمك يُحفظ على هذا الجهاز.</span></div>'}
   <div style="display:flex;justify-content:center;gap:6px;margin:18px 0 6px">${[1,2,3,4,5].map(i=>SHOW_WHATSAPP?`<a href="${RATE_LINKS[i-1]}" target="_blank" rel="noopener" style="text-decoration:none;font-size:40px;line-height:1;transition:transform .15s" onmouseover="this.style.transform='scale(1.25)'" onmouseout="this.style.transform=''">⭐</a>`:`<button data-rate="${i}" style="background:none;border:0;cursor:pointer;font-size:40px;line-height:1;transition:transform .15s" onmouseover="this.style.transform='scale(1.25)'" onmouseout="this.style.transform=''">⭐</button>`).join('')}</div>
   <div style="font-size:13px;color:#8a98a8;margin-bottom:14px">1 star = poor · 5 stars = excellent <span class="ar">نجمة = ضعيف · ٥ نجوم = ممتاز</span></div>
-  <button class="btn ghost" onclick="document.getElementById('rateov').remove()">Maybe later <span class="ar">لاحقاً</span></button>
+  <button class="btn ghost" data-rateclose>Maybe later <span class="ar">لاحقاً</span></button>
  </div>`;
  document.body.appendChild(d);
 }
 window.showRate=showRate;
-document.addEventListener('click',e=>{const ro=e.target.closest('[data-rateopen]');if(!ro)return;showRate();});
+document.addEventListener('click',e=>{
+ try{
+  if(e.target&&e.target.closest&&e.target.closest('[data-rateopen]')){showRate();return}
+  if(e.target&&e.target.closest&&e.target.closest('[data-rateclose]')){const d=document.getElementById('rateov');if(d)d.remove();return}
+  if(e.target&&e.target.id=='rateov'){e.target.remove();}
+ }catch(_){ }
+});
 document.addEventListener('click',e=>{const rb=e.target.closest('[data-rate]');if(!rb)return;const i=+rb.dataset.rate;store.set('rate',{s:i,at:Date.now()});const d=document.getElementById('rateov');if(d)d.innerHTML=`<div style="background:#fff;border-radius:20px;padding:28px 26px;max-width:420px;width:100%;text-align:center"><div style="font-size:40px">${'⭐'.repeat(i)}</div><div style="font-size:20px;font-weight:800;color:#0b3d91;margin-top:10px">Thank you! <span class="ar">شكراً لتقييمك</span></div><div style="font-size:14px;color:#5a6b7f;margin-top:6px"><span class="ar">تقييمك محفوظ على هذا الجهاز.</span> Your rating is saved on this device.</div><button class="btn ghost" style="margin-top:14px" onclick="document.getElementById('rateov').remove()">Close <span class="ar">إغلاق</span></button></div>`;});
 function vidOpen(n,kind,gr){
  const u=(gr=='g6b'?DATA6:gr=='g7b'?DATA7:gr=='g8b'?DATA8:DATA).find(x=>x.n==n);
