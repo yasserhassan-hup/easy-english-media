@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unit planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f8;color:#16303a;font-family:Arial,Helvetica,sans-serif}
+.top{background:#0f766e;color:#fff;padding:12px 16px;font-weight:700}.w{max-width:1100px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:24px;margin:10px 0 4px}.note{background:#fff4e0;border:1px solid #f0c98a;color:#6b3b00;padding:8px 12px;border-radius:10px;font-size:13px;margin:10px 0}
+.panel{background:#fff;border:1px solid #cfd8dc;border-radius:12px;padding:12px;margin:10px 0}
+label{display:inline-flex;flex-direction:column;font-size:12px;color:#5c7580;margin:4px 10px 4px 0;gap:3px}input,select{padding:6px 8px;border:1px solid #b9c9cf;border-radius:8px;font-size:15px}
+.btn{background:#0f766e;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block;margin:3px 4px 3px 0}.btn.g{background:#fff;color:#0f766e;border:2px solid #0f766e}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:8px}th,td{border:1px solid #d5dfe3;padding:7px 9px;text-align:start;vertical-align:top;font-size:14px}th{background:#e8f5f2}
+tr.d td{opacity:.55}.bar{height:8px;background:#e5e7eb;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#0f766e}
+.sub{color:#5c7580;font-size:12px}.pwm{display:none}.ft{margin-top:24px;color:#7b8d95;font-size:12px}
+@media print{.pwm{display:block;position:fixed;inset:0;z-index:9999;pointer-events:none}.pwm span{position:absolute;left:0;right:0;top:46%;text-align:center;font:800 96px Georgia,serif;color:#0f766e14;transform:rotate(-24deg)}.np{display:none!important}.top{background:#fff;color:#000}}
+</style></head><body>
+<div class="pwm"><span>Easy English</span></div>
+<div class="top">Easy English with Yasser Hassan · Teachers trial · Authored draft for review · not an official document</div>
+<div class="w" id="root">Opening…</div>
+<script>
+(async()=>{
+const root=document.getElementById('root');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let K,P,PD;
+try{
+ const [k,pd]=location.hash.slice(1).split('~');K=k;
+ const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ const r=await fetch(pd);if(!r.ok)throw 0;const buf=new Uint8Array(await r.arrayBuffer());
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
+ PD=JSON.parse(new TextDecoder().decode(pt));P=PD.plan;
+}catch(e){root.textContent='Could not open the planner. Please open it again from the trial page. · تعذّر فتح المخطط';return}
+const SK='trial-planner-v1';
+let S={gr:'5',s1:'2026-09-06',s2:'2027-01-31',ppw:null,w:{},done:{},note:{}};
+let persisted=true;
+try{const v=JSON.parse(localStorage.getItem(SK)||'null');if(v)S=Object.assign(S,v)}catch(e){persisted=false}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){persisted=false}};
+const link=(f,t)=>'v.html#'+K+'~'+f+'~'+encodeURIComponent(t);
+const wk=(it,k,i)=>{const v=S.w[it.id];return v!==undefined&&v!==''?+v:(P.PRE[k]||[])[i]||1};
+const dt=(d,a)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+a);return x.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+function les(it,from,to){const L=P.LES[it.id];const n=to-from+1;if(!L)return '<span class="sub">Lesson list not added yet · قائمة الدروس غير مضافة بعد</span>';let h='';for(let j=0;j<n;j++){const a=Math.round(L.length*j/n),b=Math.round(L.length*(j+1)/n);if(b<=a)continue;h+='<div style="margin:0 0 4px;font-size:12.5px"><b>Wk '+(from+j)+'</b> · '+L.slice(a,b).map((t,i)=>(a+i+1)+' '+esc(t||'Lesson '+(a+i+1))).join(' · ')+'</div>'}return h}
+function term(set){
+ const ppw=+S.ppw||P.PPW[S.gr]||5,st=set.t==2?S.s2:S.s1;let cum=0,rows='',dn=0;
+ set.items.forEach((it,i)=>{const w=Math.max(0.5,wk(it,set.k,i)),from=Math.floor(cum)+1;cum+=w;const to=Math.max(from,Math.ceil(cum-1e-9));
+  const d=!!S.done[it.id];if(d)dn++;const pf=it.pdf&&PD.prep[it.pdf];
+  rows+=`<tr class="${d?'d':''}"><td><input type="checkbox" data-done="${it.id}" ${d?'checked':''} aria-label="done"></td><td><b>${esc(it.lbl)}</b>${pf?` <a class="np" target="_blank" rel="noopener" href="${link(pf,set.en+' · '+it.lbl)}">📄 prep</a>`:''}</td><td><input type="number" min="0.5" step="0.5" value="${w}" data-w="${it.id}" style="width:64px"></td><td>${to>from?'Weeks '+from+'-'+to:'Week '+from}<br><span class="sub">${st?dt(st,(from-1)*7)+' to '+dt(st,(to-1)*7+4):''}</span></td><td>~${Math.round(w*ppw)}</td><td style="min-width:230px">${les(it,from,to)}</td><td contenteditable="true" data-note="${it.id}" style="min-width:140px;background:#fffdf6">${esc(S.note[it.id]||'')}</td></tr>`});
+ const pct=Math.round(100*dn/set.items.length);
+ rows+=`<tr style="background:#ecfdf5"><td></td><td><b>Total · المجموع</b></td><td><b>${cum}</b></td><td>${Math.ceil(cum-1e-9)} weeks</td><td><b>~${Math.round(cum*ppw)}</b></td><td></td><td></td></tr>`;
+ return `<div style="margin:18px 0 6px"><b>${set.ar} · ${esc(set.en)}</b> <span class="sub">${dn}/${set.items.length} · ${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div><div style="overflow-x:auto"><table><thead><tr><th>✓</th><th>Unit · الوحدة</th><th>Weeks · أسابيع</th><th>When · متى</th><th>Periods · الحصص</th><th>Lessons by week · الدروس بالأسبوع</th><th>Notes · ملاحظات</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+function draw(){
+ const sets=P.sets[S.gr];
+ const mdl=[1,2].map(s=>PD.mdl[S.gr+'-'+s]?`<a class="btn" target="_blank" rel="noopener" href="${link(PD.mdl[S.gr+'-'+s],'Model unit planner · Grade '+S.gr+' · Semester '+s)}">📄 Grade ${S.gr} · Semester ${s}</a>`:'').join('');
+ root.innerHTML=`<h1>Unit planner · مخطط الوحدات</h1>
+ <p class="sub">A suggested number of weeks and periods for each unit, Grades 5-12, both terms. Change any number and the dates follow.</p>
+ <div class="note">Draft for review, not an official document. A suggested distribution adapted by Yasser Hassan. Shared weeks go to the earlier unit. Holiday and exam weeks are not modelled, so periods are approximate. ${persisted?'Your ticks, weeks and notes are saved only in this browser on this device. Clearing browser data or changing device loses them, so print or save as PDF regularly.':'Your entries stay only while this page is open, so print or save as PDF before leaving.'} مسودة قيد المراجعة وليست وثيقة رسمية.</div>
+ <div class="panel np"><b>📄 Model unit planners (PDF)</b><p class="sub">One printable file per grade and semester, with objectives, activities and the scheme of work.</p>${mdl}</div>
+ <div class="panel np"><label>Grade · الصف<select id="g">${[5,6,7,8,9,10,11,12].map(g=>`<option value="${g}" ${g==S.gr?'selected':''}>Grade ${g}</option>`).join('')}</select></label><label>Term 1 starts<input type="date" id="s1" value="${S.s1}"></label><label>Term 2 starts<input type="date" id="s2" value="${S.s2}"></label><label>Periods per week<input type="number" min="1" max="12" id="p" value="${S.ppw||P.PPW[S.gr]}" style="width:90px"></label><label>&nbsp;<button class="btn g" id="rs" type="button">↺ Suggested</button></label><label>&nbsp;<button class="btn" id="pr" type="button">🖨 Print</button></label></div>
+ ${sets.map(term).join('')}
+ <div class="ft">Prepared by Yasser Hassan · Easy English with Yasser Hassan · Teachers trial</div>`;
+ const A=id=>document.getElementById(id),re=()=>{save();draw()};
+ A('g').onchange=e=>{S.gr=e.target.value;S.ppw=null;re()};A('s1').onchange=e=>{S.s1=e.target.value;re()};A('s2').onchange=e=>{S.s2=e.target.value;re()};A('p').onchange=e=>{S.ppw=e.target.value;re()};
+ A('rs').onclick=()=>{S.w={};S.ppw=null;re()};A('pr').onclick=()=>window.print();
+ document.querySelectorAll('[data-w]').forEach(el=>el.onchange=e=>{S.w[el.dataset.w]=e.target.value;re()});
+ document.querySelectorAll('[data-done]').forEach(el=>el.onchange=()=>{S.done[el.dataset.done]=el.checked;re()});
+ document.querySelectorAll('[data-note]').forEach(el=>el.onblur=()=>{S.note[el.dataset.note]=el.innerText.trim();save()});
+}
+draw();
+})();
+</script></body></html>
