@@ -104,3 +104,6 @@ Requested by Houssem; previewed only, awaiting his approval.
 - Student and teacher editions checked: their stars are external WhatsApp links with no [data-rate] handler and no thank-you step, so this bug does not exist there. No republish needed.
 - KNOWN REMAINING RISK (not yet fixed): a few exam navigation buttons still use inline onclick (window.gxExam, window.sem30Exam, window.eaUnit - appCode.js ~3265/3323/3358) and are very likely dead on phones for the same reason. Recommend a follow-up fix round converting them to delegated listeners.
 - src-live-v157/ snapshots the published source.
+
+## Standing instruction (2 Dec 2026, Yasser): keep the teacher-desk banner image
+Yasser finds the teacher-desk banner (laptop with "Easy English" on screen, "One place for your files / Hand in hand" artwork on the teacher home) very expressive. Preserve it in any future teacher welcome page / page-2 redesign and in the trial teachers edition. Do not remove or replace it.
