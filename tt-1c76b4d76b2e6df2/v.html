@@ -4,7 +4,7 @@
 <div id="m">Opening…</div><div class="b" id="d" hidden></div><iframe id="f" hidden></iframe>
 <script>
 (async()=>{const m=document.getElementById('m');try{
-const [k,f,t]=location.hash.slice(1).split('.');
+const [k,f,t]=location.hash.slice(1).split('~');
 const raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
 const r=await fetch(f);if(!r.ok)throw 0;const buf=new Uint8Array(await r.arrayBuffer());
