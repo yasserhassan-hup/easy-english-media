@@ -1,0 +1,86 @@
+# School edition change record (Wadi Al-Hawasina)
+
+Saved record of every change made for the Wadi Al-Hawasina school edition
+(Houssem's requests and related fixes), kept for later reuse on the main
+student platform. Recorded 1 December 2026.
+
+Live school edition: file-01M8PTRSYDFQ5S55GDS5554BAB
+https://files.instinct.com/cqq9exuk4xgy-easy-english-wadi-al-hawasina-school
+(link stays stable; it is for the principal)
+
+## Snapshots in this folder
+
+- `src-live-v155/` — the PUBLISHED live code (generation 38, "v155 school").
+  Contains the welcome-page button fix (v154) and the rating-dialog fix (v155).
+- `src-draft-v156-round3/` — the UNPUBLISHED round-3 draft ("v156 school").
+  Do not publish until Houssem approves.
+
+## Chronology of changes
+
+### Houssem rounds 1–2 (already live before this record)
+- School edition created from the student platform with: school welcome page
+  (Sultan portrait, flag, ministry and school logos, vision and mission),
+  school identity band, About-the-school page, exams section, and teacher
+  routes removed/blocked (school edition is student-facing only).
+
+### Welcome page reliability fix (published as v154, generation 37)
+- The welcome page buttons ("Let's get started", Skip) used inline `onclick`
+  handlers and `location.hash` navigation, which break inside the hosted
+  file's sandboxed iframe on real phones (iOS/in-app browsers).
+- Fix: delegated `addEventListener` handlers (`data-go-home`, `data-skip`)
+  calling `route()`/DOM directly, wrapped in try/catch. This is now the
+  standard pattern for ALL interactive controls in these apps.
+- Decision still open: whether the welcome shows on every visit. The host
+  sandbox wipes per-device storage between loads, so "show once" cannot
+  persist; current behavior is every-visit unless Yasser decides otherwise.
+
+### Rating dialog Close fix (published as v155, generation 38)
+- Bug: after rating with stars, the thank-you dialog's Close ("إغلاق")
+  button did nothing (same inline-onclick/sandbox cause).
+- Fix: home "Rate this platform" card `onclick="showRate()"` →
+  `data-rateopen` + delegated listener; "Maybe later" and thank-you
+  "Close إغلاق" inline `onclick ...remove()` → `data-rateclose` + delegated
+  listener; tapping the backdrop outside the dialog also closes it
+  (overlay `id="rateov"` target check). All handlers in try/catch.
+- Same bug exists in the student and teacher editions (same one-line
+  pattern); Yasser approved applying the same fix there.
+
+### Round 3 — grouped grade picker + home compaction (DRAFT, unpublished)
+Requested by Houssem; previewed only, awaiting his approval.
+1. Home page reorganized as a grouped grade picker: three stage cards
+   (Grades 1–4 / 5–9 / 10–12) under "Choose your stage", then all other
+   home sections as small cards under "Explore". Nothing removed at that
+   step; v154 welcome kept as-is.
+2. Then removed the last three Explore cards completely: Welcome,
+   About the school, My Noor account.
+3. Added a small "About the school · عن المدرسة" text link in the home
+   footer (Yasser's amendment) so About stays reachable. NOTE: the app
+   header already carries a persistent "عن المدرسة" link (appBody.ts,
+   `a.habout`) on every page, so About was never orphaned. The About page
+   itself remains in the code (`aboutPage()`, route `#/about`).
+4. One-screen compaction (Houssem: page 2 must fit one screen, especially
+   on mobile): all scoped to a `.homec` wrapper on the home page only, in
+   ehub.css (search "home one-screen compaction"). Shrinks hero, header,
+   cards, tags and the daily challenge; 3-column card grid and hidden card
+   descriptions on ≤420px; horizontal daily-challenge pills on desktop.
+   Result: app content ≈820px tall on a 390×844 phone (fits); ≈1060px on
+   desktop 1920×1080 (fits; the Instinct host shell adds its own header).
+
+## Final card set (round-3 draft home)
+- Choose your stage: 3 stage cards (1–4, 5–9, 10–12).
+- Explore: Grammar Review, Talking dictionary, Writing Skills,
+  Daily challenge (full width), My progress, Rate this platform.
+- Footer: version · About-the-school link · video-help link.
+- Removed: Welcome card, About card, My Noor account card.
+
+## When porting these edits to the main student platform (ONLY when Yasser asks)
+- Remove EVERYTHING specific to Wadi Al-Hawasina school: the school name
+  (English and Arabic), the school welcome banner and identity band, the
+  administration names, the school logos, and the school vision/mission
+  text. The About page and welcome page must be dropped or rewritten for
+  the generic platform.
+- Keep the portable parts: the delegated-listener button pattern, the
+  rating-dialog fix, the grouped grade-picker layout, the one-screen
+  `.homec` compaction CSS, and the footer About-link pattern (only if an
+  About page exists there).
+- Do NOT apply any of this to the student platform until Yasser asks.
