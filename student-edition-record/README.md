@@ -72,3 +72,13 @@ context), "Draft for review" src labels, his name in each hub sub.
 - Draft build: filerevision-01M8TE90BGTGC60ACVFK0CZPFE (op stu-g710-1).
   Verified 390px: both hubs, fact-file page, table tap G7 fact-file, cards on
   g7a/g7b/g10 pages. NOT published: awaiting Yasser's OK. On publish: v147.
+
+## v147 — 2 Dec 2026 PUBLISHED (gen 142, revision filerevision-01M8TRN1AXBGPW93JFYTSH4CHM)
+Yasser "أعتمد" (10:55 AM, relayed by main): G7 + G10 writing sections live.
+- Grade 7 hub #/writing/7 and Grade 10 hub #/writing/10, four entries each
+  (two per semester) with the six-part pattern, Omani-context models,
+  live word counter, "Draft for review" labels, his name in the headers.
+- Writing-types table: G7 and G10 chips are now teal links to the pages.
+- Writing cards on the G7 T1, G7 T2 and G10 grade pages.
+- Footer v146 -> v147 (home). Live verified at 390px: G10 hub renders its
+  four entries, footer v147. Rollback: src-v145-published.

@@ -123,3 +123,15 @@ filerevision-01M8TRE9SE8A7ASFBK0V14SHZ2). Footers v117 -> v118 (all four:
 welcome, tools, tlib, tres). Live verified at 390px: welcome shows the six
 circles, tools screen shows the two cards, planner carries the nav bar.
 Rollback: src-v116-published.
+
+## 2 Dec 2026 - DRAFT (unpublished): student-platform icon
+Yasser (10:55 AM): link the student platform from the teacher platform.
+- New 4th icon in #/tres (Resources and tools): 🎓 "منصة الطالب · Student
+  platform" -> https://files.instinct.com/h8ge2farn4zu-easy-english-with-yasser-hassan,
+  opens in a new tab, green #16a34a (its own colour).
+- Matching circle 7 (green, external) added on the welcome page, consistent
+  with circles 2 and 4 which are also external. In-tool nav cycle unchanged
+  (internal tools only).
+- Draft: filerevision-01M8TRNADBK9Q2CBE1348R83RR (op teach-nav-5). Verified
+  live at 390px: welcome shows circles 1-7, tres shows the four icons.
+  NOT published: would be v119; bump footers v118 -> v119 at publish.
