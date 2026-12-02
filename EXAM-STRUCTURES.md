@@ -20,3 +20,7 @@ Also in the bank (our own builds, same repo):
 
 ### G11 CORE S1 marking scheme (added 2 Dec 2026)
 From the First Session marking guide: Writing 1 = 0-5 bands, Writing 2 = 0-10 bands (steps of 2), criteria: message clarity, details/purpose, organisation, grammar and vocabulary range and accuracy. Writing 2 loses 1 mark for a missing greeting or closing. Standalone paper and guide are in grade-11/semester-1/ministry-tests/2025-26/.
+
+
+### Colleague digital version, G11 CORE S1 (added 2 Dec 2026)
+grade-11/semester-1/colleague-digital-versions/: on-screen version of the First Session paper. Same listening, vocabulary and reading items as the ministry paper; own grammar dialogue and two writing prompts. Structure reference only; derivative, not a new ministry paper.
