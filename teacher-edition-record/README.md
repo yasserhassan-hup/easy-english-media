@@ -71,3 +71,6 @@ Same Yasser request (7:36-7:37 AM): icon on the teacher platform too.
   links), same credit line. Draft: filerevision-01M8TD9J90W47J7HRHM3MXKBBT
   (op teach-wtypes-1). NOT published: awaiting Yasser's OK. On publish: bump
   footer to v117. Teacher file stays PRIVATE.
+Update (same draft, rev2): G6 Term 2 email chip reads "50-80 · من ٥٠/٨٠ كلمة"
+per Yasser (7:48 AM). New draft build: filerevision-01M8TDWGV7M81TQJF7SJ1YCPP4
+(op teach-wtypes-2). Still unpublished.

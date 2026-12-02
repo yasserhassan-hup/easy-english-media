@@ -47,3 +47,7 @@ colleague's name and the image's design/credit line are NOT used anywhere.
   reference says 50 for G6. Left as-is pending Yasser's decision.
 - Grades 7 and 10 have no writing hub on the student platform; their exam
   types appear on the table only (no practice pages to link).
+Update (same draft, rev2): per Yasser (7:48 AM) the G6 Term 2 email chip now
+reads "50-80 · من ٥٠/٨٠ كلمة" (chips support an optional label override; the
+G6 email practice page itself stays at 80 words). New draft build:
+filerevision-01M8TDWDQHSGHM7ZSXNSHS0BQS (op stu-wtypes-2). Still unpublished.
