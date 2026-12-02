@@ -24,3 +24,7 @@ screen with four small icons.
 - Open judgment calls for Yasser: Files icon points to the Teacher's Books /
   audio-library page; Official-links icon points to Noor (lms.moe.gov.om) as
   the single official destination. Easy to retarget on his word.
+
+Update (same draft line, revision filerevision-01M8T9N1GTDH76V53HFRVHEPWS):
+Yasser renamed the Links icon to "روابط تهمك · Links for you" (applied on the
+tools screen and in the how-to guide text). Still unpublished.
