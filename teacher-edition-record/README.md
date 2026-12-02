@@ -28,3 +28,6 @@ screen with four small icons.
 Update (same draft line, revision filerevision-01M8T9N1GTDH76V53HFRVHEPWS):
 Yasser renamed the Links icon to "روابط تهمك · Links for you" (applied on the
 tools screen and in the how-to guide text). Still unpublished.
+
+Update (draft revision filerevision-01M8T9QS3N9AGTZAEC6DHYSYQM): welcome
+button renamed to "هيا نعمل · Let's work" per Yasser. Still unpublished.
