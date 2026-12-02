@@ -117,3 +117,9 @@ tbooks -> lplib -> planner -> rasdprint -> wtypes (planner slotted in).
 New draft build: filerevision-01M8TR8KRSZX9QHAQE3PADSEVJ. Verified live at
 390px: two cards, both sub-screens, planner shows the nav bar. Still
 unpublished: v118 awaits Yasser's OK.
+PUBLISHED (10:53 AM, Yasser 10:52 "اقصد تفعيل ازار التنقل بين الصفحات، تمام"
+relayed by main): teacher v118 live (gen 30, PRIVATE, published revision
+filerevision-01M8TRE9SE8A7ASFBK0V14SHZ2). Footers v117 -> v118 (all four:
+welcome, tools, tlib, tres). Live verified at 390px: welcome shows the six
+circles, tools screen shows the two cards, planner carries the nav bar.
+Rollback: src-v116-published.
