@@ -123,3 +123,13 @@ Home English Corner card "Grammar Review" is now "Grammar Bank" (the old
 #/grammar page still works). Footer v150 -> v151. Student edition only;
 school edition untouched (Houssem's opinion pending, no school publish).
 Verified live at 390px. Rollback: src-v145-published. Size: 21M / 2.2M appCode.js.
+
+## 2 Dec 2026 - v152 PUBLISHED (gen 147, revision filerevision-01M8VJVV71F908NT9SSAYSWGBG)
+Yasser (👍, relayed by main) on Houssem's suggestion: the third Grammar Bank
+icon is now "Sentence building and linking" (route #/gbank/more unchanged,
+all topic links unchanged). Groups: Linking ideas (linkers, conjunctions,
+relative clauses), Conditionals, Passive and reported speech, Question forms,
+Building sentences (sentences, there is/are, subject-verb agreement, modals,
+gerund/infinitive, phrasal verbs), Comparing and quantity, Writing rules.
+Conjunctions also stays under Parts of speech. Tenses and Parts of speech
+kept. Footer v151 -> v152. Student edition only. Rollback: src-v145-published.
