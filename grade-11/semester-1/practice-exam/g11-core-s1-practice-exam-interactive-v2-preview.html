@@ -1,0 +1,403 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade 11 Core · Semester 1 · Practice Exam | Easy English with Yasser Hassan</title>
+<style>
+*{box-sizing:border-box;font-family:Georgia,"Times New Roman",serif}
+body{margin:0;background:#f2f5f9;color:#1c2733}
+header{background:linear-gradient(125deg,#ff6a3d,#e8368f 48%,#7b3fe4);color:#fff;padding:18px 14px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;font-size:13px;opacity:.95}
+#stick{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #dfe6ee;box-shadow:0 2px 6px #0001}nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:10px 8px 6px}
+nav button{border:2px solid #7b3fe4;background:#fff;color:#7b2bbf;border-radius:20px;padding:5px 10px;font-size:13px;cursor:pointer;font-weight:700}
+nav button.on{background:#7b3fe4;color:#fff}
+main{max-width:760px;margin:14px auto;padding:0 12px 60px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+h2{font-size:17px;margin:2px 0 8px}
+.meta{text-align:center;color:#445;font-size:13px;line-height:1.5}
+.qn{font-weight:700;font-size:14.5px;margin-top:12px;line-height:1.7}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+.opt{border:2px solid #c9d4e0;background:#fff;border-radius:10px;padding:6px 12px;font-size:15px;cursor:pointer;font-family:inherit}
+.opt.sel{border-color:#7b3fe4;background:#efe6ff}
+.opt.ok{border-color:#1a9e54;background:#e5f7ec}
+.opt.bad{border-color:#d33;background:#fdeaea}
+.read{background:#fbfcfe;border:1px solid #e3e9f0;border-radius:10px;padding:12px 14px;line-height:1.9;font-size:15.5px;margin:8px 0}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:10px 18px;font-size:15px;cursor:pointer;font-weight:700;background:#7b3fe4;color:#fff;font-family:inherit}
+.btn.ghost{background:#fff;color:#7b2bbf;border:2px solid #7b3fe4}
+.btn.play{background:#0b3d91}
+.score{font-size:16px;font-weight:700;margin-top:12px}
+textarea{width:100%;min-height:130px;border:2px solid #c9d4e0;border-radius:10px;padding:10px;font-size:15px;font-family:inherit;line-height:1.7;margin-top:8px}
+input.gap{border:2px solid #c9d4e0;border-radius:8px;padding:6px 10px;font-size:15px;font-family:inherit;width:170px;margin-top:4px}
+input.gap.ok{border-color:#1a9e54;background:#e5f7ec}
+input.gap.bad{border-color:#d33;background:#fdeaea}
+.ans{font-size:12.5px;color:#1a9e54;font-weight:700;margin-inline-start:8px}
+.model{display:none;background:#e5f7ec;border:1.5px solid #1a9e54;border-radius:10px;padding:10px 14px;margin-top:10px;font-size:14.5px;line-height:1.8}
+.note{font-size:12.5px;color:#667;margin-top:8px}
+.totalbar{text-align:center;font-size:17px;font-weight:700;background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px #0001;margin-top:14px}
+.wordcount{font-size:12.5px;color:#445;margin-top:4px}
+
+.ribbon{display:inline-block;background:#fff3a3;color:#6b4e00;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:700;margin-top:8px}
+.strip{padding:4px 12px 8px;font-size:12.5px;color:#445;display:flex;align-items:center;gap:10px}
+.strip .bar{flex:1;height:8px;background:#e6ebf2;border-radius:6px;overflow:hidden}.strip .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7b3fe4,#e8368f);transition:width .3s}
+.nb{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#efe6ff;color:#5b2bb0;font-weight:800;font-size:13px;margin-inline-end:8px;vertical-align:middle}
+.pill{display:inline-block;background:#e5f7ec;color:#13763f;border-radius:12px;padding:1px 10px;font-size:12.5px;font-weight:700;vertical-align:middle;margin:0 4px}
+.tip{background:#fff7e6;border:1.5px solid #f0c36a;border-radius:12px;padding:9px 12px;margin:10px 0;font-size:13.5px;line-height:1.7}
+.tip b{color:#8a5a00}.tip .ar{display:block;direction:rtl;text-align:right;margin-top:3px;color:#5a4300}
+.player{background:#eef3fb;border:1.5px solid #c9d8ee;border-radius:14px;padding:10px 12px;margin:10px 0}
+.player .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.player button{border:0;border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer;background:#fff;color:#0b3d91;box-shadow:0 1px 4px #0002}
+.player button.main{background:#0b3d91;color:#fff;width:52px;height:52px;font-size:22px}
+.player button.sp{border-radius:20px;width:auto;padding:0 12px;font-size:13px;font-weight:700}
+.player .pbar{height:8px;background:#d6e1f2;border-radius:6px;overflow:hidden;margin:10px 0 4px}.player .pbar i{display:block;height:100%;width:0;background:#0b3d91;transition:width .25s}
+.player .pinfo{font-size:12px;color:#445;display:flex;justify-content:space-between;gap:8px}
+.res{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:14px}.res .lab{width:110px;font-weight:700}.res .rb{flex:1;height:14px;background:#e6ebf2;border-radius:8px;overflow:hidden}.res .rb i{display:block;height:100%;background:#1a9e54}.res .rb i.part{background:#f0a21a}.res .rb i.low{background:#d33}.res .sc{width:70px;text-align:end;font-weight:700}
+@media print{#stick,.actions,.player{display:none}header{background:#fff;color:#000}}
+</style></head><body>
+<header><h1>Grade 11 Core · Semester 1 · Practice Exam</h1>
+<p>Easy English with Yasser Hassan · same shape as the ministry test, all-new questions · 60 marks · 2&frac12; hours</p><span class="ribbon">PREVIEW v2 · not published</span></header>
+<div id="stick"><nav id="nav"></nav><div class="strip"><span id="pt">Answered 0 / 55</span><div class="bar"><i id="pb"></i></div><span id="ps">Checked 0 / 8</span></div></div>
+<main id="main"></main>
+<script>
+"use strict";
+const S={};
+function say(t,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=rate||0.95;speechSynthesis.speak(u);}catch(e){alert("Audio is not available on this device.");}}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function norm(s){return (s||"").toLowerCase().trim().replace(/\s+/g," ");}
+
+/* LISTENING 1 (7 marks): interview -> MCQ */
+const L1SCRIPT="Presenter: Good morning. With us today is engineer Salma Al Rashidi, the leader of the Wasel project. Salma, what is Wasel? Salma: Good morning. Wasel is a project that uses drones to deliver medicine to mountain villages. Presenter: When did it start? Salma: We started in twenty twenty four, after my uncle, who lives in a small village, told me how hard it is to get medicine quickly. Presenter: How long can the drones fly? Salma: Each drone can fly for sixty minutes. Presenter: And the biggest problem? Salma: The weather. Strong wind in the mountains can be dangerous for the drones. Presenter: What is next? Salma: In the future, we will also deliver blood samples to hospitals. Presenter: Thank you, Salma. Salma: Thank you.";
+const L1Q=[
+ {q:"Wasel is a project that uses __________.",o:["drones","cars","boats"],a:0},
+ {q:"The project started in __________.",o:["2023","2024","2025"],a:1},
+ {q:"Wasel delivers __________ to mountain villages.",o:["letters","food","medicine"],a:2},
+ {q:"Salma got the idea from her __________.",o:["uncle","teacher","brother"],a:0},
+ {q:"Each drone can fly for __________ minutes.",o:["30","45","60"],a:2},
+ {q:"The main problem is the __________.",o:["high cost","weather","noise"],a:1},
+ {q:"In the future, Wasel will also deliver __________.",o:["blood samples","books","clothes"],a:0}
+];
+
+/* LISTENING 2 (8 marks): report -> 4 short answers + 4 MCQ */
+const L2SCRIPT="Today we talk about Maya, a young inventor from Nizwa. Maya learned about farming from her grandfather, who grows dates. She saw that farms use too much water, so she built a water saving device. The device uses sensors to check the soil and gives water only when the plants need it. Maya tested it on her family's date farm, and it saved half the water. In twenty twenty five, she presented her project in Muscat and won the Young Inventor Prize. Now, Maya is studying engineering at college, and she wants to help more farmers in Oman.";
+const L2SA=[
+ {q:"Where is Maya from? (city)",a:["nizwa"]},
+ {q:"Who taught Maya about farming?",a:["her grandfather","grandfather","her grandpa"]},
+ {q:"What did Maya build?",a:["a water saving device","water saving device","a water-saving device"]},
+ {q:"Which prize did she win?",a:["the young inventor prize","young inventor prize"]}
+];
+const L2Q=[
+ {q:"Maya's device saves water by using __________.",o:["sensors","pipes","bottles"],a:0},
+ {q:"She tested it on her family's __________ farm.",o:["pomegranate","date","banana"],a:1},
+ {q:"In __________, she presented her project in Muscat.",o:["2024","2025","2026"],a:1},
+ {q:"Now Maya is studying __________ at college.",o:["medicine","teaching","engineering"],a:2}
+];
+
+/* VOCABULARY (2.5 marks): complete the word */
+const VQ=[
+ {def:"(noun) a person who works without pay to help others",eg:"Many vol______ helped after the storm.",a:["volunteer"]},
+ {def:"(verb) to use something again in a new way",eg:"We rec______ paper and plastic at school.",a:["recycle"]},
+ {def:"(adjective) very old",eg:"They visited the anc______ city of Babylon.",a:["ancient"]},
+ {def:"(noun) a long trip from one place to another",eg:"The jou______ from Muscat to Salalah takes many hours.",a:["journey"]},
+ {def:"(noun) damage caused to air, water or land",eg:"Factories must stop water pol______ .",a:["pollution"]}
+];
+
+/* GRAMMAR (2.5 marks): one word only */
+const GQ=[
+ {q:"Look! It __________ raining outside.",a:["is"]},
+ {q:"They __________ never visited Dubai.",a:["have"]},
+ {q:"__________ you watch the match last night?",a:["did"]},
+ {q:"The bridge __________ built in 1998.",a:["was"]},
+ {q:"I __________ going to study medicine next year.",a:["am"]}
+];
+
+/* GRAMMAR/VOCABULARY cloze (5 marks, 10 items) */
+const GVTEXT="Learning a foreign language is easier today (11) than before. Many students (12) ___ online apps to practise every day. These apps (13) ___ lessons fun with games and short videos. (14) ___, some learners prefer real conversations (15) ___ they want to speak naturally. Teachers say that apps (16) ___ help, but they cannot replace a real classroom. In the future, artificial intelligence (17) ___ create personal lessons for each student. This (18) ___ that learning will become faster. (19) ___, students should still read books and talk to people. Technology is a tool, not a (20) ___.";
+const GVQ=[
+ {n:11,o:["than","then","that"],a:0},
+ {n:12,o:["use","uses","using"],a:0},
+ {n:13,o:["make","makes","made"],a:0},
+ {n:14,o:["However","Because","Although"],a:0},
+ {n:15,o:["if","because","unless"],a:1},
+ {n:16,o:["can","must","should"],a:0},
+ {n:17,o:["will","would","was"],a:0},
+ {n:18,o:["means","mean","meaning"],a:0},
+ {n:19,o:["Also","But","So"],a:0},
+ {n:20,o:["teacher","school","replacement"],a:2}
+];
+
+/* READING 1 (5 marks): short texts -> True/False */
+const R1T=[
+ {t:"The Al Hoota Cave, one of Oman's most famous natural sites, welcomed over 80,000 visitors last year. The cave has a small lake with rare blind fish that live in complete darkness.",s:"The blind fish live in the cave's lake.",a:0},
+ {t:"A new public library opened in Sohar in March. It has more than 25,000 books, and students can also borrow tablets to read e-books inside the library.",s:"Students can only borrow books from the library.",a:1},
+ {t:"Scientists say that sleeping less than six hours can affect memory. Teenagers need about eight hours of sleep every night to study well.",s:"Teenagers need less than six hours of sleep.",a:1},
+ {t:"The Muscat Marathon will take place in February. More than 5,000 runners from 40 countries joined last year, and the money collected supports local charities.",s:"The marathon helps local charities.",a:0},
+ {t:"Many Omani schools now plant small gardens. Students grow tomatoes and herbs and learn about healthy food at the same time.",s:"School gardens teach students about healthy food.",a:0}
+];
+
+/* READING 2 (7 marks): text -> MCQ */
+const R2TEXT=`Digital museums are changing the way people enjoy art and history. A digital museum is a website or an app where visitors can see paintings, statues and old objects on their phones or computers. Unlike real museums, digital museums are open twenty-four hours a day, so anyone can visit at any time.\nOne big advantage is access. A student in a small village can walk through the Louvre in France or the British Museum in London without buying a plane ticket. Schools also use digital museums when students live far away from big cities. Some websites even offer three-dimensional views, so visitors can turn an object around and see every detail.\nHowever, there are some problems. Visitors cannot touch objects or feel their real size. A photo of a statue is not the same as standing in front of it. Also, digital museums need a good internet connection, which some areas do not have.\nMost experts believe that digital museums cannot fully replace real ones, but they are a wonderful tool for learning. They bring art and history to millions of people who may never travel abroad.`;
+const R2Q=[
+ {q:"Digital museums allow people to __________.",o:["visit exhibits online","travel for free","buy famous art"],a:0},
+ {q:"One advantage is that they are open __________.",o:["at night only","24 hours a day","on weekends"],a:1},
+ {q:"The Louvre and the British Museum are examples of museums in __________.",o:["France and the UK","France and the USA","Europe and Asia"],a:0},
+ {q:"Schools use digital museums when students __________.",o:["like art","have computers","live far from big cities"],a:2},
+ {q:"One problem is that visitors cannot __________.",o:["see details","touch the objects","take photos"],a:1},
+ {q:"Another problem mentioned is the need for __________.",o:["expensive tickets","good internet","special computers"],a:1},
+ {q:"The writer believes digital museums __________ real museums.",o:["will replace","cannot fully replace","are better than"],a:1}
+];
+
+/* READING 3 (8 marks): story -> 4 short answers + 4 MCQ */
+const R3TEXT=`Hamed is a nineteen-year-old student from Sur, a coastal town in Oman. Last summer, he volunteered for six weeks at the Ras Al Jinz turtle reserve, a famous place where green turtles come to lay their eggs.\nOne night, while walking along the beach with a guide, Hamed found a large turtle that could not move. An old fishing net was caught around its legs. Hamed stayed calm and called the reserve team on the radio. Together, they cut the net carefully and carried the turtle to the reserve's small clinic. After two days of care, the turtle returned to the sea.\nDuring his six weeks, Hamed learned a lot about protecting beaches. Visitors are asked not to leave rubbish on the sand, because turtles can eat plastic or get caught in it. He also helped count eggs and guide tourists at night.\nWhen the summer ended, Hamed decided to share his experience. Now he gives short talks at schools in his town. He tells students about the turtles and asks everyone to keep the beaches clean. "One person can make a big difference," he says with a smile.`;
+const R3SA=[
+ {q:"Where is Hamed from? (town)",a:["sur"]},
+ {q:"What did he find on the beach?",a:["a large turtle","a turtle","an injured turtle","a large injured turtle"]},
+ {q:"Who helped the turtle?",a:["the reserve team","reserve team"]},
+ {q:"Where does he give talks now?",a:["at schools","schools","at schools in his town"]}
+];
+const R3Q=[
+ {q:"Hamed volunteered at __________.",o:["a hospital","a turtle reserve","a museum"],a:1},
+ {q:"The turtle could not move because of __________.",o:["a boat","plastic bags","a fishing net"],a:2},
+ {q:"Hamed spent __________ weeks volunteering.",o:["two","six","ten"],a:1},
+ {q:"Visitors are asked not to leave __________ on the beach.",o:["food","rubbish","lights"],a:1}
+];
+
+/* WRITING (15 marks, teacher-marked) */
+const W1={title:"Writing 1 · Informative text (5 marks)",
+ task:"Write an informative text of at least 85 words on the following topic: <b>\"The importance of protecting the environment\"</b>. Your writing should be clear and organised.",
+ model:"Protecting the environment is one of the most important duties of our time. First, clean air and water keep people healthy. When factories pollute rivers and the air, many diseases spread. Second, protecting nature saves animals and plants. If we cut down forests and leave plastic in the sea, many species will disappear forever. Third, a clean environment helps the economy. Tourists love to visit countries with beautiful beaches and green mountains, like Oman, and this creates jobs. There are simple things we can all do: use less plastic, save water and electricity, plant trees, and keep our beaches clean. If everyone does a little, together we can protect our planet for the future."};
+const W2={title:"Writing 2 · Letter / Email (10 marks)",
+ task:"Situation: Your friend Salim/Salma wants to choose a new hobby and asks you for advice. Task: Write a letter or an email of at least 100 words to your friend telling him or her about a hobby you enjoy and why it is useful. Your writing should be clear and organised.",
+ model:"Dear Salim,\nThank you for your letter. You asked me about a hobby you can try, so let me tell you about mine. My favourite hobby is photography. I started it two years ago when my father gave me his old camera. Now I take photos of the mountains and the sea near our town every weekend.\nPhotography is a wonderful hobby for many reasons. First, it makes you notice the beauty around you. Second, it is relaxing and helps you forget school stress. Finally, you can share your photos with friends or even sell them one day.\nI think you would love it too. You only need your phone to start! Come with me next Friday and I will teach you.\nWrite to me soon.\nYour friend,\nAhmed"};
+
+const SEC=["l1","l2","voc","grm","gv","r1","r2","r3","w1","w2"];
+const NAMES={l1:"Listening 1",l2:"Listening 2",voc:"Vocabulary",grm:"Grammar",gv:"Grm/Voc",r1:"Reading 1",r2:"Reading 2",r3:"Reading 3",w1:"Writing 1",w2:"Writing 2"};
+const MARKS={l1:7,l2:8,voc:2.5,grm:2.5,gv:5,r1:5,r2:7,r3:8};
+SEC.forEach(k=>S[k]={});
+let cur="l1";
+
+function optBtn(sec,qi,oi,label){return `<button class="opt" id="o-${sec}-${qi}-${oi}" onclick="pick('${sec}',${qi},${oi})">${esc(label)}</button>`;}
+function pick(sec,qi,oi){
+ if(S[sec].done)return;
+ S[sec].sel=S[sec].sel||{};S[sec].sel[qi]=oi;
+ const card=document.getElementById("q-"+sec+"-"+qi);
+ card.querySelectorAll(".opt").forEach(b=>b.classList.remove("sel"));
+ document.getElementById("o-"+sec+"-"+qi+"-"+oi).classList.add("sel");progress();
+}
+function checkMCQ(sec,qs,markPer){
+ if(S[sec].done)return;
+ let sc=0;
+ qs.forEach((x,qi)=>{
+  const chosen=S[sec].sel?S[sec].sel[qi]:undefined;
+  const card=document.getElementById("q-"+sec+"-"+qi);
+  card.querySelectorAll(".opt").forEach((b,oi)=>{
+   if(oi===x.a)b.classList.add("ok");else if(oi===chosen)b.classList.add("bad");b.classList.remove("sel");});
+  if(chosen===x.a)sc+=markPer;});
+ S[sec].done=true;S[sec].score=(S[sec].score||0)+sc;
+ showScore(sec);total();
+}
+function checkText(sec,qs,markPer){
+ if(S[sec].done)return;
+ let sc=0;
+ qs.forEach((x,qi)=>{
+  const inp=document.getElementById("i-"+sec+"-"+qi);
+  const v=norm(inp.value);
+  const ok=x.a.some(a=>norm(a)===v);
+  inp.classList.add(ok?"ok":"bad");inp.disabled=true;
+  if(!ok){const sp=document.createElement("span");sp.className="ans";sp.textContent="✓ "+x.a[0];inp.insertAdjacentElement("afterend",sp);}
+  if(ok)sc+=markPer;});
+ S[sec].done=true;S[sec].score=(S[sec].score||0)+sc;
+ showScore(sec);total();
+}
+function showScore(sec){
+ const el=document.getElementById("sc-"+sec);
+ if(el)el.innerHTML=`<div class="score">Your score · <span dir="rtl">درجتك</span>: ${S[sec].score} / ${MARKS[sec]}</div>`;
+}
+function total(){progress();
+ const el=document.getElementById("tot");if(!el)return;
+ let got=0,out=0;Object.keys(MARKS).forEach(k=>{if(S[k].done){got+=S[k].score;out+=MARKS[k];}});
+ el.innerHTML=out===45
+  ?`Objective score · <span dir="rtl">الدرجة</span>: <b>${got} / 45</b> (+ Writing 15 marks, teacher marked = 60 total)`
+  :(out?`Objective sections checked: score so far ${got} / ${out} (of 45)`:"");
+}
+function wc(id,min){const t=document.getElementById(id).value.trim();const n=t?t.split(/\s+/).length:0;
+ document.getElementById(id+"c").textContent=n+" words"+(n<min?" (need at least "+min+")":" ✓");}
+function showModel(id){document.getElementById(id).style.display="block";}
+function q(sec,i,inner){return `<div class="qn" id="q-${sec}-${i}"><span class="nb">${i+1}</span>${inner}</div>`;}
+function qn(sec,n,inner){return `<div class="qn" id="q-${sec}-${n}"><span class="nb">${n}</span>${inner}</div>`;}
+
+
+/* AUDIO PLAYER (device voice, sentence by sentence). AUDIO_SRC: set a file URL per track to use a real recording instead. */
+const AUDIO_SRC={l1:"",l2:""};
+const AUD={};
+function mkPlayer(id,script,label){
+ if(AUDIO_SRC[id])return `<div class="player"><b>🎧 Listen to ${label}</b> · <span dir="rtl">استمع</span><audio controls preload="none" style="width:100%;margin-top:8px" src="${AUDIO_SRC[id]}"></audio></div>`;
+ AUD[id]={segs:script.split(/(?<=[.?!])\s+/).filter(x=>x.trim()),i:0,playing:false,rate:0.95,gen:0};
+ return `<div class="player" id="pl-${id}"><b>🎧 Listen to ${label}</b> · <span dir="rtl">استمع</span>
+ <div class="row" style="margin-top:8px"><button title="Back · السابق" aria-label="Back" onclick="plAct('${id}','back')">⏮</button><button class="main" id="plm-${id}" title="Play / Pause · تشغيل / إيقاف" aria-label="Play or pause" onclick="plAct('${id}','toggle')">▶</button><button title="Next · التالي" aria-label="Next" onclick="plAct('${id}','fwd')">⏭</button><button title="Replay · إعادة" aria-label="Replay" onclick="plAct('${id}','replay')">↺</button><button class="sp" id="pls-${id}" onclick="plAct('${id}','speed')" aria-label="Speed">Speed 1×</button></div>
+ <div class="pbar"><i id="plb-${id}"></i></div><div class="pinfo"><span id="pli-${id}">Ready · جاهز</span><span>Voice: your device · صوت الجهاز</span></div></div>`;
+}
+function plUI(id){const a=AUD[id];const b=document.getElementById("plb-"+id);if(!b)return;
+ b.style.width=Math.round(100*(a.i+(a.playing?0.5:0))/a.segs.length)+"%";
+ document.getElementById("plm-"+id).textContent=a.playing?"⏸":"▶";
+ document.getElementById("pli-"+id).textContent=(a.playing?"Playing · ":"Paused · ")+"part "+(a.i+1)+" of "+a.segs.length;}
+function plSpeak(id){const a=AUD[id];const g=++a.gen;
+ try{speechSynthesis.cancel();}catch(e){}
+ setTimeout(()=>{if(a.gen!==g)return;try{const u=new SpeechSynthesisUtterance(a.segs[a.i]);u.lang="en-US";u.rate=a.rate;
+  u.onend=()=>{if(a.gen!==g||!a.playing)return;if(a.i<a.segs.length-1){a.i++;plUI(id);plSpeak(id);}else{a.playing=false;a.i=0;plUI(id);document.getElementById("pli-"+id).textContent="Finished · انتهى";document.getElementById("plb-"+id).style.width="100%";}};
+  u.onerror=()=>{};speechSynthesis.speak(u);}catch(e){a.playing=false;plUI(id);alert("Audio is not available on this device.");}},60);plUI(id);}
+function plStopAll(){Object.keys(AUD).forEach(k=>{AUD[k].playing=false;AUD[k].gen++;plUI(k);});try{speechSynthesis.cancel();}catch(e){}}
+function plAct(id,act){const a=AUD[id];
+ if(act==="toggle"){if(a.playing){a.playing=false;a.gen++;try{speechSynthesis.cancel();}catch(e){}plUI(id);}else{Object.keys(AUD).forEach(k=>{if(k!==id){AUD[k].playing=false;AUD[k].gen++;plUI(k);}});a.playing=true;plSpeak(id);}return;}
+ if(act==="back")a.i=Math.max(0,a.i-1);
+ if(act==="fwd")a.i=Math.min(a.segs.length-1,a.i+1);
+ if(act==="replay"){a.i=0;a.playing=true;plSpeak(id);return;}
+ if(act==="speed"){a.rate=a.rate>0.9?0.8:0.95;document.getElementById("pls-"+id).textContent="Speed "+(a.rate>0.9?"1×":"0.85×");}
+ if(a.playing)plSpeak(id);else plUI(id);}
+
+/* BILINGUAL TIPS */
+const TIPS={
+ l1:["Read the seven questions first, then listen. The answers come in the same order. You can pause and replay.","اقرأ الأسئلة أولاً ثم استمع. الإجابات بنفس ترتيب الأسئلة، ويمكنك الإيقاف والإعادة."],
+ l2:["Read the questions first. Part One: short answers, no more than four words. Part Two: choose A, B or C.","اقرأ الأسئلة أولاً. الجزء الأول إجابات قصيرة (أربع كلمات كحد أقصى)، والثاني اختيار من متعدد."],
+ voc:["Use the definition and the first letters. Check your spelling.","استعن بالتعريف والحروف الأولى، وانتبه للإملاء."],
+ grm:["Write ONE word only in each gap.","اكتب كلمة واحدة فقط في كل فراغ."],
+ gv:["Read the whole text first, then choose the best word for each gap.","اقرأ النص كاملاً أولاً ثم اختر الكلمة الأنسب لكل فراغ."],
+ r1:["Read each text, then decide: True or False?","اقرأ كل نص ثم قرر: صح أم خطأ؟"],
+ r2:["Read the text once through, then answer. Go back to the text to check.","اقرأ النص كاملاً ثم أجب، وارجع إليه للتأكد."],
+ r3:["Do Task One (short answers, max four words), then Task Two (choose).","أنجز المهمة الأولى (إجابات قصيرة بأربع كلمات كحد أقصى) ثم الثانية (اختيار)."],
+ w1:["Plan first: introduction, main ideas, ending. Check your word count.","خطط قبل الكتابة: مقدمة، أفكار رئيسية، خاتمة، وتأكد من عدد الكلمات."],
+ w2:["Use a greeting, clear paragraphs and a closing. Check your word count.","استخدم تحية وفقرات واضحة وخاتمة، وتأكد من عدد الكلمات."]};
+function tipHTML(k){const t=TIPS[k];return `<div class="tip"><b>How to answer</b> · ${t[0]}<span class="ar">${t[1]}</span></div>`;}
+
+/* PROGRESS */
+const ITEMS={l1:7,l2:8,voc:5,grm:5,gv:10,r1:5,r2:7,r3:8};
+function progress(){let ans=0,tot=0,chk=0;
+ Object.keys(ITEMS).forEach(k=>{tot+=ITEMS[k];let n=Object.keys(S[k].sel||{}).length;
+  document.querySelectorAll('input.gap[id^="i-'+k+'-"]').forEach(i=>{if(i.value.trim())n++;});ans+=n;if(S[k].done)chk++;});
+ document.getElementById("pt").textContent="Answered "+ans+" / "+tot;
+ document.getElementById("pb").style.width=Math.round(100*ans/tot)+"%";
+ document.getElementById("ps").textContent="Checked "+chk+" / 8";}
+document.addEventListener("input",progress);
+
+const V={};
+V.l1=`<div class="card"><h2>Listening 1 (7 marks) · <span dir="rtl">الاستماع ١</span></h2>
+<div class="meta">You will hear a conversation between a radio presenter and engineer Salma Al Rashidi about the Wasel project. Choose the correct option.</div>
+${mkPlayer("l1",L1SCRIPT,"the conversation")}
+${L1Q.map((x,i)=>q("l1",i,esc(x.q)+`<div class="opts">${x.o.map((o,oi)=>optBtn("l1",i,oi,o)).join("")}</div>`)).join("")}
+<div class="actions"><button class="btn" onclick="checkMCQ('l1',L1Q,1)">Check</button></div><div id="sc-l1"></div></div>
+<div class="totalbar" id="tot"></div>`;
+
+V.l2=`<div class="card"><h2>Listening 2 (8 marks) · <span dir="rtl">الاستماع ٢</span></h2>
+<div class="meta">You will hear a report about a young inventor called Maya.<br>Part One: write a short answer (not more than FOUR words). Part Two: choose the correct option.</div>
+${mkPlayer("l2",L2SCRIPT,"the report")}
+<h2 style="margin-top:10px">Part One</h2>
+${L2SA.map((x,i)=>q("l2",i,esc(x.q)+`<br><input class="gap" id="i-l2-${i}" placeholder="your answer">`)).join("")}
+<h2 style="margin-top:10px">Part Two</h2>
+${L2Q.map((x,i)=>qn("l2","m"+i,esc(x.q)+`<div class="opts">${x.o.map((o,oi)=>optBtn("l2","m"+i,oi,o)).join("")}</div>`)).join("")}
+<div class="actions"><button class="btn" onclick="checkL2()">Check</button></div><div id="sc-l2"></div></div>`;
+
+V.voc=`<div class="card"><h2>Vocabulary (2½ marks) · <span dir="rtl">المفردات</span></h2>
+<div class="meta">Read the definition and the example, then complete the word. The first letters are given. Check your spelling!</div>
+${VQ.map((x,i)=>q("voc",i,`${esc(x.def)}<br><i>e.g. ${esc(x.eg)}</i><br><input class="gap" id="i-voc-${i}" placeholder="the word">`)).join("")}
+<div class="actions"><button class="btn" onclick="checkText('voc',VQ,0.5)">Check</button></div><div id="sc-voc"></div></div>`;
+
+V.grm=`<div class="card"><h2>Grammar (2½ marks) · <span dir="rtl">القواعد</span></h2>
+<div class="meta">Complete each sentence with ONE word only.</div>
+${GQ.map((x,i)=>q("grm",i,esc(x.q)+`<br><input class="gap" id="i-grm-${i}" placeholder="one word">`)).join("")}
+<div class="actions"><button class="btn" onclick="checkText('grm',GQ,0.5)">Check</button></div><div id="sc-grm"></div></div>`;
+
+V.gv=`<div class="card"><h2>Grammar / Vocabulary (5 marks) · <span dir="rtl">قواعد ومفردات</span></h2>
+<div class="meta">Read the text and choose the correct option for each gap.</div>
+<div class="read">${esc(GVTEXT)}</div>
+${GVQ.map((x,i)=>qn("gv",i,`<b>(${x.n})</b><div class="opts">${x.o.map((o,oi)=>optBtn("gv",i,oi,o)).join("")}</div>`)).join("")}
+<div class="actions"><button class="btn" onclick="checkMCQ('gv',GVQ,0.5)">Check</button></div><div id="sc-gv"></div></div>`;
+
+V.r1=`<div class="card"><h2>Reading 1 (5 marks) · <span dir="rtl">القراءة ١</span></h2>
+<div class="meta">Read each text. Is the statement True or False?</div>
+${R1T.map((x,i)=>q("r1",i,`<div class="read">${esc(x.t)}</div><b>Statement:</b> ${esc(x.s)}<div class="opts"><button class="opt" id="o-r1-${i}-0" onclick="pick('r1',${i},0)">True</button><button class="opt" id="o-r1-${i}-1" onclick="pick('r1',${i},1)">False</button></div>`)).join("")}
+<div class="actions"><button class="btn" onclick="checkMCQ('r1',R1T,1)">Check</button></div><div id="sc-r1"></div></div>`;
+
+V.r2=`<div class="card"><h2>Reading 2 (7 marks) · <span dir="rtl">القراءة ٢</span></h2>
+<div class="meta">Read the text, then choose the correct option.</div>
+<div class="read">${R2TEXT.split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+${R2Q.map((x,i)=>qn("r2",i+6,esc(x.q)+`<div class="opts">${x.o.map((o,oi)=>optBtn("r2",i,oi,o)).join("")}</div>`)).join("")}
+<div class="actions"><button class="btn" onclick="checkMCQ('r2',R2Q,1)">Check</button></div><div id="sc-r2"></div></div>`;
+
+V.r3=`<div class="card"><h2>Reading 3 (8 marks) · <span dir="rtl">القراءة ٣</span></h2>
+<div class="meta">Read the text, then complete the tasks.<br>Task One: write a short answer (not more than FOUR words). Task Two: choose the correct option.</div>
+<div class="read">${R3TEXT.split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join("")}</div>
+<h2 style="margin-top:10px">Task One</h2>
+${R3SA.map((x,i)=>qn("r3",i+13,esc(x.q)+`<br><input class="gap" id="i-r3-${i}" placeholder="your answer">`)).join("")}
+<h2 style="margin-top:10px">Task Two</h2>
+${R3Q.map((x,i)=>qn("r3","m"+i,esc(x.q)+`<div class="opts">${x.o.map((o,oi)=>optBtn("r3","m"+i,oi,o)).join("")}</div>`)).join("")}
+<div class="actions"><button class="btn" onclick="checkR3()">Check</button></div><div id="sc-r3"></div></div>`;
+
+function wV(key,W,min){return `<div class="card"><h2>${W.title}</h2>
+<div class="read">${W.task}</div>
+<textarea id="ta-${key}" placeholder="Write here..." oninput="wc('ta-${key}',${min})"></textarea>
+<div class="wordcount" id="ta-${key}c">0 words (need at least ${min})</div>
+<div class="actions"><button class="btn ghost" onclick="showModel('m-${key}')">Show a model answer · <span dir="rtl">إجابة نموذجية</span></button></div>
+<div class="model" id="m-${key}"><b>Model answer:</b><br>${esc(W.model).replace(/\n/g,"<br>")}</div>
+<div class="note">Writing is marked by your teacher (${key==="w1"?5:10} marks). Compare your writing with the model: is it clear, organised and long enough?</div></div>`;}
+V.w1=wV("w1",W1,85);V.w2=wV("w2",W2,100);
+
+function checkL2(){
+ if(S.l2.done)return;
+ /* text part (4 x 1) */
+ let sc=0;
+ L2SA.forEach((x,qi)=>{const inp=document.getElementById("i-l2-"+qi);
+  const ok=x.a.some(a=>norm(a)===norm(inp.value));
+  inp.classList.add(ok?"ok":"bad");inp.disabled=true;
+  if(!ok){const sp=document.createElement("span");sp.className="ans";sp.textContent="✓ "+x.a[0];inp.insertAdjacentElement("afterend",sp);}
+  if(ok)sc+=1;});
+ /* mcq part */
+ L2Q.forEach((x,i)=>{const qi="m"+i;const chosen=S.l2.sel?S.l2.sel[qi]:undefined;
+  const card=document.getElementById("q-l2-"+qi);
+  card.querySelectorAll(".opt").forEach((b,oi)=>{
+   if(oi===x.a)b.classList.add("ok");else if(oi===chosen)b.classList.add("bad");b.classList.remove("sel");});
+  if(chosen===x.a)sc+=1;});
+ S.l2.done=true;S.l2.score=sc;showScore("l2");total();
+}
+function checkR3(){
+ if(S.r3.done)return;
+ let sc=0;
+ R3SA.forEach((x,qi)=>{const inp=document.getElementById("i-r3-"+qi);
+  const ok=x.a.some(a=>norm(a)===norm(inp.value));
+  inp.classList.add(ok?"ok":"bad");inp.disabled=true;
+  if(!ok){const sp=document.createElement("span");sp.className="ans";sp.textContent="✓ "+x.a[0];inp.insertAdjacentElement("afterend",sp);}
+  if(ok)sc+=1;});
+ R3Q.forEach((x,i)=>{const qi="m"+i;const chosen=S.r3.sel?S.r3.sel[qi]:undefined;
+  const card=document.getElementById("q-r3-"+qi);
+  card.querySelectorAll(".opt").forEach((b,oi)=>{
+   if(oi===x.a)b.classList.add("ok");else if(oi===chosen)b.classList.add("bad");b.classList.remove("sel");});
+  if(chosen===x.a)sc+=1;});
+ S.r3.done=true;S.r3.score=sc;showScore("r3");total();
+}
+
+const MPILL=/\((\d[^)]*?) marks?\)/;
+function resultsHTML(){
+ const rows=Object.keys(MARKS).map(k=>{const got=S[k].done?S[k].score:null;const pc=got===null?0:100*got/MARKS[k];
+  return `<div class="res"><span class="lab">${NAMES[k]}</span><span class="rb"><i class="${pc>=70?'':pc>=40?'part':'low'}" style="width:${pc}%"></i></span><span class="sc">${got===null?"—":got+" / "+MARKS[k]}</span></div>`;}).join("");
+ let got=0,out=0;Object.keys(MARKS).forEach(k=>{if(S[k].done){got+=S[k].score;out+=MARKS[k];}});
+ const msg=out===0?"Check at least one section to see your results.":(out<45?`Sections checked so far: ${got} / ${out} marks.`:`Objective score: <b>${got} / 45</b>. Writing (15 marks) is marked by your teacher.`);
+ const weak=Object.keys(MARKS).filter(k=>S[k].done&&S[k].score/MARKS[k]<0.6).map(k=>NAMES[k]);
+ return `<div class="card"><h2>Results · <span dir="rtl">النتائج</span></h2>${rows}
+ <div class="res"><span class="lab">Writing</span><span class="rb"></span><span class="sc">teacher</span></div>
+ <div class="score">${msg}</div>
+ ${weak.length?`<div class="tip"><b>Practise more</b> · ${weak.join(", ")}<span class="ar">راجع هذه الأقسام وحاول مرة أخرى.</span></div>`:""}
+ <div class="actions"><button class="btn" onclick="if(confirm('Start again? Your answers will be cleared. · هل تريد البدء من جديد؟'))location.reload()">Start again · ابدأ من جديد</button><button class="btn ghost" onclick="window.print()">Print result · طباعة</button></div></div>`;}
+function build(){
+ const nav=document.getElementById("nav");
+ nav.innerHTML=SEC.map(k=>`<button id="nb-${k}" onclick="go('${k}')">${NAMES[k]}</button>`).join("")+`<button id="nb-res" onclick="go('res')">Results · النتائج</button>`;
+ document.getElementById("main").innerHTML=SEC.map(k=>{let h=V[k].replace(MPILL,'<span class="pill">$1 marks</span>');
+  h=/<div class="meta">/.test(h)?h.replace(/(<div class="meta">[\s\S]*?<\/div>)/,'$1'+tipHTML(k)):h.replace(/(<\/h2>)/,'$1'+tipHTML(k));
+  return `<section id="sec-${k}" style="display:none">${h}</section>`;}).join("")+`<section id="sec-res" style="display:none"></section>`;
+}
+function render(){
+ SEC.concat(["res"]).forEach(k=>{document.getElementById("sec-"+k).style.display=k===cur?"block":"none";document.getElementById("nb-"+k).classList.toggle("on",k===cur);});
+ if(cur==="res")document.getElementById("sec-res").innerHTML=resultsHTML();
+ if(cur==="l1")total();progress();
+ window.scrollTo(0,0);
+}
+function go(k){plStopAll();cur=k;render();}
+build();
+render();
+</script></body></html>
