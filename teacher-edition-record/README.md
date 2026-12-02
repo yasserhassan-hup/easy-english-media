@@ -182,3 +182,6 @@ page with several entry cards. Footers v121 -> v122 (all four).
 Verified live at 390px: #/tlib shows only Lesson library, Grade recorder
 and Printable grade files; #/lplib still shows the planner card; footer
 v122. Size: 8.9M project / 2.0M appCode.js.
+
+## v123 (2 Dec 2026) Drafts icon + Presentation Sheet
+New "مسودات · Drafts" icon in the Teacher library (#/drafts), first entry "Presentation Sheet" (#/drafts/presentation): redesigned presentation outline (Greetings, Introduction, Topic, Main ideas a/b/c, Thanking, Questions, criteria table Fluency/Accuracy/Body language/Eye contact/Confidence with Arabic labels), model for "How do you spend your free time?", blank/model toggle, print layout. Branded Yasser Hassan, no student or colleague names, grade blank. Teacher platform stays PRIVATE; drafts route listed in __TROUTES so student/school editions block it. Revision filerevision-01M8VTCVZTQD71JHBEAFAF6Y58.
