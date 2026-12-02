@@ -1,6 +1,6 @@
 # School edition — Stage B draft (NOT published)
 
-Draft revision: filerevision-01M8TB6K7C1Q86AJH4BC5G16ZA (build op sch-stageB-1, 2 Dec 2026 ~07:01 +04).
+Draft revision: filerevision-01M8TBCF8KT5ZZDB0VNKAYP3DM (build op sch-stageB-2, 2 Dec 2026 ~07:04 +04; supersedes sch-stageB-1 — removed the blue "Authored content, for review" box from the Grammar Bank page per Houssem, relayed by parent 07:04).
 Base: v161 (live gen 45). Live site untouched — school edition still serves v161.
 
 ## What Stage B changes

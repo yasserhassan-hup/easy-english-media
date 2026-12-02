@@ -2606,7 +2606,6 @@ function grammarPage(id){
   const row=x=>{const m=GR_META[x.id]||{};const lvl=m.lvl||'all';return `<a href="#/grammar/${x.id}" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 8px"><span style="flex:1"><b>${esc(x.title)}</b> <span class="ar" style="color:var(--sub)">${esc(x.ar)}</span></span><span class="tag">${lvl=='all'?'كل المستويات · All levels':'<span class="ar">'+GR_LVL_AR[lvl]+'</span> · Grades '+lvl}</span></a>`};
   $('#app').innerHTML=`<div class="crumbs"><a href="#/">Home</a> › <a href="#/skills"><span class="ar">مهاراتي</span> · My skills</a> › <span class="ar">بنك القواعد</span></div><h1><span class="ar">بنك القواعد</span> <small style="font-size:16px;color:var(--sub)">Grammar Bank</small></h1>
   <p style="color:var(--sub)"><span class="ar">اختر القاعدة لتقرأ القاعدة المختصرة والأمثلة ثم تتدرّب.</span> Choose a topic: a short rule, three examples, then practice.</p>
-  <div class="note" style="background:#eef6ff;border:1px solid #b8d2ea;border-radius:10px;padding:8px 12px;margin:8px 0"><span class="ar">محتوى مُعد للمراجعة من قبل المعلم ياسر حسن.</span> Authored content, for review.</div>
   ${GR_SECS.map(s=>`<h2 style="margin-top:20px"><span class="ar">${s.ar}</span> · ${s.en}</h2>${GR_TOPICS.filter(x=>(GR_META[x.id]||{}).sec==s.id).map(row).join('')}`).join('')}`;
   return;
  }
