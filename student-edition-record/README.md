@@ -99,3 +99,14 @@ Yasser ("تمام يا بطل الأبطال" 2:18, reply to the link offer): ad
 practice, linking to the new G11 interactive exam on GitHub Pages
 (grade-11/semester-1/practice-exam/). Footer v148 -> v149.
 Size: 21M project / 2.1M appCode.js.
+
+## 2 Dec 2026 - v150 PUBLISHED (gen 145, revision filerevision-01M8V5B56T9CAC9D7GW7DZEEQV)
+Yasser (2:35 PM, relayed by main): Grades 10, 11 and 12 have no first or
+second short test, so the "Short Tests" off-card in their Tests and
+practice section is now "General activities" / "أنشطة عامة" (star icon and
+"In preparation" tag kept). The card lives once in the gxHub template that
+serves both G10 and G11. Grade 12 has no Short Tests card (its section
+holds Practice tests and Ministry exams), so nothing changed there.
+Footer v149 -> v150. Verified live at 390px: G10 and G11 show the new
+card, no "Short Tests" left. Rollback: src-v145-published.
+Size: 21M project / 2.1M appCode.js.
