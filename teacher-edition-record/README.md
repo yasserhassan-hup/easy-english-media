@@ -162,3 +162,14 @@ number is white, the rest blue; tapping a number jumps to its tool.
   published revision filerevision-01M8TY0DNN6BJM6J54VT1B62RH, access PRIVATE.
   Footers bumped v119 -> v120. Verified live: live URL serves the v120
   revision; #/wtypes shows the bar with 6 white; #/tres footer reads v120.
+
+## 2 Dec 2026 - v121 PUBLISHED (gen 33), PRIVATE
+Yasser (👍 12:50 on the proposal after Houssem's opinion): bottom number bar
+improved - numbered circles kept; the current page's NAME now shows under
+the bar (e.g. "مخطط الوحدة · Unit planner" on the planner, hub names on
+hubs), plus clear "← رجوع · Back" and "🏠 الرئيسية · Home" pill buttons.
+Floating home button raised 76px -> 102px. Footers v120 -> v121.
+Published revision filerevision-01M8TZCJ38CB4XCVPP0RZ6NEVH.
+Note: `node --check` does NOT catch errors in this ESM file; use
+`node --input-type=module --check < src/appCode.js` before building.
+Size: 8.9M project / 2.0M appCode.js.
