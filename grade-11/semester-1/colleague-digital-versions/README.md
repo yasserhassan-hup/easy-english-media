@@ -14,3 +14,8 @@ for schoolwork, 10 + 10 marks) and the marks layout (a 60-mark mix, not the
 ministry split). Treat it as a derivative, not a new ministry paper.
 
 Reference only: do NOT copy its questions or texts into our materials.
+
+Source note (Yasser, 2 Dec 2026): the PDF is a printout/capture of an interactive
+file made outside our own work. Checked against our own G11 practice exam
+(grade-11/semester-1/practice-exam/, all-new questions): no shared questions or
+texts, so it is not ours and not a copy of it.
