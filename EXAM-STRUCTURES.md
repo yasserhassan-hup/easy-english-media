@@ -7,6 +7,7 @@ questions - never copy ministry questions. Update with every new reference.
 | Grade | Semester | Source | Marks | Time | Sections |
 |---|---|---|---|---|---|
 | 5 | 1 | grade-5/semester-1/ministry-tests/2024-25-first-session/ | 40 | 1.5 h | L1 5 (dialogues->pictures) · L2 5 (dialogue MCQ) · Vocab 5 (pictures->words) · Grammar 5 (MCQ gaps) · R1 5 (texts->pictures) · R2 5 (text T/F) · W1 5 (descriptive 40+w) · W2 5 (email 40+w) |
+| 7 | 1 | grade-7/semester-1/mock-tests/2025-26/ (2 mock sets) | 40 | 2 h | L1 5 (5 short texts MCQ, pictures) · L2 5 (dialogue T/F) · Grm/Voc 10 (cloze, 10 MCQ) · R1 5 (match texts, one extra) · R2 5 (short answers, max 4 words) · W1 5 (text from info box) · W2 5 (email 80+w) |
 | 8 | 1 | grade-8/semester-1/ministry-tests/2025-26/ | 40 | 2 h | L1 5 (5 speakers MCQ) · L2 5 (dialogue T/F) · Grm/Voc 10 (cloze, 10 MCQ) · R1 5 (match texts, one extra) · R2 5 (short answers, max 4 words) · W1 5 (text from diagrams 80+w) · W2 5 (email 80+w) |
 | 11 CORE | 1 | grade-11/semester-1/ministry-tests/2025-26/ | 60 | 2.5 h | L1 7 (conversation MCQ) · L2 8 (4 short answers + 4 MCQ) · Vocab 2.5 (complete-the-word) · Grammar 2.5 (one-word gaps) · Grm/Voc 5 (cloze, 10 MCQ) · R1 5 (texts T/F) · R2 7 (text MCQ) · R3 8 (4 short answers + 4 MCQ) · W1 5 (informative 85+w) · W2 10 (letter/email 100+w) |
 
