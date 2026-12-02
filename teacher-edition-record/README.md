@@ -134,4 +134,8 @@ Yasser (10:55 AM): link the student platform from the teacher platform.
   (internal tools only).
 - Draft: filerevision-01M8TRNADBK9Q2CBE1348R83RR (op teach-nav-5). Verified
   live at 390px: welcome shows circles 1-7, tres shows the four icons.
-  NOT published: would be v119; bump footers v118 -> v119 at publish.
+PUBLISHED (11:01 AM, Yasser "اعتمد" 11:00 AM relayed by main): teacher v119
+  live (gen 31, PRIVATE, published revision filerevision-01M8TRX0RS3PEF84CNQCM5567X).
+  Footers v118 -> v119 (all four). Live verified: canonical URL serves the
+  published revision, welcome shows circles 1-7, footer v119. Rollback:
+  src-v116-published (v118 snapshot also in src-v118-published).
