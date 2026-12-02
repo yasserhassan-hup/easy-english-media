@@ -110,3 +110,16 @@ holds Practice tests and Ministry exams), so nothing changed there.
 Footer v149 -> v150. Verified live at 390px: G10 and G11 show the new
 card, no "Short Tests" left. Rollback: src-v145-published.
 Size: 21M project / 2.1M appCode.js.
+
+## 2 Dec 2026 - v151 PUBLISHED (gen 146, revision filerevision-01M8VJKP4A03MNA2H08DTR92S4)
+Yasser (6:26 and 6:28 PM, relayed by main): Grammar Bank. New #/gbank hub
+with three parent icons: Parts of speech (10 topics), Tenses (11) and More
+grammar (20). Each opens a page of related topic icons grouped (Present /
+Past / Future for tenses); each topic page is English only: explanation,
+practice quiz (same scores as the old Grammar Review), and related-topic
+chips. Reuses the existing authored topics; two new original topics added:
+Present perfect continuous and Future continuous (10 questions each).
+Home English Corner card "Grammar Review" is now "Grammar Bank" (the old
+#/grammar page still works). Footer v150 -> v151. Student edition only;
+school edition untouched (Houssem's opinion pending, no school publish).
+Verified live at 390px. Rollback: src-v145-published. Size: 21M / 2.2M appCode.js.
