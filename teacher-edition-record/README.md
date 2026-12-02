@@ -189,3 +189,5 @@ New "مسودات · Drafts" icon in the Teacher library (#/drafts), first entry
 ## v124 (2 Dec 2026) Presentation Sheet: English-only sheet, score circle (out of 5), highlighted key words. Private.
 
 ## v125 (2 Dec 2026) Presentation Sheet: Print button removed (window.print blocked in sandboxed iframe); two PDF buttons (model, blank) bundled in the app.
+
+## v126 (2 Dec 2026) Presentation Sheet section headings enlarged (19px) on page and both PDFs.
