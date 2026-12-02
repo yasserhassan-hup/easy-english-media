@@ -158,3 +158,7 @@ number is white, the rest blue; tapping a number jumps to its tool.
   white, tap 6 opens #/wtypes with 6 white, tres shows all blue, home
   button clear of the bar. NOT published: would be v120; bump footers
   v119 -> v120 at publish.
+  PUBLISHED 2 Dec 12:30 as v120 (Yasser: "تمام نفذ" 12:29): generation 32,
+  published revision filerevision-01M8TY0DNN6BJM6J54VT1B62RH, access PRIVATE.
+  Footers bumped v119 -> v120. Verified live: live URL serves the v120
+  revision; #/wtypes shows the bar with 6 white; #/tres footer reads v120.
