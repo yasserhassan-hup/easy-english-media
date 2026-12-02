@@ -99,3 +99,10 @@ added: small circles, each a different colour, each matching its tool icon.
   taps: circles navigate, bar cycles, 🧭 opens tools, back link returns to
   welcome. NOT published: awaiting Yasser's OK. On publish: bump both
   footers v117 -> v118. Teacher file stays PRIVATE (gen 29 live).
+Update (same draft, op teach-nav-3): Yasser (9:00 AM) asked for a Unit
+planner icon on the Lesson library page. Added a third card
+"🗓️ مخطط الوحدة · Unit planner" (same card design) -> #/planner, the
+existing open interactive unit planner (Grades 5-12, both terms, "Draft for
+review", his name). New draft build: filerevision-01M8TJ16PVHPGVHJ8BYGKV7GHV.
+Verified live at 390px: card renders on #/lplib and opens the planner.
+Still unpublished: v118 awaits Yasser's OK.
