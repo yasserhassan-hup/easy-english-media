@@ -59,3 +59,6 @@ rectangles labelled only with the grade: ٥/٩، ١٠/١١، ١٢ (English 5/9, 
 12). Tapping a rectangle reveals two small buttons, Excel and PDF. Draft
 label kept. #/rasdprint rebuilt accordingly (native details/summary toggle,
 no JS handlers). Grade book icon/address still untouched.
+Update (same v116): student rows per sheet reduced 30 → 20 per Yasser (7:31
+AM); files regenerated and replaced at the same rasd-print/ URLs, so no app
+republish was needed. One page per grade now, formulas intact.
