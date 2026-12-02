@@ -173,3 +173,12 @@ Published revision filerevision-01M8TZCJ38CB4XCVPP0RZ6NEVH.
 Note: `node --check` does NOT catch errors in this ESM file; use
 `node --input-type=module --check < src/appCode.js` before building.
 Size: 8.9M project / 2.0M appCode.js.
+
+## 2 Dec 2026 - v122 PUBLISHED (gen 34, revision filerevision-01M8V6DATA0ZYR2BRET4TE2QHN), PRIVATE
+Yasser (👍 2:54 PM on main's proposal): the Unit planner card was removed
+from مكتبة المعلم (#/tlib); it stays in مكتبة التحاضير (#/lplib) and in the
+top tools nav. The planner page itself is untouched - it was always one
+page with several entry cards. Footers v121 -> v122 (all four).
+Verified live at 390px: #/tlib shows only Lesson library, Grade recorder
+and Printable grade files; #/lplib still shows the planner card; footer
+v122. Size: 8.9M project / 2.0M appCode.js.
