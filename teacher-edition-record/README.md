@@ -51,3 +51,11 @@ edits, publish as v115.
 - Grade book icon and address untouched. Link, address, access unchanged.
 - Rollback: v114 source at teacher-edition-record/src-v114-rollback/
   (published revision filerevision-01M8SJYGKFVVV55NGV38NTQC3P, gen 26).
+
+## v116 — 2026-12-02 PUBLISHED (gen 28, revision filerevision-01M8TCV8CGT53HKQEKWN7S5BA9, PRIVATE)
+
+Yasser (7:29 AM, relayed by main): printable grade files as small green
+rectangles labelled only with the grade: ٥/٩، ١٠/١١، ١٢ (English 5/9, 10/11,
+12). Tapping a rectangle reveals two small buttons, Excel and PDF. Draft
+label kept. #/rasdprint rebuilt accordingly (native details/summary toggle,
+no JS handlers). Grade book icon/address still untouched.
