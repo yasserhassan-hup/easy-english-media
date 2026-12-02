@@ -74,3 +74,7 @@ Same Yasser request (7:36-7:37 AM): icon on the teacher platform too.
 Update (same draft, rev2): G6 Term 2 email chip reads "50-80 · من ٥٠/٨٠ كلمة"
 per Yasser (7:48 AM). New draft build: filerevision-01M8TDWGV7M81TQJF7SJ1YCPP4
 (op teach-wtypes-2). Still unpublished.
+PUBLISHED (7:50 AM, Yasser 👍 7:49): writing-types icon live as v117
+(gen 29, PRIVATE, published revision filerevision-01M8TE03T9FQDQWWZQ46SZM72H).
+Footer v116 -> v117 (both footers). Live verified at 390px: tools icon opens
+#/wtypes with the 50-80 G6 chip, footer v117. Rollback: src-v116-published.

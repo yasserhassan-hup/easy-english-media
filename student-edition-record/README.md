@@ -51,3 +51,9 @@ Update (same draft, rev2): per Yasser (7:48 AM) the G6 Term 2 email chip now
 reads "50-80 · من ٥٠/٨٠ كلمة" (chips support an optional label override; the
 G6 email practice page itself stays at 80 words). New draft build:
 filerevision-01M8TDWDQHSGHM7ZSXNSHS0BQS (op stu-wtypes-2). Still unpublished.
+PUBLISHED (7:50 AM, Yasser 👍 7:49): writing-types icon + table live as v146
+(gen 141, published revision filerevision-01M8TE004N08K7S4A46M5ZJD2R).
+Footer corrected v139 -> v146 (it had been left stale since v139). Live
+verified at 390px: home card opens #/wtypes, G6 email chip reads
+"50-80 · من ٥٠/٨٠ كلمة", footer v146. Rollback: src-v145-published snapshot
+(published revision filerevision-01M8T8RV460Q7ED7R79KFM0NFA).
