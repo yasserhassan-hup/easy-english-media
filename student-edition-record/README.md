@@ -92,3 +92,10 @@ Size at publish: 21M project / 2.1M appCode.js.
 NOTE - future plan (Yasser 12:48): if the student platform keeps growing,
 split it into THREE sections, each its own platform under the same name.
 Size reports should flag when the split should start.
+
+## 2 Dec 2026 - v149 PUBLISHED (gen 144)
+Yasser ("تمام يا بطل الأبطال" 2:18, reply to the link offer): added a
+"Semester 1 Practice Exam · ministry shape" card to Grade 11 Tests and
+practice, linking to the new G11 interactive exam on GitHub Pages
+(grade-11/semester-1/practice-exam/). Footer v148 -> v149.
+Size: 21M project / 2.1M appCode.js.
