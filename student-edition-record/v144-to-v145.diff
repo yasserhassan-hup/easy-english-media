@@ -1,0 +1,144 @@
+--- /tmp/appCode.student.v144.bak	2026-12-02 06:18:15.915473213 +0400
++++ src/appCode.js	2026-12-02 06:18:54.771727934 +0400
+@@ -34,7 +34,7 @@
+   if(z.done===z.qs.length){
+     const best=store.get('best',{});if(best[z.key]==null||z.ok>best[z.key])best[z.key]=z.ok;store.set('best',best);
+     const p=z.ok/z.qs.length;const msg=p==1?'Perfect! ممتاز':p>=.8?'Great job! أحسنت':p>=.5?'Good try, practise more. حاول مرة أخرى':'Keep going, read the lesson again.';
+-    document.querySelector('#'+id+' .res').innerHTML=`<div class="result"><div class="big">${z.ok} / ${z.qs.length}</div><div>${msg}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" onclick="retry('${id}')">Try again</button></div></div>`;
++    document.querySelector('#'+id+' .res').innerHTML=`<div class="result"><div class="big">${z.ok} / ${z.qs.length}</div><div>${msg}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-act="retry" data-id="${id}">Try again</button></div></div>`;
+     markDone();
+   }
+ }
+@@ -50,7 +50,7 @@
+   if(v===it.a)z.ok++;z.done++;
+   const bar=document.getElementById('exsum-'+id);if(bar&&z.done>=z.items.length)bar.textContent=z.ok+' / '+z.items.length;updExamTotal();
+   if(z.done===z.items.length){const best=store.get('best',{});if(best[z.key]==null||z.ok>best[z.key])best[z.key]=z.ok;store.set('best',best);
+-   document.querySelector('#'+id+' .res').innerHTML=`<div class="result"><div class="big">${z.ok} / ${z.items.length}</div><div>${z.ok==z.items.length?'Perfect! ممتاز':'Well done! Try again to improve.'}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" onclick="retryTF('${id}')">Try again</button></div></div>`;markDone()}
++   document.querySelector('#'+id+' .res').innerHTML=`<div class="result"><div class="big">${z.ok} / ${z.items.length}</div><div>${z.ok==z.items.length?'Perfect! ممتاز':'Well done! Try again to improve.'}</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-act="retryTF" data-id="${id}">Try again</button></div></div>`;markDone()}
+ }
+ function retryTF(id){const z=Q[id];const t=document.createElement('div');t.innerHTML=tfHTML(z.items,z.key);document.getElementById(id).replaceWith(t.firstChild)}
+ function openQsHTML(items){
+@@ -67,7 +67,7 @@
+ /* ---------- listening pills ---------- */
+ function listenHTML(L){
+   const id='l'+(++QID);Q[id]={L,done:0,ok:0};
+-  return `<div id="${id}">`+L.dialogues.map((d,i)=>`<div class="q"><div class="t">Dialogue ${i+1} <button class="btn ghost" style="padding:6px 12px;margin-left:8px" onclick="speakDialogue(TESTS.test.listening.dialogues[${i}])">🔊 Listen</button></div><div class="pills col">${L.options.map(o=>`<button class="pill" data-l="${id}" data-i="${i}" data-o="${o}">${o}</button>`).join('')}</div></div>`).join('')+`<div class="res"></div></div>`;
++  return `<div id="${id}">`+L.dialogues.map((d,i)=>`<div class="q"><div class="t">Dialogue ${i+1} <button class="btn ghost" style="padding:6px 12px;margin-left:8px" data-act="speakDia" data-i="${i}">🔊 Listen</button></div><div class="pills col">${L.options.map(o=>`<button class="pill" data-l="${id}" data-i="${i}" data-o="${o}">${o}</button>`).join('')}</div></div>`).join('')+`<div class="res"></div></div>`;
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('.pill[data-l]');if(!b)return;const id=b.dataset.l,z=Q[id],i=+b.dataset.i;const ps=[...b.parentNode.children];ps.forEach(p=>p.disabled=true);const right=z.L.answers[i];ps.find(p=>p.dataset.o===right).classList.add('ok');if(b.dataset.o===right)z.ok++;else b.classList.add('bad');z.done++;
+  if(z.done===z.L.dialogues.length)document.querySelector('#'+id+' .res').innerHTML=`<div class="result"><div class="big">${z.ok} / ${z.L.dialogues.length}</div><div>Listening score</div></div>`});
+@@ -132,7 +132,7 @@
+ ${__PLAT()=='student'?'':` <h2><span class="ar">للمعلمين</span> · For teachers</h2>
+  <a class="card" href="#/teachers" style="max-width:520px;text-decoration:none;color:inherit;border:2px solid var(--amber)"><h3>🧑‍🏫 <span class="ar">أنا معلم</span> · I am a teacher</h3><p style="margin:0;color:var(--sub)"><span class="ar">دلائل المعلم وروابط الوزارة، تحضير الدروس، ومعلمين خاص.</span> Teacher's Books and Ministry links, lesson preparation, and private area.</p></a>
+  <div style="margin-top:12px">${rasdCard()}</div>`}
+- <footer>v144 · <a href="#/diag" style="color:#8a98a8;font-size:12px">Video not playing? الفيديو لا يعمل؟</a></footer>`;
++ <footer>v145 · <a href="#/diag" style="color:#8a98a8;font-size:12px">Video not playing? الفيديو لا يعمل؟</a></footer>`;
+ }
+ function g5(){
+  $('#app').innerHTML=`<div class="crumbs"><a href="#/">Home</a> › Grade 5 · 5B</div><h1><span class="ar">الصف الخامس · الفصل الثاني</span> <small style="font-size:16px;color:var(--sub)">Grade 5 · Semester 2</small></h1>
+@@ -273,6 +273,24 @@
+   if(e.target&&e.target.id=='rateov')e.target.remove();
+  }catch(_){}
+ });
++// All former inline-onclick controls (CSP blocks inline handlers on the hosted file): one delegated listener.
++document.addEventListener('click',e=>{
++ try{
++  const a=e.target&&e.target.closest?e.target.closest('[data-act]'):null;
++  if(!a)return;
++  const k=a.getAttribute('data-act');
++  if(k=='retry')retry(a.getAttribute('data-id'));
++  else if(k=='retryTF')retryTF(a.getAttribute('data-id'));
++  else if(k=='speakDia')speakDialogue(TESTS.test.listening.dialogues[+a.getAttribute('data-i')]);
++  else if(k=='vidGo')vidGo(+a.getAttribute('data-d'));
++  else if(k=='vidToggle')vidToggle();
++  else if(k=='say'){const fn=window[a.getAttribute('data-fn')];if(fn)fn(a.getAttribute('data-kind'),+a.getAttribute('data-n'),a);}
++  else if(k=='gxExam')gxExam(+a.getAttribute('data-n'),a.getAttribute('data-tk'));
++  else if(k=='sem30Exam')sem30Exam(a.getAttribute('data-key'));
++  else if(k=='eaUnit')eaUnit(+a.getAttribute('data-n'),a.getAttribute('data-rid'));
++  else if(k=='eaExam')eaExam(a.getAttribute('data-n'),a.getAttribute('data-tk'));
++ }catch(_){ }
++});
+ function vidOpen(n,kind,gr){
+  const u=(gr=='g6b'?DATA6:gr=='g7b'?DATA7:gr=='g8b'?DATA8:DATA).find(x=>x.n==n);
+  const vid=(window.__VIDS||{})[(gr=='g6b'?'g6u':gr=='g7b'?'g7u':gr=='g8b'?'g8u':'u')+n+kind];
+@@ -282,7 +300,7 @@
+   $('#vp').scrollIntoView({behavior:'smooth',block:'nearest'});return;
+  }
+  const st={S:vidSlides(u,kind),i:0,play:true,tok:0};VP.st=st;
+- $('#vp').innerHTML=`<div class="vpl" style="margin-top:16px;background:#0f3a4a;color:#fff;border-radius:16px;overflow:hidden"><div id="vs" style="min-height:260px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px"></div><div style="height:5px;background:#ffffff33"><b id="vb" style="display:block;height:5px;background:#ffc94d;width:0"></b></div><div class="row" style="justify-content:center;padding:10px;gap:8px"><button class="btn ghost" onclick="vidGo(-1)">⏮</button><button class="btn" id="vpp" onclick="vidToggle()">⏸ Pause</button><button class="btn ghost" onclick="vidGo(1)">⏭</button><button class="btn ghost" onclick="vidGo(0)">↻ Replay</button></div></div>`;
++ $('#vp').innerHTML=`<div class="vpl" style="margin-top:16px;background:#0f3a4a;color:#fff;border-radius:16px;overflow:hidden"><div id="vs" style="min-height:260px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px"></div><div style="height:5px;background:#ffffff33"><b id="vb" style="display:block;height:5px;background:#ffc94d;width:0"></b></div><div class="row" style="justify-content:center;padding:10px;gap:8px"><button class="btn ghost" data-act="vidGo" data-d="-1">⏮</button><button class="btn" id="vpp" data-act="vidToggle">⏸ Pause</button><button class="btn ghost" data-act="vidGo" data-d="1">⏭</button><button class="btn ghost" data-act="vidGo" data-d="0">↻ Replay</button></div></div>`;
+  $('#vp').scrollIntoView({behavior:'smooth',block:'nearest'});vidShow();
+ }
+ function vidShow(){
+@@ -1665,7 +1683,7 @@
+ window.g5Say=g5Say;
+ function g5Player(kind,n,key){
+  const aud=(window.__LIS||{})[key];
+- return aud?`<audio src="${aud}" controls controlsList="nodownload" style="height:38px;max-width:100%;vertical-align:middle"></audio>`:`<button class="btn" onclick="g5Say('${kind}',${n},this)">🔊 Listen · استمع</button> <small style="color:var(--sub)">Computer voices. Recorded audio coming soon. <span class="ar">أصوات حاسوبية. التسجيل الصوتي قريباً.</span></small>`;
++ return aud?`<audio src="${aud}" controls controlsList="nodownload" style="height:38px;max-width:100%;vertical-align:middle"></audio>`:`<button class="btn" data-act="say" data-fn="g5Say" data-kind="${kind}" data-n="${n}">🔊 Listen · استمع</button> <small style="color:var(--sub)">Computer voices. Recorded audio coming soon. <span class="ar">أصوات حاسوبية. التسجيل الصوتي قريباً.</span></small>`;
+ }
+ function g5hub(){
+  $('#app').innerHTML=`<div class="crumbs"><a href="#/">Home</a> › Grade 5</div><h1><span class="ar">الصف الخامس</span> <small style="font-size:16px;color:var(--sub)">Grade 5</small></h1>
+@@ -2767,7 +2785,7 @@
+ window.g6Say=g6Say;
+ function g6Player(kind,n,key){
+  const aud=(window.__LIS||{})[key];
+- return aud?`<audio src="${aud}" controls controlsList="nodownload" style="height:38px;max-width:100%;vertical-align:middle"></audio>`:`<button class="btn" onclick="g6Say('${kind}',${n},this)">🔊 Listen · استمع</button> <small style="color:var(--sub)">Computer voices. Recorded audio coming soon. <span class="ar">أصوات حاسوبية. التسجيل الصوتي قريباً.</span></small>`;
++ return aud?`<audio src="${aud}" controls controlsList="nodownload" style="height:38px;max-width:100%;vertical-align:middle"></audio>`:`<button class="btn" data-act="say" data-fn="g6Say" data-kind="${kind}" data-n="${n}">🔊 Listen · استمع</button> <small style="color:var(--sub)">Computer voices. Recorded audio coming soon. <span class="ar">أصوات حاسوبية. التسجيل الصوتي قريباً.</span></small>`;
+ }
+ 
+ const G6S1_PDF='https://yasserhassan-hup.github.io/easy-english-media/exams/g6s1-semester-one-test-2425.pdf';
+@@ -3013,7 +3031,7 @@
+ window.g7Say=g7Say;
+ function g7Player(kind,n,key){
+  const aud=(window.__LIS||{})[key];
+- return aud?`<audio src="${aud}" controls controlsList="nodownload" style="height:38px;max-width:100%;vertical-align:middle"></audio>`:`<button class="btn" onclick="g7Say('${kind}',${n},this)">🔊 Listen · استمع</button> <small style="color:var(--sub)">Computer voices. Recorded audio coming soon. <span class="ar">أصوات حاسوبية. التسجيل الصوتي قريباً.</span></small>`;
++ return aud?`<audio src="${aud}" controls controlsList="nodownload" style="height:38px;max-width:100%;vertical-align:middle"></audio>`:`<button class="btn" data-act="say" data-fn="g7Say" data-kind="${kind}" data-n="${n}">🔊 Listen · استمع</button> <small style="color:var(--sub)">Computer voices. Recorded audio coming soon. <span class="ar">أصوات حاسوبية. التسجيل الصوتي قريباً.</span></small>`;
+ }
+ function g7hub(){
+  $('#app').innerHTML=`<div class="crumbs"><a href="#/">Home</a> › Grade 7</div><h1><span class="ar">الصف السابع</span> <small style="font-size:16px;color:var(--sub)">Grade 7</small></h1>
+@@ -3087,7 +3105,7 @@
+ window.g8Say=g8Say;
+ function g8Player(kind,n,key){
+  const aud=(window.__LIS||{})[key];
+- return aud?`<audio src="${aud}" controls controlsList="nodownload" style="height:38px;max-width:100%;vertical-align:middle"></audio>`:`<button class="btn" onclick="g8Say('${kind}',${n},this)">🔊 Listen · استمع</button> <small style="color:var(--sub)">Computer voices. Recorded audio coming soon. <span class="ar">أصوات حاسوبية. التسجيل الصوتي قريباً.</span></small>`;
++ return aud?`<audio src="${aud}" controls controlsList="nodownload" style="height:38px;max-width:100%;vertical-align:middle"></audio>`:`<button class="btn" data-act="say" data-fn="g8Say" data-kind="${kind}" data-n="${n}">🔊 Listen · استمع</button> <small style="color:var(--sub)">Computer voices. Recorded audio coming soon. <span class="ar">أصوات حاسوبية. التسجيل الصوتي قريباً.</span></small>`;
+ }
+ function g8hub(){
+  $('#app').innerHTML=`<div class="crumbs"><a href="#/">Home</a> › Grade 8</div><h1><span class="ar">الصف الثامن</span> <small style="font-size:16px;color:var(--sub)">Grade 8</small></h1>
+@@ -3219,7 +3237,7 @@
+  <div class="panel" style="margin-top:16px"><h2 style="margin-top:0">SECTION 3: READING (10 marks)${exScore(sR)}</h2><h3 style="margin:6px 0">${esc(E.r.title)}</h3><div class="read">${E.r.text.split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join('')}</div><p>Questions 21-25: True or False. Questions 26-30: choose the correct answer. <span class="ar">الأسئلة ٢١-٢٥ صح أم خطأ، والأسئلة ٢٦-٣٠ اختيار من متعدد.</span></p>${mcq(sR,E.r.items,21)}</div>
+  <div class="panel" style="margin-top:16px"><h2 style="margin-top:0">SECTION 4: LISTENING (5 marks)${exScore(sL)}</h2><p>Listen to the conversation, then choose the correct answer. <span class="ar">استمع إلى الحوار ثم اختر الإجابة الصحيحة.</span></p><div class="q"><div class="t">Recording · التسجيل ${g9aud('gx'+n+tk+'-lis')}</div><div style="font-size:.85em;color:var(--sub);margin-top:4px">AI-generated voice · صوت مُولَّد بالذكاء الاصطناعي</div></div>${mcq(sL,E.l,31)}</div>
+  <div class="panel" style="margin-top:16px;text-align:center;color:var(--sub)">Prepared by Yasser Hassan <span class="ar">إعداد ياسر حسن</span></div>
+- <div class="nav"><a class="btn ghost" style="text-decoration:none" href="#/g${n}">← ${G.en}</a><button class="btn" onclick="window.gxExam(${n},'${tk}')">New exam · <span class="ar">امتحان جديد</span></button></div>`;
++ <div class="nav"><a class="btn ghost" style="text-decoration:none" href="#/g${n}">← ${G.en}</a><button class="btn" data-act="gxExam" data-n="${n}" data-tk="${tk}">New exam · <span class="ar">امتحان جديد</span></button></div>`;
+ }
+ window.gxExam=gxExam;
+ 
+@@ -3279,7 +3297,7 @@
+  <div class="panel" style="margin-top:16px"><h2 style="margin-top:0">SECTION 3: READING (10 marks)${exScore(sR)}</h2><h3 style="margin:6px 0">${esc(E.r.title)}</h3><div class="read">${E.r.text.split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join('')}</div><p>Questions 21-25: True or False. Questions 26-30: choose the correct answer. <span class="ar">الأسئلة ٢١-٢٥ صح أم خطأ، والأسئلة ٢٦-٣٠ اختيار من متعدد.</span></p>${mcq(sR,E.r.items,21)}</div>
+  <div class="panel" style="margin-top:16px"><h2 style="margin-top:0">SECTION 4: LISTENING <span class="ar">الاستماع</span></h2><p style="color:var(--sub)">Listening: in preparation. <span class="ar">الاستماع: قيد الإعداد.</span></p></div>
+  <div class="panel" style="margin-top:16px;text-align:center;color:var(--sub)">Prepared by Yasser Hassan <span class="ar">إعداد ياسر حسن</span></div>
+- <div class="nav"><a class="btn ghost" style="text-decoration:none" href="${C.back}">← ${C.en}</a><button class="btn" onclick="window.sem30Exam('${key}')">New exam · <span class="ar">امتحان جديد</span></button></div>`;
++ <div class="nav"><a class="btn ghost" style="text-decoration:none" href="${C.back}">← ${C.en}</a><button class="btn" data-act="sem30Exam" data-key="${key}">New exam · <span class="ar">امتحان جديد</span></button></div>`;
+ }
+ window.sem30Exam=sem30Exam;
+ 
+@@ -3314,7 +3332,7 @@
+  <div class="panel"><h2 style="margin-top:0">Words <span class="ar">الكلمات</span></h2><p>Tap 🔊 to listen. <span class="ar">اضغط 🔊 للاستماع.</span></p><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">${U.w.map(w=>`<div style="border:1px solid #dfe8ee;border-radius:14px;padding:10px 6px;text-align:center;background:#fff"><div style="font-size:40px;line-height:1.1">${w[2]}</div><div style="font-weight:700;font-size:18px;margin-top:4px">${esc(w[0])} <button class="spk" data-s="${esc(w[0])}" title="Listen">🔊</button></div><div class="ar" style="color:var(--sub)">${esc(w[1])}</div></div>`).join('')}</div></div>
+  ${U.ph?`<div class="panel" style="margin-top:16px"><h2 style="margin-top:0">Letters and sounds <span class="ar">الحروف والأصوات</span></h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">${U.ph.map(p=>`<div style="border:1px solid #dfe8ee;border-radius:14px;padding:10px 6px;text-align:center;background:#fff"><div style="font-size:30px;font-weight:800;color:var(--teal)">${esc(p[0])}</div><div style="font-size:30px">${p[2]}</div><div>${esc(p[1])} <button class="spk" data-s="${esc(p[1])}" title="Listen">🔊</button></div></div>`).join('')}</div></div>`:''}
+  <div class="panel" style="margin-top:16px"><h2 style="margin-top:0">Say it <span class="ar">قل الجملة</span></h2><ul class="ex">${U.p.map(p=>`<li>${esc(p)} <button class="spk" data-s="${esc(p)}" title="Listen">🔊</button></li>`).join('')}</ul></div>
+- <div class="panel" style="margin-top:16px"><h2 style="margin-top:0">Practice <span class="ar">تدريب</span> <button class="btn ghost" onclick="window.eaUnit(${n},'${rid}')">New questions · <span class="ar">أسئلة جديدة</span></button></h2>${quizHTML(qs,key,'')}</div>
++ <div class="panel" style="margin-top:16px"><h2 style="margin-top:0">Practice <span class="ar">تدريب</span> <button class="btn ghost" data-act="eaUnit" data-n="${n}" data-rid="${rid}">New questions · <span class="ar">أسئلة جديدة</span></button></h2>${quizHTML(qs,key,'')}</div>
+  <div class="panel" style="margin-top:16px"><h2 style="margin-top:0">Write <span class="ar">اكتب</span></h2><p>Copy the sentences in your notebook, then write one sentence of your own. <span class="ar">انسخ الجمل في دفترك ثم اكتب جملة من عندك.</span></p><p style="font-size:18px;font-weight:600">${esc(U.p[0])}<br>${esc(U.p[1])}</p></div>
+  <div class="panel" style="margin-top:16px;text-align:center;color:var(--sub)">Prepared by Yasser Hassan <span class="ar">إعداد ياسر حسن</span></div>
+  <div class="nav">${prev}${next}</div>`;
+@@ -3324,7 +3342,7 @@
+  const G=EA_G[n];if(!G||!EA_DATA[n])return home();const L=EA_DATA[n][tk].length;
+  let v=[],f=[];for(let i=0;i<L;i++){v.push(...eaPicQs(n,tk,i,3));f.push(...eaFillQs(n,tk,i,3))}
+  const qs=[...eaShuf(v).slice(0,10),...eaShuf(f).slice(0,10)];const T=EA_T[tk];
+- $('#app').innerHTML=`<div class="crumbs"><a href="#/">Home</a> › <a href="#/stage/st0"><span class="ar">الصفوف ١-٤</span></a> › <a href="#/g${n}">${G.en}</a> › ${T.en} exam</div><h1>${G.en} · ${T.en} Practice Exam <span class="ar">امتحان تدريبي</span></h1><p>20 questions, 20 marks, marked automatically. The questions change every time. <span class="ar">٢٠ سؤالا، ٢٠ علامة، تُصحح تلقائيا، وتتغير الأسئلة في كل مرة.</span></p>${EA_NOTE}<div class="panel">${quizHTML(qs,'eaex'+n+tk,'')}</div><div class="panel" style="margin-top:16px;text-align:center;color:var(--sub)">Prepared by Yasser Hassan <span class="ar">إعداد ياسر حسن</span></div><div class="nav"><a class="btn ghost" style="text-decoration:none" href="#/g${n}">← ${G.en}</a><button class="btn" onclick="window.eaExam(${n},'${tk}')">New exam · <span class="ar">امتحان جديد</span></button></div>`;
++ $('#app').innerHTML=`<div class="crumbs"><a href="#/">Home</a> › <a href="#/stage/st0"><span class="ar">الصفوف ١-٤</span></a> › <a href="#/g${n}">${G.en}</a> › ${T.en} exam</div><h1>${G.en} · ${T.en} Practice Exam <span class="ar">امتحان تدريبي</span></h1><p>20 questions, 20 marks, marked automatically. The questions change every time. <span class="ar">٢٠ سؤالا، ٢٠ علامة، تُصحح تلقائيا، وتتغير الأسئلة في كل مرة.</span></p>${EA_NOTE}<div class="panel">${quizHTML(qs,'eaex'+n+tk,'')}</div><div class="panel" style="margin-top:16px;text-align:center;color:var(--sub)">Prepared by Yasser Hassan <span class="ar">إعداد ياسر حسن</span></div><div class="nav"><a class="btn ghost" style="text-decoration:none" href="#/g${n}">← ${G.en}</a><button class="btn" data-act="eaExam" data-n="${n}" data-tk="${tk}">New exam · <span class="ar">امتحان جديد</span></button></div>`;
+ }
+ 
+ export function start(){
