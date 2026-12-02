@@ -15,3 +15,7 @@ Also in the bank (our own builds, same repo):
 - grade-11/semester-1/practice-exam/ - interactive G11 practice exam (ministry shape)
 - grade-5/semester-1/final-review/ - G5 S1 final review pack
 - g8/s1/short-tests/ - G8 S1 short tests 1-10 (print + keys + interactive + generator)
+
+
+### G11 CORE S1 marking scheme (added 2 Dec 2026)
+From the First Session marking guide: Writing 1 = 0-5 bands, Writing 2 = 0-10 bands (steps of 2), criteria: message clarity, details/purpose, organisation, grammar and vocabulary range and accuracy. Writing 2 loses 1 mark for a missing greeting or closing. Standalone paper and guide are in grade-11/semester-1/ministry-tests/2025-26/.
