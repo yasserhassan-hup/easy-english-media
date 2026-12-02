@@ -57,3 +57,18 @@ Footer corrected v139 -> v146 (it had been left stale since v139). Live
 verified at 390px: home card opens #/wtypes, G6 email chip reads
 "50-80 · من ٥٠/٨٠ كلمة", footer v146. Rollback: src-v145-published snapshot
 (published revision filerevision-01M8T8RV460Q7ED7R79KFM0NFA).
+
+## 2 Dec 2026 - DRAFT (unpublished): G7 + G10 writing sections
+Per Yasser ("نفذ" 7:52 AM): full writing practice sections for the exam types
+that had no pages. Own content (models written for the platform, Omani
+context), "Draft for review" src labels, his name in each hub sub.
+- WR7 (min 80): fact-file, email (Sem 1) + opinion, story (Sem 2).
+- WR10 (min 100): data-summary, email (Sem 1) + evaluative, narrative (Sem 2).
+- wrCfg branches '7' (hub #/g7) and '10' (hub #/g10) added; #/writing/7 and
+  #/writing/10 now live in the draft.
+- WT_DATA (both platforms' source): G7 and G10 chips now carry link ids, so on
+  the student table every G7/G10 chip is a teal link to its practice page.
+- Writing cards added: g7a page, g7 (7B) page, gxHub (G10 only, conditional).
+- Draft build: filerevision-01M8TE90BGTGC60ACVFK0CZPFE (op stu-g710-1).
+  Verified 390px: both hubs, fact-file page, table tap G7 fact-file, cards on
+  g7a/g7b/g10 pages. NOT published: awaiting Yasser's OK. On publish: v147.
