@@ -106,3 +106,14 @@ existing open interactive unit planner (Grades 5-12, both terms, "Draft for
 review", his name). New draft build: filerevision-01M8TJ16PVHPGVHJ8BYGKV7GHV.
 Verified live at 390px: card renders on #/lplib and opens the planner.
 Still unpublished: v118 awaits Yasser's OK.
+Update (same draft, op teach-nav-4): Yasser (10:48 AM) + main's approved
+proposal (his "ممتازة الفكرة" 10:49): tools screen is now two big cards:
+"📚 مكتبة المعلم · Teacher library" -> #/tlib (lesson library, unit
+planner, grade recorder, printable files) and "🧰 مصادر وأدوات · Resources
+and tools" -> #/tres (links for you, files, writing types). Same colours
+kept per tool; unit planner icon amber #b45309. Welcome's six numbered
+circles unchanged (still direct-open each tool). In-tool bar cycle is now
+tbooks -> lplib -> planner -> rasdprint -> wtypes (planner slotted in).
+New draft build: filerevision-01M8TR8KRSZX9QHAQE3PADSEVJ. Verified live at
+390px: two cards, both sub-screens, planner shows the nav bar. Still
+unpublished: v118 awaits Yasser's OK.
