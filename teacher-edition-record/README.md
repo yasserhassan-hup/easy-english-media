@@ -78,3 +78,24 @@ PUBLISHED (7:50 AM, Yasser 👍 7:49): writing-types icon live as v117
 (gen 29, PRIVATE, published revision filerevision-01M8TE03T9FQDQWWZQ46SZM72H).
 Footer v116 -> v117 (both footers). Live verified at 390px: tools icon opens
 #/wtypes with the 50-80 G6 chip, footer v117. Rollback: src-v116-published.
+
+## 2 Dec 2026 - DRAFT (unpublished): navigation (numbered circles + in-tool bar)
+Yasser (8:01-8:03 AM, relayed by main): numbered icons on the welcome page,
+more than one navigation/return style, prev/next on the tools page; main
+added: small circles, each a different colour, each matching its tool icon.
+- Welcome: six small (36px) numbered circles under "هيا نعمل":
+  1 #/tbooks teal, 2 lms.moe.gov.om (external) navy, 3 #/lplib purple,
+  4 grade recorder (external) pink, 5 #/rasdprint orange, 6 #/wtypes
+  teal-green. Each circle's colour matches its tools-screen icon (icons
+  recoloured to six distinct colours for this).
+- In-tool compact bar on the four internal tools (TOOLNAV = tbooks, lplib,
+  rasdprint, wtypes): ‹ previous name · 🧭 الأدوات · next name ›, injected
+  at the top of #app on those routes. External tools open externally and
+  stay out of the cycle.
+- Tools-page back link relabelled "→ رجوع لصفحة الترحيب · Back to welcome"
+  (data-welc-tools handler → twelcomeTools).
+- Draft: filerevision-01M8TEVP546E7GYRMZ8CM2WQ1N (op teach-nav-2; nav-1
+  superseded before icon colours). Verified live at 390px with trusted
+  taps: circles navigate, bar cycles, 🧭 opens tools, back link returns to
+  welcome. NOT published: awaiting Yasser's OK. On publish: bump both
+  footers v117 -> v118. Teacher file stays PRIVATE (gen 29 live).
