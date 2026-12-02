@@ -157,3 +157,6 @@ Draft revision filerevision-01M8VK3Z7X8ST64MCGG2HNADWS (build op sch-gb-draft-2)
 
 ## Grammar Bank merged DRAFT (2 Dec 2026, NOT PUBLISHED)
 Draft revision filerevision-01M8VTPVZQ5RQNJM92Q8G0BSPG (build op sch-gb-draft-3), footer v163 school, base v161 gen 45 (live unchanged). One icon-style bank, no level chips. Phase B's 109 unit links (UNIT_GR) point into #/gbank/<topic>; chip on each unit's g1/g2/gram step; the topic page shows "Back to the unit" (top and bottom) returning to the same step. Houssem's explicit OK required.
+
+## v163 school PUBLISHED (2 Dec 2026, gen 46)
+Revision filerevision-01M8VTPVZQ5RQNJM92Q8G0BSPG. Approval: Houssem's explicit OK via his Instinct (i2i, 9:06 PM Dec 2), relayed by parent. Scope: merged Grammar Bank + 109 unit links only. Arabic-only exam draft and other open items not included. Link/address/icon unchanged.
