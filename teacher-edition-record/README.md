@@ -31,3 +31,23 @@ tools screen and in the how-to guide text). Still unpublished.
 
 Update (draft revision filerevision-01M8T9QS3N9AGTZAEC6DHYSYQM): welcome
 button renamed to "هيا نعمل · Let's work" per Yasser. Still unpublished.
+
+## v115 — 2026-12-02 PUBLISHED (gen 27, revision filerevision-01M8TC39A6R8NE4ZSEQ00GJZSC, PRIVATE)
+
+Yasser's go (7:12-7:13 AM, relayed by main): adopt the welcome draft, apply
+edits, publish as v115.
+
+- Welcome adopted as published: desk banner, "هيا نعمل · Let's work", tools
+  screen with "روابط تهمك".
+- Lesson-prep icon renamed to "مكتبة التحاضير · Lesson library" → new
+  #/lplib page with two entries: "دليل المعلم · Teacher guide" → #/tbooks and
+  "تحضيري · My lesson prep" → #/lprep (existing content reused).
+- New tools icon + page "ملفات رصد جاهزة للطباعة" (#/rasdprint): three
+  printable grade-recording files (G5-9, G10-11, G12), each Excel + PDF,
+  marked مسودة DRAFT, branded Yasser Hassan, not an official document.
+  Files live in this repo at rasd-print/ (served via GitHub Pages, verified
+  200). Mark distribution mirrors the grade book app (GRADE_STRUCTURES):
+  G5-9 CA60 + semester test 40; G10-11 CA40 + test 60; G12 Core CA30.
+- Grade book icon and address untouched. Link, address, access unchanged.
+- Rollback: v114 source at teacher-edition-record/src-v114-rollback/
+  (published revision filerevision-01M8SJYGKFVVV55NGV38NTQC3P, gen 26).
