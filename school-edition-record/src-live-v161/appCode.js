@@ -101,7 +101,7 @@ function welcomePage(){
  </div>
  <button class="btn" style="margin-top:16px;font-size:19px;padding:13px 34px;border-radius:40px" data-go-home>🚀 <span class="ar">هيّا نبدأ</span> · Let's get started</button>
  <div style="margin-top:10px"><a href="#/" data-go-home style="color:var(--sub);font-size:14px;text-decoration:underline"><span class="ar">تخطَّ المقدمة</span> · Skip</a></div>
- <footer>v160 school · Easy English with Yasser Hassan</footer></div>`;
+ <footer>v161 school · Easy English with Yasser Hassan</footer></div>`;
 }
 let _welcThisVisit=false;
 // Leave the welcome screen: mark seen, then render home DIRECTLY (some mobile in-app
@@ -151,11 +151,11 @@ function home(){
  const gt0=$('#gradetop');if(gt0)gt0.innerHTML='';
  $('#app').innerHTML=`<div class="homec">
  <h2><span class="ar">من أين تبدأ؟</span> · Where do you start?</h2>
- <div class="grid">
+ <div class="grid big2">
  <a class="card" href="#/myclass"><div class="num">🎓</div><h3><span class="ar">صفّي</span> · My class</h3><p style="margin:0 0 6px;color:var(--sub)"><span class="ar">وحدات صفّك واختباراتك في مكان واحد.</span><br>Your grade units, tests and exams in one place.</p><span class="tag"><span class="ar">الصفوف ١-١٢</span> · Grades 1-12</span></a>
  <a class="card" href="#/skills"><div class="num">⭐</div><h3><span class="ar">مهاراتي</span> · My skills</h3><p style="margin:0 0 6px;color:var(--sub)"><span class="ar">بنك القواعد ومهارات الكتابة والقاموس الناطق.</span><br>Grammar bank, writing skills and the talking dictionary.</p><span class="tag"><span class="ar">للجميع</span> · For everyone</span></a>
  </div>
- <footer>v160 school · Easy English with Yasser Hassan</footer></div>`;
+ <footer>v161 school · Easy English with Yasser Hassan</footer></div>`;
 }
 function myclassPage(){
  const gt0=$('#gradetop');if(gt0)gt0.innerHTML='';
