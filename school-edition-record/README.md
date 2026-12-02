@@ -151,3 +151,6 @@ Draft revision filerevision-01M8SPD5BG4P67V0E589EJTBKA. Snapshot: src-draft-v160
 
 ## DRAFT UPDATE (2 Dec 2026, still NOT PUBLISHED): Q1 removals added to the Arabic-instructions draft
 Draft revision filerevision-01M8T6G23JRAHJYFK5PG8HCPE9 (snapshot src-draft-v160-ar-instructions/ refreshed). Per Houssem via main: the blue "Practice exam by Yasser Hassan, for review" box removed entirely from the G10/G11 practice exams (gxExam) and the term-2 practice exam (sem30Exam); the teacher-review sentence removed from the Practice tasks note on the G8 writing email page (#/writing/8/email), keeping the student-useful "Each task is worth 5 marks in class / كل مهمة ٥ درجات في الصف". Q2 (Arabic-only on unit pages) and Q3 (button labels) untouched per main. Snapshot updated; still draft-only, no publish without Houssem's explicit OK relayed by main.
+
+## Grammar Bank school-edition DRAFT (2 Dec 2026, NOT PUBLISHED)
+Draft revision filerevision-01M8VK3Z7X8ST64MCGG2HNADWS (build op sch-gb-draft-2), base v161 gen 45 (live unchanged). Student-style Grammar Bank (hub, 3 parent icons, topic pages) with English explanations plus a short Arabic hint ("تلميح") per topic, Arabic labels on hub and sections, footer v162 school. Houssem's explicit OK is required before any publish.

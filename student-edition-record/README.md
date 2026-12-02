@@ -133,3 +133,6 @@ Building sentences (sentences, there is/are, subject-verb agreement, modals,
 gerund/infinitive, phrasal verbs), Comparing and quantity, Writing rules.
 Conjunctions also stays under Parts of speech. Tenses and Parts of speech
 kept. Footer v151 -> v152. Student edition only. Rollback: src-v145-published.
+
+## v153 (2 Dec 2026, gen 148)
+Grammar Bank topic pages: short Arabic hint ("تلميح") under each English explanation (32 topics). Per Yasser 6:37 PM: English with a little Arabic in both editions. Revision filerevision-01M8VK3QTTCR7WPWHQNWX13XFY.
