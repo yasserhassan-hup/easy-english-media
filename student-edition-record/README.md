@@ -82,3 +82,13 @@ Yasser "أعتمد" (10:55 AM, relayed by main): G7 + G10 writing sections live.
 - Writing cards on the G7 T1, G7 T2 and G10 grade pages.
 - Footer v146 -> v147 (home). Live verified at 390px: G10 hub renders its
   four entries, footer v147. Rollback: src-v145-published.
+
+## 2 Dec 2026 - v148 PUBLISHED (gen 143)
+Yasser ("انشر يا بطل" 12:46, reply to the publish offer): added a "Practice
+Exam · ministry shape" card to Grade 5 · Term 1 Tests, linking to the new
+all-new-questions interactive exam hosted on GitHub Pages
+(grade-5/semester-1/practice-exam/). Footer v147 -> v148.
+Size at publish: 21M project / 2.1M appCode.js.
+NOTE - future plan (Yasser 12:48): if the student platform keeps growing,
+split it into THREE sections, each its own platform under the same name.
+Size reports should flag when the split should start.
