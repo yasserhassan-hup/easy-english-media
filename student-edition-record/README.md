@@ -27,3 +27,23 @@ Note: this fix is student-platform-specific. The school edition already has
 its own copy of the same listener pattern (v158). Do not copy school-edition
 content changes (Arabic instructions draft, for-review box removals) into the
 student platform unless Yasser asks.
+
+## 2 Dec 2026 - DRAFT (unpublished): exam writing-types table + icon
+Per Yasser (7:34-7:36 AM): reference image of writing types in final exams
+(grades 5-10, per term, minimum words); "استفيد منها لربط انواع الكتابة" then
+"اعمل منها أيقونة توضح أنواع الكتابة". Built with our own design; the
+colleague's name and the image's design/credit line are NOT used anywhere.
+- New route #/wtypes (wtypesPage): full table, grades 5-10, Term 1/Term 2,
+  type chips with min words (40/50/80/100). Chips that have a practice page
+  are solid teal links: 5/descriptive, 5/email, 6/picture-story,
+  6/game-review, 6/email, 8/email, 9/narrative, 9/hobby-email. Others plain.
+- New home card in English Corner: "أنواع الكتابة في الاختبارات · Exam
+  writing types" (blue #0b3d91).
+- Link to #/wtypes added under every writing-hub header (writingHub).
+- Credit on page: "إعداد: ياسر حسن · مسودة للمراجعة — ليست وثيقة رسمية".
+- Draft build: filerevision-01M8TD9ES9J8Q8SETFRHXJQTW9 (op stu-wtypes-1).
+  NOT published: awaiting Yasser's OK. On publish: bump footer to v146.
+- Known mismatch to raise: G6 email practice page min is 80 words; the
+  reference says 50 for G6. Left as-is pending Yasser's decision.
+- Grades 7 and 10 have no writing hub on the student platform; their exam
+  types appear on the table only (no practice pages to link).

@@ -62,3 +62,12 @@ no JS handlers). Grade book icon/address still untouched.
 Update (same v116): student rows per sheet reduced 30 → 20 per Yasser (7:31
 AM); files regenerated and replaced at the same rasd-print/ URLs, so no app
 republish was needed. One page per grade now, formulas intact.
+
+## 2 Dec 2026 - DRAFT (unpublished): writing-types icon
+Same Yasser request (7:36-7:37 AM): icon on the teacher platform too.
+- New icon in twelcomeTools: 📝 "أنواع الكتابة · Writing types" (sub: Final
+  exams · Grades 5-10) -> #/wtypes.
+- wtypesPage: same table as the student draft, plain chips (no practice
+  links), same credit line. Draft: filerevision-01M8TD9J90W47J7HRHM3MXKBBT
+  (op teach-wtypes-1). NOT published: awaiting Yasser's OK. On publish: bump
+  footer to v117. Teacher file stays PRIVATE.
