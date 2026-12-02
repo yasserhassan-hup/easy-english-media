@@ -139,3 +139,22 @@ PUBLISHED (11:01 AM, Yasser "اعتمد" 11:00 AM relayed by main): teacher v119
   Footers v118 -> v119 (all four). Live verified: canonical URL serves the
   published revision, welcome shows circles 1-7, footer v119. Rollback:
   src-v116-published (v118 snapshot also in src-v118-published).
+
+## 2 Dec 2026 - DRAFT (unpublished): bottom number bar on every page
+Yasser (11:06 AM): circles 1-7 at the bottom of all pages; the open page's
+number is white, the rest blue; tapping a number jumps to its tool.
+- bottomNumInject appends a static pill bar (7 circles, 30px) at the end of
+  every page except the welcome page (which already has its own coloured
+  circles). Static, not fixed: in this host fixed elements anchor to the
+  document bottom anyway, and he asked for the numbers AT the bottom.
+- Current = white circle, blue border and number; others blue #0b3d91.
+  External tools (2 Ministry, 4 grade recorder, 7 student platform) open in
+  a new tab and are never current. Sub-pages light their parent: lesson
+  prep, planner and scripts -> 3 (library); hubs (tools, tlib, tres) show
+  all blue.
+- Floating home button raised 14px -> 76px so it clears the bar.
+- Draft: filerevision-01M8TSB0G3KSE8V7XNZ2TEGFWH (op teach-nav-7).
+  Verified live at 390px: welcome has no bar, planner shows bar with 3
+  white, tap 6 opens #/wtypes with 6 white, tres shows all blue, home
+  button clear of the bar. NOT published: would be v120; bump footers
+  v119 -> v120 at publish.
