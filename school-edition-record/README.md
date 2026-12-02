@@ -160,3 +160,5 @@ Draft revision filerevision-01M8VTPVZQ5RQNJM92Q8G0BSPG (build op sch-gb-draft-3)
 
 ## v163 school PUBLISHED (2 Dec 2026, gen 46)
 Revision filerevision-01M8VTPVZQ5RQNJM92Q8G0BSPG. Approval: Houssem's explicit OK via his Instinct (i2i, 9:06 PM Dec 2), relayed by parent. Scope: merged Grammar Bank + 109 unit links only. Arabic-only exam draft and other open items not included. Link/address/icon unchanged.
+
+- v164 school (DRAFT, NOT published, awaiting Houssem explicit OK): G11 hub Tests and practice card for interactive v2 added after Term practice exam cards. Built from gen 46 base.

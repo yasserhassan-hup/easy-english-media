@@ -139,3 +139,5 @@ Grammar Bank topic pages: short Arabic hint ("تلميح") under each English ex
 
 ## v154 (2 Dec 2026, gen 149)
 Unit grammar steps (g1/g2/gram) get a chip to the Grammar Bank topic (same 109-link table) and the topic page has "Back to the unit". Per Yasser 8:50 PM. Revision filerevision-01M8VTPNDFG5B8QKPRH3W7N9BD.
+
+- v155 (gen 150, published): G11 hub "Semester 1 Practice Exam" card now opens interactive v2 (calm blue palette, one-line tips). Size ~21M, appCode 2.16 MB.
