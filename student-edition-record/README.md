@@ -136,3 +136,6 @@ kept. Footer v151 -> v152. Student edition only. Rollback: src-v145-published.
 
 ## v153 (2 Dec 2026, gen 148)
 Grammar Bank topic pages: short Arabic hint ("تلميح") under each English explanation (32 topics). Per Yasser 6:37 PM: English with a little Arabic in both editions. Revision filerevision-01M8VK3QTTCR7WPWHQNWX13XFY.
+
+## v154 (2 Dec 2026, gen 149)
+Unit grammar steps (g1/g2/gram) get a chip to the Grammar Bank topic (same 109-link table) and the topic page has "Back to the unit". Per Yasser 8:50 PM. Revision filerevision-01M8VTPNDFG5B8QKPRH3W7N9BD.

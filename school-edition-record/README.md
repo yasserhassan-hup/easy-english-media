@@ -154,3 +154,6 @@ Draft revision filerevision-01M8T6G23JRAHJYFK5PG8HCPE9 (snapshot src-draft-v160-
 
 ## Grammar Bank school-edition DRAFT (2 Dec 2026, NOT PUBLISHED)
 Draft revision filerevision-01M8VK3Z7X8ST64MCGG2HNADWS (build op sch-gb-draft-2), base v161 gen 45 (live unchanged). Student-style Grammar Bank (hub, 3 parent icons, topic pages) with English explanations plus a short Arabic hint ("تلميح") per topic, Arabic labels on hub and sections, footer v162 school. Houssem's explicit OK is required before any publish.
+
+## Grammar Bank merged DRAFT (2 Dec 2026, NOT PUBLISHED)
+Draft revision filerevision-01M8VTPVZQ5RQNJM92Q8G0BSPG (build op sch-gb-draft-3), footer v163 school, base v161 gen 45 (live unchanged). One icon-style bank, no level chips. Phase B's 109 unit links (UNIT_GR) point into #/gbank/<topic>; chip on each unit's g1/g2/gram step; the topic page shows "Back to the unit" (top and bottom) returning to the same step. Houssem's explicit OK required.
