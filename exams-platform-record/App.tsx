@@ -36,6 +36,14 @@ const EXAMS: Exam[] = [
     { grade: 8, sem: 1, shelf: 'short', title: 'Test 10', ar: '', audio: false, compact: true, group: 'p', href: BASE + 'g8/s1/short-tests/interactive/g8-s1-short-test-10-interactive.html' },
 ];
 
+const pdfOf = (e: Exam) => e.href.replace('/interactive/', '/print/').replace('-interactive.html', '.pdf').replace(/\/(g8-s\d-short-test\d-set\d)\.html$/, '/pdf/$1.pdf');
+const keyOf = (e: Exam) => e.group === 'p' ? e.href.replace('/interactive/', '/answer-keys/').replace('-interactive.html', '-answer-key.pdf') : pdfOf(e).replace('.pdf', '-answer-key.pdf');
+const SKILLS: { id: string; en: string; ar: string; groups: string[] }[] = [
+    { id: 'l', en: 'Listening', ar: 'الاستماع', groups: ['t1', 's2t1'] },
+    { id: 'v', en: 'Vocabulary & Grammar', ar: 'المفردات والقواعد', groups: ['p', 's2t2'] },
+    { id: 'r', en: 'Reading', ar: 'القراءة', groups: ['t1', 's2t1'] },
+    { id: 'w', en: 'Writing', ar: 'الكتابة', groups: ['p', 's2t2'] },
+];
 const GRADES = [5, 6, 7, 8, 9, 10, 11, 12];
 const SHELVES: { id: Exam['shelf']; en: string; ar: string; hint: string }[] = [
     { id: 'official', en: 'Official-shape exams', ar: 'بهيكل الامتحانات الرسمية', hint: 'Labelled with the exam year' },
@@ -48,6 +56,7 @@ type View = 'welcome' | 'home' | number;
 export function App() {
     const [hist, setHist] = useState<View[]>(['welcome']);
     const [sem, setSem] = useState<number>(1);
+    const [mode, setMode] = useState<'test' | 'skill'>('test');
     const view = hist[hist.length - 1];
     const go = (v: View) => setHist([...hist, v]);
     const back = () => setHist(hist.length > 1 ? hist.slice(0, -1) : hist);
@@ -85,7 +94,19 @@ export function App() {
             <div className="tabs">
                 {[1, 2].map((s) => <button key={s} className={sem === s ? 'on' : ''} onClick={() => setSem(s)}>Semester {s}</button>)}
             </div>
-            {SHELVES.map((sh) => {
+            {grade === 8 ? <div className="tabs">
+                <button className={mode === 'test' ? 'on' : ''} onClick={() => setMode('test')}>By test <span lang="ar" dir="rtl">حسب الاختبار</span></button>
+                <button className={mode === 'skill' ? 'on' : ''} onClick={() => setMode('skill')}>By skill <span lang="ar" dir="rtl">حسب المهارة</span></button>
+            </div> : null}
+            {grade === 8 && mode === 'skill' ? SKILLS.map((k) => {
+                const items = EXAMS.filter((e) => e.grade === 8 && e.compact && k.groups.includes(e.group ?? ''));
+                return <div key={k.id} className="shelf">
+                    <h3>{k.en} · <span lang="ar" dir="rtl">{k.ar}</span></h3>
+                    {[1, 2].map((sm) => <div key={sm}><p className="note">Semester {sm}</p><div className="pills">{items.filter((e) => e.sem === sm).map((e) => <a key={e.href} className="pill" href={e.href} target="_blank" rel="noopener noreferrer"><b>{e.group === 'p' ? 'Practice ' + e.title.replace('Test ', '') : e.title}</b></a>)}</div></div>)}
+                </div>;
+            }) : null}
+            {grade === 8 && mode === 'skill' ? <p className="note">Each page holds two skills, so a Listening and a Reading link open the same test.</p> : null}
+            {mode === 'skill' && grade === 8 ? null : SHELVES.map((sh) => {
                 const items = list.filter((e) => e.shelf === sh.id);
                 return <div key={sh.id} className="shelf">
                     <h3>{sh.en} · <span lang="ar" dir="rtl">{sh.ar}</span></h3>
@@ -98,7 +119,7 @@ export function App() {
                             {e.note ? <span className="note">{e.note}</span> : null}
                             <span className="go">Open ↗</span>
                         </a>)}
-                        {[['t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['p', 'Test 2 practice · Grammar, Vocabulary + Writing', 'اختبار ٢ تدريبي · قواعد ومفردات وكتابة'], ['s2t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['s2t2', 'Test 2 · Grammar, Vocabulary + Writing · 10 marks · one period', 'اختبار ٢ · قواعد ومفردات وكتابة']].map(([g, en, ar]) => items.some((e) => e.compact && e.group === g) ? <div key={g}><p className="note">{en} · <span lang="ar" dir="rtl">{ar}</span></p><div className="pills">{items.filter((e) => e.compact && e.group === g).map((e) => <a key={e.href} className="pill" href={e.href} target="_blank" rel="noopener noreferrer"><b>{g === 'p' ? e.title.replace('Test ', '') : e.title}</b></a>)}</div></div> : null)}
+                        {[['t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['p', 'Test 2 practice · Grammar, Vocabulary + Writing', 'اختبار ٢ تدريبي · قواعد ومفردات وكتابة'], ['s2t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['s2t2', 'Test 2 · Grammar, Vocabulary + Evaluative writing · 10 marks · one period', 'اختبار ٢ · قواعد ومفردات وكتابة']].map(([g, en, ar]) => items.some((e) => e.compact && e.group === g) ? <div key={g}><p className="note">{en} · <span lang="ar" dir="rtl">{ar}</span></p><div className="pills">{items.filter((e) => e.compact && e.group === g).map((e) => <a key={e.href} className="pill" href={e.href} target="_blank" rel="noopener noreferrer"><b>{g === 'p' ? e.title.replace('Test ', '') : e.title}</b></a>)}</div><p className="pdfs"><b>PDF</b> {items.filter((e) => e.compact && e.group === g).map((e, i) => <a key={e.href} href={pdfOf(e)} target="_blank" rel="noopener noreferrer">{e.group === 'p' ? e.title.replace('Test ', '') : e.title.replace('Set ', '')}</a>)} <b>Key</b> {items.filter((e) => e.compact && e.group === g).map((e) => <a key={e.href + 'k'} href={keyOf(e)} target="_blank" rel="noopener noreferrer">{e.group === 'p' ? e.title.replace('Test ', '') : e.title.replace('Set ', '')}</a>)}</p></div> : null)}
                     </>}
                     </div>;
             })}
@@ -107,6 +128,6 @@ export function App() {
             <button onClick={back} disabled={hist.length < 2}>← Back <span lang="ar" dir="rtl">السابق</span></button>
             <button onClick={next} disabled={!canNext}>Next → <span lang="ar" dir="rtl">التالي</span></button>
         </nav>
-        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v11</small></footer>
+        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v13</small></footer>
     </div>;
 }

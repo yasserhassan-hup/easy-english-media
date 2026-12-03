@@ -16,3 +16,5 @@ v10 (Dec 3): G8 S1 Short Test 1 (Listening+Reading, 5 sets, Kokoro audio, media 
 
 v11 (Dec 3): G8 S1 Test 1 reading pairs lengthened to ~40-50 words; 5-level writing scale added to the 10 Test 2 practice files + all-10 page; G8 S2 Test 1 (Listening dialogue + Reading email, 5 sets, Kokoro audio) and S2 Test 2 (cloze + opinion writing, 5 sets) added. Draft only. Media commit ad3d798.
 Standing rule: PDFs of short tests/finals follow the official handbook layout (see EXAM-STRUCTURES.md).
+
+v13 (Dec 3): G8 grade page has By test / By skill toggle (Listening, Vocabulary & Grammar, Reading, Writing). PDF + Key links per set. 30 new PDFs (paper + answer key) in official handbook exam-paper layout for S1 Test 1, S2 Test 1, S2 Test 2 sets 1-5 (media commit 963bab7); S1 Test 2 practice PDFs already existed. Pictures in S1 Test 1 PDFs: Twemoji (CC-BY 4.0). Idea only from the reference site; no content copied.
