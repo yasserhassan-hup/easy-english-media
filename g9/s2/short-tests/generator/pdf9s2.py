@@ -3,6 +3,9 @@ src=open('/tmp/pdf/gen_pdf.py',encoding='utf-8').read().split('# ---- S1 Test 1'
 src=src.replace("Grade 8 | Semester {sem}","Grade 9 | Semester {sem}")
 exec(src)
 CSS+='.opts .row span.o{width:21%!important}.opts{margin-left:6px}.nt{margin:7px 0 7px 6px;font-size:12pt;line-height:1.6}.nt .g{display:inline-block;width:42mm;border-bottom:1px dotted #000}.rtx{font-size:10.5pt;line-height:1.35;margin:6px 0 1px;border:1px solid #000;padding:2mm 3mm}.ro{font-size:10.5pt;margin:2px 0 6px 14px}'
+def alt(b,ac):
+    o=[x for x in ac if x!=b.lower().replace('.','')]
+    return '<span style="color:#555">(also accept: '+E(', '.join(o))+')</span>' if o else ''
 G='/tmp/media/g9/s2/short-tests'
 DATA=json.load(open('/tmp/g9/data_s2.json'))
 for n in range(1,6):
@@ -15,7 +18,7 @@ for n in range(1,6):
     for i,x in enumerate(d1['R']):
         p2+=f'<div class="rtx"><b>{i+1}.</b> {E(x["t"])}</div><div class="ex" style="margin-top:2px"><b>{E(x["q"])}</b></div><div class="ro">'+' &nbsp; '.join(f'<b>{"ABC"[k]}</b> {E(w)}' for k,w in enumerate(x['o']))+'</div>'
     p2+=f'<div class="scorebox">SCORE<br><b>&nbsp;&nbsp;/5</b></div>{foot(2,2,T)}</div>'
-    k=f'<div class="page ak"><h1>Answer Key · {T}</h1><div class="meta" style="text-align:center">Grade 9 | Semester Two | English Language | 2026/2027<br>Prepared by Yasser Hassan</div><h2>Listening (notes)</h2>'+''.join(f'<p><b>{i+1}.</b> {E(b)} {('<span style="color:#555">(also accept: '+E(", ".join(x for x in ac if x!=b.lower().replace(chr(46),"")))+')</span>') if [x for x in ac if x!=b.lower().replace(chr(46),"")] else ''}</p>' for i,(a,b,c,ac) in enumerate(d1['N']))+'<h2>Reading</h2><div class="keys">'+''.join(f'<span><b>{i+1}. {"ABC"[x["a"]]}</b> ({E(x["o"][x["a"]])})</span>' for i,x in enumerate(d1['R']))+f'</div><h2>Listening script (read twice)</h2><div class="script"><p>{E(script)}</p></div></div>'
+    k=f'<div class="page ak"><h1>Answer Key · {T}</h1><div class="meta" style="text-align:center">Grade 9 | Semester Two | English Language | 2026/2027<br>Prepared by Yasser Hassan</div><h2>Listening (notes)</h2>'+''.join(f'<p><b>{i+1}.</b> {E(b)} {alt(b,ac)}</p>' for i,(a,b,c,ac) in enumerate(d1['N']))+'<h2>Reading</h2><div class="keys">'+''.join(f'<span><b>{i+1}. {"ABC"[x["a"]]}</b> ({E(x["o"][x["a"]])})</span>' for i,x in enumerate(d1['R']))+f'</div><h2>Listening script (read twice)</h2><div class="script"><p>{E(script)}</p></div></div>'
     os.makedirs(G+'/test1/pdf',exist_ok=True)
     pdf(doc([p1,p2]),f'{G}/test1/pdf/g9-s2-short-test1-set{n}.pdf'); pdf(doc([k]),f'{G}/test1/pdf/g9-s2-short-test1-set{n}-answer-key.pdf')
     T='SHORT TEST 2 · SET %d'%n
