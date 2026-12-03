@@ -226,7 +226,7 @@ function qn(sec,n,inner){return `<div class="qn" id="q-${sec}-${n}"><span class=
 
 
 /* AUDIO PLAYER (device voice, sentence by sentence). AUDIO_SRC: set a file URL per track to use a real recording instead. */
-const AUDIO_SRC={l1:"",l2:""};
+const AUDIO_SRC={l1:"audio/g11-s1-listening-1.mp3",l2:"audio/g11-s1-listening-2.mp3"};
 const AUD={};
 function mkPlayer(id,script,label){
  if(AUDIO_SRC[id])return `<div class="player"><b>🎧 Listen to ${label}</b> · <span dir="rtl">استمع</span><audio controls preload="none" style="width:100%;margin-top:8px" src="${AUDIO_SRC[id]}"></audio></div>`;
