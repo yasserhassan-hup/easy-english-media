@@ -18,3 +18,8 @@ v11 (Dec 3): G8 S1 Test 1 reading pairs lengthened to ~40-50 words; 5-level writ
 Standing rule: PDFs of short tests/finals follow the official handbook layout (see EXAM-STRUCTURES.md).
 
 v13 (Dec 3): G8 grade page has By test / By skill toggle (Listening, Vocabulary & Grammar, Reading, Writing). PDF + Key links per set. 30 new PDFs (paper + answer key) in official handbook exam-paper layout for S1 Test 1, S2 Test 1, S2 Test 2 sets 1-5 (media commit 963bab7); S1 Test 2 practice PDFs already existed. Pictures in S1 Test 1 PDFs: Twemoji (CC-BY 4.0). Idea only from the reference site; no content copied.
+
+## v14 (G9 Semester 1 short tests) - draft, private
+- Grade 9 S1 Test 1 (listening with Kokoro audio + informative text with 5 short answers) and Test 2 (4-option cloze + narrative writing with colour-coded model, how-to tip, 5-level scale), 5 sets each.
+- 20 PDFs (paper + answer key) in the same paper layout. Grade page has By test / By skill.
+- Media commit 0196767. Build exams-build-15, revision filerevision-01M8XKABHGWK4XZF0FT0Y362ZD.
