@@ -43,7 +43,7 @@ export function App() {
             <p className="goal">The more you practise, the more marks you get</p>
             <p className="goal-ar" lang="ar" dir="rtl">كلما تدرّبت أكثر، حصلت على درجات أعلى</p>
             <p className="sub">Interactive exams with instant feedback. Open an exam and answer on your phone.</p>
-            <button className="cta" onClick={() => go('home')}>Go to the main page →</button>
+            <button className="cta" onClick={() => go('home')}>Let&apos;s practise</button>
         </section> : view === 'home' ? <section>
             <h2>Choose your grade <span lang="ar" dir="rtl">اختر صفك</span></h2>
             <div className="list">
@@ -76,6 +76,6 @@ export function App() {
             <button onClick={back} disabled={hist.length < 2}>← Back <span lang="ar" dir="rtl">السابق</span></button>
             <button onClick={next} disabled={!canNext}>Next → <span lang="ar" dir="rtl">التالي</span></button>
         </nav>
-        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v5</small></footer>
+        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v6</small></footer>
     </div>;
 }

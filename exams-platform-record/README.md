@@ -6,3 +6,4 @@ Not published. No platform links to it.
 - v2 (3 Dec): welcome hero image added (1200px JPEG, 138 KB). Still private/unpublished.
 - v3 (3 Dec): hero replaced, banner reads 'Easy English' (135 KB). Private/unpublished.
 - v5 (3 Dec): welcome page (hero + goal + 'Go to the main page' button), main page with grade buttons (list, not tiles), working Back/Next bar (Back = previous screen, Next = welcome>main>G5>...>G12). Private/unpublished.
+- v6: welcome button reads "Let's practise".
