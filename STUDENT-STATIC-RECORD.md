@@ -6,3 +6,6 @@
 - Draft welcome/main/nav at draft-w4p8/ (private path, not official).
 - v156: welcome + main page + nav bar promoted to stg-k7q2m9 (approved).
 - v157: WhatsApp prefilled message promoted to stg-k7q2m9 (approved).
+
+- Dec 3 drafts (unlinked, not official): school static copy sch-d-cc61a1e31958 (v166, v164 card merged, old URLs replaced), trial static copy trl-d-3b95423fcc9e. Zero instinct strings. Old school File URL untouched (QR).
+- Plan: private teacher platform static copy only after encrypting its bundle (AES-GCM, code-derived key); exams static copy from File source (308 KB build).
