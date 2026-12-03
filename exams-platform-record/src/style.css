@@ -15,3 +15,12 @@ h2{font-size:20px;color:#1f4e79;margin:14px 0 10px}h3{font-size:16px;color:#1f4e
 footer{text-align:center;color:#6b7a8c;font-size:13px;line-height:1.7;margin-top:26px}
 h2 span,h3 span{unicode-bidi:isolate;font-weight:600}
 .hero{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 14px}
+.goal{font-size:21px;font-weight:700;color:#1f4e79;text-align:center;margin:4px 0 2px}.goal-ar{text-align:center;color:#5a6b7c;margin:0 0 8px}
+.sub{text-align:center;color:#5a6b7c;font-size:14px}
+.cta{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:999px;background:#1f4e79;color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.list{display:flex;flex-direction:column;gap:10px}
+.gbtn{display:flex;justify-content:space-between;align-items:center;width:100%;padding:15px 16px;border-radius:12px;border:1.5px solid #1f4e79;background:#fff;color:#1f4e79;font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-align:left}
+.gbtn span span{font-weight:500;color:#5a6b7c}.gbtn em{font-style:normal;font-size:12px;font-weight:600;color:#2b6f8f}
+.nav{display:flex;gap:10px;margin-top:22px}.nav button{flex:1;padding:12px;border-radius:999px;border:1.5px solid #1f4e79;background:#fff;color:#1f4e79;font:inherit;font-weight:700;cursor:pointer}
+.nav button:disabled{opacity:.4;cursor:default}
+[lang=ar]{unicode-bidi:isolate}

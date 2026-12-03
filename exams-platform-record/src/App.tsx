@@ -16,28 +16,43 @@ const SHELVES: { id: Exam['shelf']; en: string; ar: string; hint: string }[] = [
     { id: 'short', en: 'Short tests', ar: 'اختبارات قصيرة', hint: 'Quick checks' },
 ];
 
+type View = 'welcome' | 'home' | number;
+
 export function App() {
-    const [grade, setGrade] = useState<number | null>(null);
+    const [hist, setHist] = useState<View[]>(['welcome']);
     const [sem, setSem] = useState<number>(1);
+    const view = hist[hist.length - 1];
+    const go = (v: View) => setHist([...hist, v]);
+    const back = () => setHist(hist.length > 1 ? hist.slice(0, -1) : hist);
+    const next = () => {
+        if (view === 'welcome') go('home');
+        else if (view === 'home') go(GRADES[0]);
+        else if (typeof view === 'number' && view < GRADES[GRADES.length - 1]) go(view + 1);
+    };
+    const canNext = view !== GRADES[GRADES.length - 1];
+    const grade = typeof view === 'number' ? view : null;
     const list = EXAMS.filter((e) => e.grade === grade && e.sem === sem);
     const count = (g: number) => EXAMS.filter((e) => e.grade === g).length;
     return <div className="ex">
         <header className="exh">
             <h1>Easy English Exams</h1>
             <p lang="ar" dir="rtl">اختبارات تفاعلية · ملاحظات فورية · صوت طبيعي</p>
-            <p className="sub">Interactive exams with instant feedback. Open an exam and answer on your phone.</p>
         </header>
-        <img className="hero" src={welcome} alt="A smiling student in an Omani kuma holds up an A+ exam paper in front of an Easy English banner" />
-        {grade === null ? <section>
-            <h2>Choose a grade · <span lang="ar" dir="rtl">اختر الصف</span></h2>
-            <div className="grid">
-                {GRADES.map((g) => <button key={g} className="gcard" onClick={() => { setGrade(g); setSem(1); }}>
-                    <b>Grade {g}</b><span lang="ar" dir="rtl">الصف {g}</span>
+        {view === 'welcome' ? <section className="welcome">
+            <img className="hero" src={welcome} alt="A smiling student in an Omani kuma holds up an A+ exam paper in front of an Easy English banner" />
+            <p className="goal">The more you practise, the more marks you get</p>
+            <p className="goal-ar" lang="ar" dir="rtl">كلما تدرّبت أكثر، حصلت على درجات أعلى</p>
+            <p className="sub">Interactive exams with instant feedback. Open an exam and answer on your phone.</p>
+            <button className="cta" onClick={() => go('home')}>Go to the main page →</button>
+        </section> : view === 'home' ? <section>
+            <h2>Choose your grade <span lang="ar" dir="rtl">اختر صفك</span></h2>
+            <div className="list">
+                {GRADES.map((g) => <button key={g} className="gbtn" onClick={() => { setSem(1); go(g); }}>
+                    <span>Grade {g} · <span lang="ar" dir="rtl">الصف {g}</span></span>
                     <em>{count(g) ? `${count(g)} exam${count(g) > 1 ? 's' : ''}` : 'Coming soon'}</em>
                 </button>)}
             </div>
         </section> : <section>
-            <button className="back" onClick={() => setGrade(null)}>← All grades</button>
             <h2>Grade {grade} · <span lang="ar" dir="rtl">الصف {grade}</span></h2>
             <div className="tabs">
                 {[1, 2].map((s) => <button key={s} className={sem === s ? 'on' : ''} onClick={() => setSem(s)}>Semester {s}</button>)}
@@ -57,6 +72,10 @@ export function App() {
                 </div>;
             })}
         </section>}
-        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v3</small></footer>
+        <nav className="nav">
+            <button onClick={back} disabled={hist.length < 2}>← Back <span lang="ar" dir="rtl">السابق</span></button>
+            <button onClick={next} disabled={!canNext}>Next → <span lang="ar" dir="rtl">التالي</span></button>
+        </nav>
+        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v5</small></footer>
     </div>;
 }
