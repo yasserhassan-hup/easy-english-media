@@ -20,3 +20,6 @@ Also in the bank (our own builds, same repo):
 
 ### G11 CORE S1 marking scheme (added 2 Dec 2026)
 From the First Session marking guide: Writing 1 = 0-5 bands, Writing 2 = 0-10 bands (steps of 2), criteria: message clarity, details/purpose, organisation, grammar and vocabulary range and accuracy. Writing 2 loses 1 mark for a missing greeting or closing. Standalone paper and guide are in grade-11/semester-1/ministry-tests/2025-26/.
+
+### Student Assessment Handbook, English G5-10 (Sept 2026), added 3 Dec 2026
+Spec basis for our short tests and semester/final exams (marks per grade, task types, timing, short test pattern). Summary: reference/student-assessment-handbook-2026/HANDBOOK-STRUCTURES.md; source PDF in the same folder. Reference only, all-new questions always.
