@@ -2,11 +2,23 @@ import React, { useState } from 'react';
 import welcome from './photos/welcome.jpg';
 
 const BASE = 'https://yasserhassan-hup.github.io/easy-english-media/';
-type Exam = { grade: number; sem: number; shelf: 'official' | 'practice' | 'short'; title: string; ar: string; marks: number; time: string; audio: boolean; year?: string; note?: string; href: string };
+type Exam = { grade: number; sem: number; shelf: 'official' | 'practice' | 'short'; title: string; ar: string; marks?: number; time?: string; audio: boolean; year?: string; note?: string; href: string; compact?: boolean };
 
 const EXAMS: Exam[] = [
     { grade: 11, sem: 1, shelf: 'official', title: 'Core Semester 1 · ministry shape', ar: 'امتحان تفاعلي بهيكل الوزارة، أسئلة جديدة', marks: 60, time: '2.5 h', audio: true, year: '2025/26 · First Session', note: 'Rebuilt with all-new questions in the same structure', href: BASE + 'grade-11/semester-1/practice-exam/g11-core-s1-practice-exam-interactive-v2-preview.html' },
     { grade: 5, sem: 1, shelf: 'official', title: 'Semester 1 · ministry shape', ar: 'امتحان تفاعلي بهيكل الوزارة، أسئلة جديدة', marks: 40, time: '1.5 h', audio: false, year: '2024/25 · First Session', note: 'Rebuilt with all-new questions in the same structure', href: BASE + 'grade-5/semester-1/practice-exam/g5-s1-practice-exam-interactive.html' },
+    { grade: 5, sem: 1, shelf: 'practice', title: 'Final review · Welcome unit and Units 1-4', ar: 'مراجعة نهائية تفاعلية', audio: false, note: 'Our own questions, auto-marked', href: BASE + 'grade-5/semester-1/final-review/Grade5_S1_Final_Review_Interactive.html' },
+    { grade: 8, sem: 1, shelf: 'short', title: 'All 10 short tests in one page', ar: 'الاختبارات القصيرة العشرة في صفحة واحدة', audio: false, href: BASE + 'g8/s1/short-tests/interactive/g8-s1-short-tests-all-interactive.html' },
+    { grade: 8, sem: 1, shelf: 'short', title: 'Test 1', ar: '', audio: false, compact: true, href: BASE + 'g8/s1/short-tests/interactive/g8-s1-short-test-01-interactive.html' },
+    { grade: 8, sem: 1, shelf: 'short', title: 'Test 2', ar: '', audio: false, compact: true, href: BASE + 'g8/s1/short-tests/interactive/g8-s1-short-test-02-interactive.html' },
+    { grade: 8, sem: 1, shelf: 'short', title: 'Test 3', ar: '', audio: false, compact: true, href: BASE + 'g8/s1/short-tests/interactive/g8-s1-short-test-03-interactive.html' },
+    { grade: 8, sem: 1, shelf: 'short', title: 'Test 4', ar: '', audio: false, compact: true, href: BASE + 'g8/s1/short-tests/interactive/g8-s1-short-test-04-interactive.html' },
+    { grade: 8, sem: 1, shelf: 'short', title: 'Test 5', ar: '', audio: false, compact: true, href: BASE + 'g8/s1/short-tests/interactive/g8-s1-short-test-05-interactive.html' },
+    { grade: 8, sem: 1, shelf: 'short', title: 'Test 6', ar: '', audio: false, compact: true, href: BASE + 'g8/s1/short-tests/interactive/g8-s1-short-test-06-interactive.html' },
+    { grade: 8, sem: 1, shelf: 'short', title: 'Test 7', ar: '', audio: false, compact: true, href: BASE + 'g8/s1/short-tests/interactive/g8-s1-short-test-07-interactive.html' },
+    { grade: 8, sem: 1, shelf: 'short', title: 'Test 8', ar: '', audio: false, compact: true, href: BASE + 'g8/s1/short-tests/interactive/g8-s1-short-test-08-interactive.html' },
+    { grade: 8, sem: 1, shelf: 'short', title: 'Test 9', ar: '', audio: false, compact: true, href: BASE + 'g8/s1/short-tests/interactive/g8-s1-short-test-09-interactive.html' },
+    { grade: 8, sem: 1, shelf: 'short', title: 'Test 10', ar: '', audio: false, compact: true, href: BASE + 'g8/s1/short-tests/interactive/g8-s1-short-test-10-interactive.html' },
 ];
 
 const GRADES = [5, 6, 7, 8, 9, 10, 11, 12];
@@ -62,21 +74,24 @@ export function App() {
                 const items = list.filter((e) => e.shelf === sh.id);
                 return <div key={sh.id} className="shelf">
                     <h3>{sh.en} · <span lang="ar" dir="rtl">{sh.ar}</span></h3>
-                    {items.length === 0 ? <p className="empty">Coming soon</p> : items.map((e) => <a key={e.href} className="ecard" href={e.href} target="_blank" rel="noopener noreferrer">
-                        {e.year ? <span className="yr">{e.year}</span> : null}
-                        <b>{e.title}</b>
-                        <span lang="ar" dir="rtl" className="ar">{e.ar}</span>
-                        <span className="meta">{e.marks} marks · {e.time} · {e.audio ? 'audio' : 'device voice'} · instant feedback</span>
-                        {e.note ? <span className="note">{e.note}</span> : null}
-                        <span className="go">Open exam ↗</span>
-                    </a>)}
-                </div>;
+                    {items.length === 0 ? <p className="empty">Coming soon</p> : <>
+                        {items.filter((e) => !e.compact).map((e) => <a key={e.href} className="ecard" href={e.href} target="_blank" rel="noopener noreferrer">
+                            {e.year ? <span className="yr">{e.year}</span> : null}
+                            <b>{e.title}</b>
+                            {e.ar ? <span lang="ar" dir="rtl" className="ar">{e.ar}</span> : null}
+                            <span className="meta">{[e.marks ? `${e.marks} marks` : '', e.time ?? '', e.audio ? 'audio' : '', 'instant feedback'].filter(Boolean).join(' · ')}</span>
+                            {e.note ? <span className="note">{e.note}</span> : null}
+                            <span className="go">Open ↗</span>
+                        </a>)}
+                        {items.some((e) => e.compact) ? <div className="pills">{items.filter((e) => e.compact).map((e) => <a key={e.href} className="pill" href={e.href} target="_blank" rel="noopener noreferrer"><b>{e.title}</b></a>)}</div> : null}
+                    </>}
+                    </div>;
             })}
         </section>}
         <nav className="nav">
             <button onClick={back} disabled={hist.length < 2}>← Back <span lang="ar" dir="rtl">السابق</span></button>
             <button onClick={next} disabled={!canNext}>Next → <span lang="ar" dir="rtl">التالي</span></button>
         </nav>
-        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v8</small></footer>
+        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v9</small></footer>
     </div>;
 }
