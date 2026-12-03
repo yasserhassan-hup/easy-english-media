@@ -8,3 +8,4 @@ Not published. No platform links to it.
 - v5 (3 Dec): welcome page (hero + goal + 'Go to the main page' button), main page with grade buttons (list, not tiles), working Back/Next bar (Back = previous screen, Next = welcome>main>G5>...>G12). Private/unpublished.
 - v6: welcome button reads "Let's practise".
 - v7: small line 'Start your journey · ابدأ رحلتك' under the button.
+- v8: main page grades are compact pill buttons (3 per row at 390px) with a small count under each name.

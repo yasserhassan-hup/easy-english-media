@@ -47,10 +47,10 @@ export function App() {
             <p className="journey">Start your journey · <span lang="ar" dir="rtl">ابدأ رحلتك</span></p>
         </section> : view === 'home' ? <section>
             <h2>Choose your grade <span lang="ar" dir="rtl">اختر صفك</span></h2>
-            <div className="list">
-                {GRADES.map((g) => <button key={g} className="gbtn" onClick={() => { setSem(1); go(g); }}>
-                    <span>Grade {g} · <span lang="ar" dir="rtl">الصف {g}</span></span>
-                    <em>{count(g) ? `${count(g)} exam${count(g) > 1 ? 's' : ''}` : 'Coming soon'}</em>
+            <div className="pills">
+                {GRADES.map((g) => <button key={g} className="pill" onClick={() => { setSem(1); go(g); }}>
+                    <b>Grade {g}</b>
+                    <small>{count(g) ? `${count(g)} exam${count(g) > 1 ? 's' : ''}` : 'soon'}</small>
                 </button>)}
             </div>
         </section> : <section>
@@ -77,6 +77,6 @@ export function App() {
             <button onClick={back} disabled={hist.length < 2}>← Back <span lang="ar" dir="rtl">السابق</span></button>
             <button onClick={next} disabled={!canNext}>Next → <span lang="ar" dir="rtl">التالي</span></button>
         </nav>
-        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v7</small></footer>
+        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v8</small></footer>
     </div>;
 }
