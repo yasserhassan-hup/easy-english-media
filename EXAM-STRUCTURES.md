@@ -23,3 +23,6 @@ From the First Session marking guide: Writing 1 = 0-5 bands, Writing 2 = 0-10 ba
 
 ### Student Assessment Handbook, English G5-10 (Sept 2026), added 3 Dec 2026
 Spec basis for our short tests and semester/final exams (marks per grade, task types, timing, short test pattern). Summary: reference/student-assessment-handbook-2026/HANDBOOK-STRUCTURES.md; source PDF in the same folder. Reference only, all-new questions always.
+
+## Standing rule: PDFs of short tests and finals (Yasser, Dec 3 2026)
+Whenever a PDF is requested for any short test (Test 1 or Test 2) or a final test, its layout and design must follow the official handbook specifications (Student Assessment Handbook, Grades 5-10, Sept 2026): the handbook's sections, marks, timing and task format, in a plain exam-paper style. Do not use our interactive styling (colours, pills, emoji) in PDFs. Questions stay all-new. No colleague, school or ministry names; branding stays "Easy English with Yasser Hassan".
