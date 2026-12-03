@@ -1,0 +1,60 @@
+import React, { useState } from 'react';
+
+const BASE = 'https://yasserhassan-hup.github.io/easy-english-media/';
+type Exam = { grade: number; sem: number; shelf: 'official' | 'practice' | 'short'; title: string; ar: string; marks: number; time: string; audio: boolean; year?: string; note?: string; href: string };
+
+const EXAMS: Exam[] = [
+    { grade: 11, sem: 1, shelf: 'official', title: 'Core Semester 1 · ministry shape', ar: 'امتحان تفاعلي بهيكل الوزارة، أسئلة جديدة', marks: 60, time: '2.5 h', audio: true, year: '2025/26 · First Session', note: 'Rebuilt with all-new questions in the same structure', href: BASE + 'grade-11/semester-1/practice-exam/g11-core-s1-practice-exam-interactive-v2-preview.html' },
+    { grade: 5, sem: 1, shelf: 'official', title: 'Semester 1 · ministry shape', ar: 'امتحان تفاعلي بهيكل الوزارة، أسئلة جديدة', marks: 40, time: '1.5 h', audio: false, year: '2024/25 · First Session', note: 'Rebuilt with all-new questions in the same structure', href: BASE + 'grade-5/semester-1/practice-exam/g5-s1-practice-exam-interactive.html' },
+];
+
+const GRADES = [5, 6, 7, 8, 9, 10, 11, 12];
+const SHELVES: { id: Exam['shelf']; en: string; ar: string; hint: string }[] = [
+    { id: 'official', en: 'Official-shape exams', ar: 'بهيكل الامتحانات الرسمية', hint: 'Labelled with the exam year' },
+    { id: 'practice', en: 'Our practice exams', ar: 'امتحاناتنا التدريبية', hint: 'All-new questions' },
+    { id: 'short', en: 'Short tests', ar: 'اختبارات قصيرة', hint: 'Quick checks' },
+];
+
+export function App() {
+    const [grade, setGrade] = useState<number | null>(null);
+    const [sem, setSem] = useState<number>(1);
+    const list = EXAMS.filter((e) => e.grade === grade && e.sem === sem);
+    const count = (g: number) => EXAMS.filter((e) => e.grade === g).length;
+    return <div className="ex">
+        <header className="exh">
+            <h1>Easy English Exams</h1>
+            <p lang="ar" dir="rtl">اختبارات تفاعلية · ملاحظات فورية · صوت طبيعي</p>
+            <p className="sub">Interactive exams with instant feedback. Open an exam and answer on your phone.</p>
+        </header>
+        {grade === null ? <section>
+            <h2>Choose a grade · <span lang="ar" dir="rtl">اختر الصف</span></h2>
+            <div className="grid">
+                {GRADES.map((g) => <button key={g} className="gcard" onClick={() => { setGrade(g); setSem(1); }}>
+                    <b>Grade {g}</b><span lang="ar" dir="rtl">الصف {g}</span>
+                    <em>{count(g) ? `${count(g)} exam${count(g) > 1 ? 's' : ''}` : 'Coming soon'}</em>
+                </button>)}
+            </div>
+        </section> : <section>
+            <button className="back" onClick={() => setGrade(null)}>← All grades</button>
+            <h2>Grade {grade} · <span lang="ar" dir="rtl">الصف {grade}</span></h2>
+            <div className="tabs">
+                {[1, 2].map((s) => <button key={s} className={sem === s ? 'on' : ''} onClick={() => setSem(s)}>Semester {s}</button>)}
+            </div>
+            {SHELVES.map((sh) => {
+                const items = list.filter((e) => e.shelf === sh.id);
+                return <div key={sh.id} className="shelf">
+                    <h3>{sh.en} · <span lang="ar" dir="rtl">{sh.ar}</span></h3>
+                    {items.length === 0 ? <p className="empty">Coming soon</p> : items.map((e) => <a key={e.href} className="ecard" href={e.href} target="_blank" rel="noopener noreferrer">
+                        {e.year ? <span className="yr">{e.year}</span> : null}
+                        <b>{e.title}</b>
+                        <span lang="ar" dir="rtl" className="ar">{e.ar}</span>
+                        <span className="meta">{e.marks} marks · {e.time} · {e.audio ? 'audio' : 'device voice'} · instant feedback</span>
+                        {e.note ? <span className="note">{e.note}</span> : null}
+                        <span className="go">Open exam ↗</span>
+                    </a>)}
+                </div>;
+            })}
+        </section>}
+        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v1</small></footer>
+    </div>;
+}
