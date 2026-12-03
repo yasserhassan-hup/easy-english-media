@@ -9,3 +9,5 @@
 
 - Dec 3 drafts (unlinked, not official): school static copy sch-d-cc61a1e31958 (v166, v164 card merged, old URLs replaced), trial static copy trl-d-3b95423fcc9e. Zero instinct strings. Old school File URL untouched (QR).
 - Plan: private teacher platform static copy only after encrypting its bundle (AES-GCM, code-derived key); exams static copy from File source (308 KB build).
+
+- Dec 3 OFFICIAL teacher platform: tch-e-47182bbdd29b/ (encrypted static, v132, 8.8 MB). Old private teacher File kept PRIVATE and set aside (not rebuilt). Official trial: trl-d-3b95423fcc9e/ (old trial File PRIVATE; removed by the Jan 6 wake). School edition still draft sch-d-cc61a1e31958/.
