@@ -11,3 +11,5 @@ Not published. No platform links to it.
 - v8: main page grades are compact pill buttons (3 per row at 390px) with a small count under each name.
 - v9 (3 Dec): added G5 S1 final review (practice), G8 S1 short tests 1-10 + all-in-one (short). Exams that live INSIDE the student/school platforms (G1-4, G5-G8 A/B, G9, G10/G11 generators, G12 papers) are NOT added: a File cannot deep-link into another File (outer hash is dropped, verified on the live student URL). They need standalone extraction.
 - 3 Dec: Student Assessment Handbook G5-10 (Sept 2026) saved as private reference: reference/student-assessment-handbook-2026/. Not on any platform.
+
+v10 (Dec 3): G8 S1 Short Test 1 (Listening+Reading, 5 sets, Kokoro audio, media commit 1099f81); existing 10 relabelled Test 2 practice. Draft only.
