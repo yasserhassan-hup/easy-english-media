@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import welcome from './photos/welcome.jpg';
 
 const BASE = 'https://yasserhassan-hup.github.io/easy-english-media/';
 type Exam = { grade: number; sem: number; shelf: 'official' | 'practice' | 'short'; title: string; ar: string; marks: number; time: string; audio: boolean; year?: string; note?: string; href: string };
@@ -26,6 +27,7 @@ export function App() {
             <p lang="ar" dir="rtl">اختبارات تفاعلية · ملاحظات فورية · صوت طبيعي</p>
             <p className="sub">Interactive exams with instant feedback. Open an exam and answer on your phone.</p>
         </header>
+        <img className="hero" src={welcome} alt="A smiling student in an Omani kuma holds up an A+ exam paper in front of an Easy English Exams banner" />
         {grade === null ? <section>
             <h2>Choose a grade · <span lang="ar" dir="rtl">اختر الصف</span></h2>
             <div className="grid">
@@ -55,6 +57,6 @@ export function App() {
                 </div>;
             })}
         </section>}
-        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v1</small></footer>
+        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v2</small></footer>
     </div>;
 }

@@ -14,3 +14,4 @@ h2{font-size:20px;color:#1f4e79;margin:14px 0 10px}h3{font-size:16px;color:#1f4e
 .empty{color:#8a98a6;font-size:14px;margin:4px 0}
 footer{text-align:center;color:#6b7a8c;font-size:13px;line-height:1.7;margin-top:26px}
 h2 span,h3 span{unicode-bidi:isolate;font-weight:600}
+.hero{display:block;width:100%;height:auto;border-radius:14px;margin:0 0 14px}
