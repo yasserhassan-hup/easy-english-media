@@ -13,3 +13,6 @@ Not published. No platform links to it.
 - 3 Dec: Student Assessment Handbook G5-10 (Sept 2026) saved as private reference: reference/student-assessment-handbook-2026/. Not on any platform.
 
 v10 (Dec 3): G8 S1 Short Test 1 (Listening+Reading, 5 sets, Kokoro audio, media commit 1099f81); existing 10 relabelled Test 2 practice. Draft only.
+
+v11 (Dec 3): G8 S1 Test 1 reading pairs lengthened to ~40-50 words; 5-level writing scale added to the 10 Test 2 practice files + all-10 page; G8 S2 Test 1 (Listening dialogue + Reading email, 5 sets, Kokoro audio) and S2 Test 2 (cloze + opinion writing, 5 sets) added. Draft only. Media commit ad3d798.
+Standing rule: PDFs of short tests/finals follow the official handbook layout (see EXAM-STRUCTURES.md).

@@ -8,6 +8,16 @@ const EXAMS: Exam[] = [
     { grade: 11, sem: 1, shelf: 'official', title: 'Core Semester 1 · ministry shape', ar: 'امتحان تفاعلي بهيكل الوزارة، أسئلة جديدة', marks: 60, time: '2.5 h', audio: true, year: '2025/26 · First Session', note: 'Rebuilt with all-new questions in the same structure', href: BASE + 'grade-11/semester-1/practice-exam/g11-core-s1-practice-exam-interactive-v2-preview.html' },
     { grade: 5, sem: 1, shelf: 'official', title: 'Semester 1 · ministry shape', ar: 'امتحان تفاعلي بهيكل الوزارة، أسئلة جديدة', marks: 40, time: '1.5 h', audio: false, year: '2024/25 · First Session', note: 'Rebuilt with all-new questions in the same structure', href: BASE + 'grade-5/semester-1/practice-exam/g5-s1-practice-exam-interactive.html' },
     { grade: 5, sem: 1, shelf: 'practice', title: 'Final review · Welcome unit and Units 1-4', ar: 'مراجعة نهائية تفاعلية', audio: false, note: 'Our own questions, auto-marked', href: BASE + 'grade-5/semester-1/final-review/Grade5_S1_Final_Review_Interactive.html' },
+    { grade: 8, sem: 2, shelf: 'short', title: 'Set 1', ar: '', audio: true, compact: true, group: 's2t1', href: BASE + 'g8/s2/short-tests/test1/g8-s2-short-test1-set1.html' },
+    { grade: 8, sem: 2, shelf: 'short', title: 'Set 2', ar: '', audio: true, compact: true, group: 's2t1', href: BASE + 'g8/s2/short-tests/test1/g8-s2-short-test1-set2.html' },
+    { grade: 8, sem: 2, shelf: 'short', title: 'Set 3', ar: '', audio: true, compact: true, group: 's2t1', href: BASE + 'g8/s2/short-tests/test1/g8-s2-short-test1-set3.html' },
+    { grade: 8, sem: 2, shelf: 'short', title: 'Set 4', ar: '', audio: true, compact: true, group: 's2t1', href: BASE + 'g8/s2/short-tests/test1/g8-s2-short-test1-set4.html' },
+    { grade: 8, sem: 2, shelf: 'short', title: 'Set 5', ar: '', audio: true, compact: true, group: 's2t1', href: BASE + 'g8/s2/short-tests/test1/g8-s2-short-test1-set5.html' },
+    { grade: 8, sem: 2, shelf: 'short', title: 'Set 1', ar: '', audio: false, compact: true, group: 's2t2', href: BASE + 'g8/s2/short-tests/test2/g8-s2-short-test2-set1.html' },
+    { grade: 8, sem: 2, shelf: 'short', title: 'Set 2', ar: '', audio: false, compact: true, group: 's2t2', href: BASE + 'g8/s2/short-tests/test2/g8-s2-short-test2-set2.html' },
+    { grade: 8, sem: 2, shelf: 'short', title: 'Set 3', ar: '', audio: false, compact: true, group: 's2t2', href: BASE + 'g8/s2/short-tests/test2/g8-s2-short-test2-set3.html' },
+    { grade: 8, sem: 2, shelf: 'short', title: 'Set 4', ar: '', audio: false, compact: true, group: 's2t2', href: BASE + 'g8/s2/short-tests/test2/g8-s2-short-test2-set4.html' },
+    { grade: 8, sem: 2, shelf: 'short', title: 'Set 5', ar: '', audio: false, compact: true, group: 's2t2', href: BASE + 'g8/s2/short-tests/test2/g8-s2-short-test2-set5.html' },
     { grade: 8, sem: 1, shelf: 'short', title: 'Set 1', ar: '', audio: true, compact: true, group: 't1', href: BASE + 'g8/s1/short-tests/test1/g8-s1-short-test1-set1.html' },
     { grade: 8, sem: 1, shelf: 'short', title: 'Set 2', ar: '', audio: true, compact: true, group: 't1', href: BASE + 'g8/s1/short-tests/test1/g8-s1-short-test1-set2.html' },
     { grade: 8, sem: 1, shelf: 'short', title: 'Set 3', ar: '', audio: true, compact: true, group: 't1', href: BASE + 'g8/s1/short-tests/test1/g8-s1-short-test1-set3.html' },
@@ -88,7 +98,7 @@ export function App() {
                             {e.note ? <span className="note">{e.note}</span> : null}
                             <span className="go">Open ↗</span>
                         </a>)}
-                        {[['t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['p', 'Test 2 practice · Grammar, Vocabulary + Writing', 'اختبار ٢ تدريبي · قواعد ومفردات وكتابة']].map(([g, en, ar]) => items.some((e) => e.compact && e.group === g) ? <div key={g}><p className="note">{en} · <span lang="ar" dir="rtl">{ar}</span></p><div className="pills">{items.filter((e) => e.compact && e.group === g).map((e) => <a key={e.href} className="pill" href={e.href} target="_blank" rel="noopener noreferrer"><b>{g === 'p' ? e.title.replace('Test ', '') : e.title}</b></a>)}</div></div> : null)}
+                        {[['t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['p', 'Test 2 practice · Grammar, Vocabulary + Writing', 'اختبار ٢ تدريبي · قواعد ومفردات وكتابة'], ['s2t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['s2t2', 'Test 2 · Grammar, Vocabulary + Writing · 10 marks · one period', 'اختبار ٢ · قواعد ومفردات وكتابة']].map(([g, en, ar]) => items.some((e) => e.compact && e.group === g) ? <div key={g}><p className="note">{en} · <span lang="ar" dir="rtl">{ar}</span></p><div className="pills">{items.filter((e) => e.compact && e.group === g).map((e) => <a key={e.href} className="pill" href={e.href} target="_blank" rel="noopener noreferrer"><b>{g === 'p' ? e.title.replace('Test ', '') : e.title}</b></a>)}</div></div> : null)}
                     </>}
                     </div>;
             })}
@@ -97,6 +107,6 @@ export function App() {
             <button onClick={back} disabled={hist.length < 2}>← Back <span lang="ar" dir="rtl">السابق</span></button>
             <button onClick={next} disabled={!canNext}>Next → <span lang="ar" dir="rtl">التالي</span></button>
         </nav>
-        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v10</small></footer>
+        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v11</small></footer>
     </div>;
 }
