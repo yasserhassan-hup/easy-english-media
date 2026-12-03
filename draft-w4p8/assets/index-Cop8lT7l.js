@@ -1211,7 +1211,7 @@ It is a great way to help our city, and it is fun to work together. Please tell 
 .ee-hero:before,.ee-hero:after{content:"";position:absolute;border-radius:50%;background:#ffffff14}
 .ee-hero:before{width:220px;height:220px;right:-70px;top:-70px}.ee-hero:after{width:150px;height:150px;left:-50px;bottom:-60px}
 .ee-hero>*{position:relative}
-.ee-h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(46px,13vw,76px);line-height:1;margin:6px 0 0;font-weight:900;text-shadow:0 4px 0 #0b3d6b}.ee-h1 span{color:#ffe066}
+.ehub .ee-h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(46px,13vw,76px);line-height:1;margin:6px 0 0;font-weight:900;text-shadow:0 4px 0 #0b3d6b}.ee-h1 span{color:#ffe066}
 .ee-name{display:inline-block;margin-top:14px;background:#fff;color:#14508f;font-weight:800;font-size:19px;padding:6px 22px;border-radius:40px;box-shadow:0 4px 12px #0003}
 .ee-goal{margin:18px auto 0;max-width:420px;font-size:18px;line-height:1.5}
 .ee-go{display:inline-block;margin-top:22px;background:#f5a623;color:#3d2900;font-weight:900;font-size:20px;padding:14px 34px;border-radius:16px;text-decoration:none;box-shadow:0 6px 0 #b9770d;cursor:pointer}
@@ -1219,19 +1219,20 @@ It is a great way to help our city, and it is fun to work together. Please tell 
 .ee-feats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
 .ee-feats div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center;font-weight:700;font-size:14px;color:var(--ink)}.ee-feats b{display:block;font-size:26px}
 .ee-nav{position:sticky;top:56px;z-index:4;display:flex;gap:8px;overflow-x:auto;padding:8px 2px;margin:0 -2px 6px;background:var(--bg);-webkit-overflow-scrolling:touch}
+.ee-nav{scrollbar-width:none}.ee-nav::-webkit-scrollbar{display:none}
 .ee-nav a{flex:0 0 auto;text-decoration:none;font-weight:700;font-size:15px;padding:9px 14px;border-radius:99px;background:#fff;border:2px solid var(--line);color:var(--ink);white-space:nowrap}
 .ee-nav a.on{background:var(--teal);border-color:var(--teal);color:#fff}
 .ee-top{border-radius:20px;padding:20px 18px;color:#fff;background:linear-gradient(135deg,#0b6e70,#1a6fb5);margin:6px 0 4px}
-.ee-top h1{margin:0;font-size:26px}.ee-top p{margin:6px 0 0;opacity:.95}.ee-top .ee-go{margin-top:14px;font-size:17px;padding:10px 22px;box-shadow:0 4px 0 #b9770d}
+.ehub .ee-top h1{margin:0;font-size:26px}.ee-top p{margin:6px 0 0;opacity:.95}.ee-top .ee-go{margin-top:14px;font-size:17px;padding:10px 22px;box-shadow:0 4px 0 #b9770d}
 .ee-grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
 .ee-grades a{text-decoration:none;text-align:center;padding:12px 0;border-radius:14px;background:#fff;border:2px solid var(--line);color:var(--ink);font-weight:800;font-size:19px;line-height:1.1}.ee-grades a small{display:block;font-size:11px;color:var(--sub);font-weight:700}
 .ee-grades a:active,.ee-tiles a:active{transform:scale(.97)}
 .ee-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
 .ee-tiles a{text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 12px;display:block}
 .ee-tiles a b{display:block;font-size:26px}.ee-tiles a span{display:block;font-weight:800;margin-top:4px;font-size:16px}.ee-tiles a small{display:block;color:var(--sub);font-size:13px;line-height:1.35;margin-top:2px}
-.ee-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#ffffffee;border-top:1px solid var(--line);backdrop-filter:blur(6px)}
-.ee-bar a,.ee-bar button{flex:1;text-align:center;text-decoration:none;font-family:inherit;font-weight:800;font-size:15px;padding:11px 6px;border-radius:12px;border:0;cursor:pointer;background:#e8f3f3;color:var(--teal2)}
-.ee-bar a.h{background:var(--teal);color:#fff}
+.ee-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#ffffffee;border-top:1px solid #dfe8ef;backdrop-filter:blur(6px)}
+.ee-bar a,.ee-bar button{flex:1;font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;text-align:center;text-decoration:none;font-family:inherit;font-weight:800;font-size:15px;padding:11px 6px;border-radius:12px;border:0;cursor:pointer;background:#e8f3f3;color:#0b6e70}
+.ee-bar a.h{background:#0f8b8d;color:#fff}
 .ehub main.hasbar{padding-bottom:90px}`,a=document.createElement("style");a.textContent=e,document.head.appendChild(a);const t=[["home","🏠 Home","#/home"],["grades","🎓 Grades","#/home?s=grades"],["corner","✎ English Corner","#/home?s=corner"],["dict","🔊 Dictionary","#/talk"],["prog","📊 My progress","#/progress"]];function o(s){return'<nav class="ee-nav" aria-label="Main">'+t.map(n=>`<a href="${n[2]}" ${n[0]==s?'class="on"':""}>${n[1]}</a>`).join("")+"</nav>"}window.eeWelcome=function(){x("#app").innerHTML=`<div class="ee-wel"><div class="ee-hero"><div style="font-size:15px;font-weight:700;letter-spacing:2px;opacity:.9">WELCOME TO</div><h1 class="ee-h1">Easy <span>English</span></h1><div class="ee-name">Yasser Hassan</div><p class="ee-goal">Learn English step by step. Listen, practise and test yourself, one lesson at a time.</p><a class="ee-go" href="#/home" id="eego">Let's practise →</a></div>
   <div class="ee-feats"><div><b>🎧</b>Real audio</div><div><b>✅</b>Quizzes</div><div><b>📝</b>Exam models</div></div></div>`,document.getElementById("eego").addEventListener("click",()=>{try{sessionStorage.setItem("ee_w","1")}catch{}})},window.eeHome=function(){try{sessionStorage.setItem("ee_w","1")}catch{}const s=[1,2,3,4,5,6,7,8,9,10,11,12].map(r=>`<a href="#/g${r}">${r}<small>Grade</small></a>`).join("");x("#app").innerHTML=o("home")+`<div class="ee-top"><h1>Ready to practise?</h1><p>Pick your grade, or try the English Corner tools.</p><a class="ee-go" href="#/home?s=grades">Choose my grade ↓</a></div>
   <h2 id="ee-grades" style="margin-top:20px">🎓 Choose your grade</h2><div class="ee-grades">${s}</div>
