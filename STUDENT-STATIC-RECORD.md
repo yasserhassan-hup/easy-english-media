@@ -5,3 +5,4 @@
 - Clean address needs a new repo (easy-english) plus deploy key and Pages.
 - Draft welcome/main/nav at draft-w4p8/ (private path, not official).
 - v156: welcome + main page + nav bar promoted to stg-k7q2m9 (approved).
+- v157: WhatsApp prefilled message promoted to stg-k7q2m9 (approved).
