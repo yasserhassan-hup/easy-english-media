@@ -7,7 +7,7 @@ pre=pre.replace("from data2 import S\n","").replace("ROOT='/tmp/media/g8/s2/shor
 exec(pre)
 HEAD=HEAD.replace('</style>','.opts{display:grid;gap:8px}.ch button{flex:1 1 40%}.gapin{display:inline-block;width:46%;min-width:120px;padding:6px 8px;border-radius:8px;border:2px solid #c9d6e2;font:inherit}.gapin.ok{border-color:#1a9e54;background:#e5f7ec}.gapin.bad{border-color:#d33;background:#fdeaea}.note{padding:8px 0;border-top:1px solid #e4eaf0;font-size:15px;line-height:2}.rt{font-size:14.5px;line-height:1.55;background:#f7f9fb;border-radius:8px;padding:8px 10px;margin:6px 0}</style>')
 T2JS=g2.split("T2JS=r'''")[1].split("'''")[0]
-T2JS=T2JS.replace('at least 80 words','at least 100 words').replace('n>=80','n>=100').replace('aim for 80 or more','aim for 100 or more')
+T2JS=T2JS.replace('٨٠ كلمة','١٠٠ كلمة').replace('at least 80 words','at least 100 words').replace('n>=80','n>=100').replace('aim for 80 or more','aim for 100 or more')
 T2JS=T2JS.replace("const m=document.getElementById('m');","const m=document.getElementById('m');const SCALE=TIP+SC;",1)
 T1JS=r'''
 const m=document.getElementById('m');const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

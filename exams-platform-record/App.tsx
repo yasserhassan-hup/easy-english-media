@@ -44,15 +44,25 @@ const EXAMS: Exam[] = [
     { grade: 9, sem: 1, shelf: 'short', title: 'Set 3', ar: '', audio: false, compact: true, group: 'g9s1t2', href: BASE + 'g9/s1/short-tests/test2/g9-s1-short-test2-set3.html' },
     { grade: 9, sem: 1, shelf: 'short', title: 'Set 4', ar: '', audio: false, compact: true, group: 'g9s1t2', href: BASE + 'g9/s1/short-tests/test2/g9-s1-short-test2-set4.html' },
     { grade: 9, sem: 1, shelf: 'short', title: 'Set 5', ar: '', audio: false, compact: true, group: 'g9s1t2', href: BASE + 'g9/s1/short-tests/test2/g9-s1-short-test2-set5.html' },
+    { grade: 9, sem: 2, shelf: 'short', title: 'Set 1', ar: '', audio: true, compact: true, group: 'g9s2t1', href: BASE + 'g9/s2/short-tests/test1/g9-s2-short-test1-set1.html' },
+    { grade: 9, sem: 2, shelf: 'short', title: 'Set 2', ar: '', audio: true, compact: true, group: 'g9s2t1', href: BASE + 'g9/s2/short-tests/test1/g9-s2-short-test1-set2.html' },
+    { grade: 9, sem: 2, shelf: 'short', title: 'Set 3', ar: '', audio: true, compact: true, group: 'g9s2t1', href: BASE + 'g9/s2/short-tests/test1/g9-s2-short-test1-set3.html' },
+    { grade: 9, sem: 2, shelf: 'short', title: 'Set 4', ar: '', audio: true, compact: true, group: 'g9s2t1', href: BASE + 'g9/s2/short-tests/test1/g9-s2-short-test1-set4.html' },
+    { grade: 9, sem: 2, shelf: 'short', title: 'Set 5', ar: '', audio: true, compact: true, group: 'g9s2t1', href: BASE + 'g9/s2/short-tests/test1/g9-s2-short-test1-set5.html' },
+    { grade: 9, sem: 2, shelf: 'short', title: 'Set 1', ar: '', audio: false, compact: true, group: 'g9s2t2', href: BASE + 'g9/s2/short-tests/test2/g9-s2-short-test2-set1.html' },
+    { grade: 9, sem: 2, shelf: 'short', title: 'Set 2', ar: '', audio: false, compact: true, group: 'g9s2t2', href: BASE + 'g9/s2/short-tests/test2/g9-s2-short-test2-set2.html' },
+    { grade: 9, sem: 2, shelf: 'short', title: 'Set 3', ar: '', audio: false, compact: true, group: 'g9s2t2', href: BASE + 'g9/s2/short-tests/test2/g9-s2-short-test2-set3.html' },
+    { grade: 9, sem: 2, shelf: 'short', title: 'Set 4', ar: '', audio: false, compact: true, group: 'g9s2t2', href: BASE + 'g9/s2/short-tests/test2/g9-s2-short-test2-set4.html' },
+    { grade: 9, sem: 2, shelf: 'short', title: 'Set 5', ar: '', audio: false, compact: true, group: 'g9s2t2', href: BASE + 'g9/s2/short-tests/test2/g9-s2-short-test2-set5.html' },
 ];
 
 const pdfOf = (e: Exam) => e.href.replace('/interactive/', '/print/').replace('-interactive.html', '.pdf').replace(/\/(g[89]-s\d-short-test\d-set\d)\.html$/, '/pdf/$1.pdf');
 const keyOf = (e: Exam) => e.group === 'p' ? e.href.replace('/interactive/', '/answer-keys/').replace('-interactive.html', '-answer-key.pdf') : pdfOf(e).replace('.pdf', '-answer-key.pdf');
 const SKILLS: { id: string; en: string; ar: string; groups: string[] }[] = [
-    { id: 'l', en: 'Listening', ar: 'الاستماع', groups: ['t1', 's2t1', 'g9s1t1'] },
-    { id: 'v', en: 'Vocabulary & Grammar', ar: 'المفردات والقواعد', groups: ['p', 's2t2', 'g9s1t2'] },
-    { id: 'r', en: 'Reading', ar: 'القراءة', groups: ['t1', 's2t1', 'g9s1t1'] },
-    { id: 'w', en: 'Writing', ar: 'الكتابة', groups: ['p', 's2t2', 'g9s1t2'] },
+    { id: 'l', en: 'Listening', ar: 'الاستماع', groups: ['t1', 's2t1', 'g9s1t1', 'g9s2t1'] },
+    { id: 'v', en: 'Vocabulary & Grammar', ar: 'المفردات والقواعد', groups: ['p', 's2t2', 'g9s1t2', 'g9s2t2'] },
+    { id: 'r', en: 'Reading', ar: 'القراءة', groups: ['t1', 's2t1', 'g9s1t1', 'g9s2t1'] },
+    { id: 'w', en: 'Writing', ar: 'الكتابة', groups: ['p', 's2t2', 'g9s1t2', 'g9s2t2'] },
 ];
 const GRADES = [5, 6, 7, 8, 9, 10, 11, 12];
 const SHELVES: { id: Exam['shelf']; en: string; ar: string; hint: string }[] = [
@@ -129,7 +139,7 @@ export function App() {
                             {e.note ? <span className="note">{e.note}</span> : null}
                             <span className="go">Open ↗</span>
                         </a>)}
-                        {[['t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['p', 'Test 2 practice · Grammar, Vocabulary + Writing', 'اختبار ٢ تدريبي · قواعد ومفردات وكتابة'], ['s2t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['s2t2', 'Test 2 · Grammar, Vocabulary + Evaluative writing · 10 marks · one period', 'اختبار ٢ · قواعد ومفردات وكتابة'], ['g9s1t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['g9s1t2', 'Test 2 · Grammar, Vocabulary + Narrative writing · 10 marks · one period', 'اختبار ٢ · قواعد ومفردات وكتابة سردية']].map(([g, en, ar]) => items.some((e) => e.compact && e.group === g) ? <div key={g}><p className="note">{en} · <span lang="ar" dir="rtl">{ar}</span></p><div className="pills">{items.filter((e) => e.compact && e.group === g).map((e) => <a key={e.href} className="pill" href={e.href} target="_blank" rel="noopener noreferrer"><b>{g === 'p' ? e.title.replace('Test ', '') : e.title}</b></a>)}</div><p className="pdfs"><b>PDF</b> {items.filter((e) => e.compact && e.group === g).map((e, i) => <a key={e.href} href={pdfOf(e)} target="_blank" rel="noopener noreferrer">{e.group === 'p' ? e.title.replace('Test ', '') : e.title.replace('Set ', '')}</a>)} <b>Key</b> {items.filter((e) => e.compact && e.group === g).map((e) => <a key={e.href + 'k'} href={keyOf(e)} target="_blank" rel="noopener noreferrer">{e.group === 'p' ? e.title.replace('Test ', '') : e.title.replace('Set ', '')}</a>)}</p></div> : null)}
+                        {[['t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['p', 'Test 2 practice · Grammar, Vocabulary + Writing', 'اختبار ٢ تدريبي · قواعد ومفردات وكتابة'], ['s2t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['s2t2', 'Test 2 · Grammar, Vocabulary + Evaluative writing · 10 marks · one period', 'اختبار ٢ · قواعد ومفردات وكتابة'], ['g9s1t1', 'Test 1 · Listening + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['g9s1t2', 'Test 2 · Grammar, Vocabulary + Narrative writing · 10 marks · one period', 'اختبار ٢ · قواعد ومفردات وكتابة سردية'], ['g9s2t1', 'Test 1 · Listening (notes) + Reading · 10 marks · one period · audio', 'اختبار ١ · استماع وقراءة'], ['g9s2t2', 'Test 2 · Grammar, Vocabulary + Evaluative writing · 10 marks · one period', 'اختبار ٢ · قواعد ومفردات وكتابة تقويمية']].map(([g, en, ar]) => items.some((e) => e.compact && e.group === g) ? <div key={g}><p className="note">{en} · <span lang="ar" dir="rtl">{ar}</span></p><div className="pills">{items.filter((e) => e.compact && e.group === g).map((e) => <a key={e.href} className="pill" href={e.href} target="_blank" rel="noopener noreferrer"><b>{g === 'p' ? e.title.replace('Test ', '') : e.title}</b></a>)}</div><p className="pdfs"><b>PDF</b> {items.filter((e) => e.compact && e.group === g).map((e, i) => <a key={e.href} href={pdfOf(e)} target="_blank" rel="noopener noreferrer">{e.group === 'p' ? e.title.replace('Test ', '') : e.title.replace('Set ', '')}</a>)} <b>Key</b> {items.filter((e) => e.compact && e.group === g).map((e) => <a key={e.href + 'k'} href={keyOf(e)} target="_blank" rel="noopener noreferrer">{e.group === 'p' ? e.title.replace('Test ', '') : e.title.replace('Set ', '')}</a>)}</p></div> : null)}
                     </>}
                     </div>;
             })}
@@ -138,6 +148,6 @@ export function App() {
             <button onClick={back} disabled={hist.length < 2}>← Back <span lang="ar" dir="rtl">السابق</span></button>
             <button onClick={next} disabled={!canNext}>Next → <span lang="ar" dir="rtl">التالي</span></button>
         </nav>
-        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v14</small></footer>
+        <footer>© 2026 Easy English with Yasser Hassan. All rights reserved.<br /><span lang="ar" dir="rtl">© 2026 Easy English with Yasser Hassan. جميع الحقوق محفوظة.</span><br /><small>Preview · v15</small></footer>
     </div>;
 }

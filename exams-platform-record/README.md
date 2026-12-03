@@ -23,3 +23,7 @@ v13 (Dec 3): G8 grade page has By test / By skill toggle (Listening, Vocabulary 
 - Grade 9 S1 Test 1 (listening with Kokoro audio + informative text with 5 short answers) and Test 2 (4-option cloze + narrative writing with colour-coded model, how-to tip, 5-level scale), 5 sets each.
 - 20 PDFs (paper + answer key) in the same paper layout. Grade page has By test / By skill.
 - Media commit 0196767. Build exams-build-15, revision filerevision-01M8XKABHGWK4XZF0FT0Y362ZD.
+
+## v15 (G9 Semester 2 short tests) - draft, private
+- S2 Test 1: one-speaker talk (213-222 words, Kokoro, read twice) with 5 note gaps + 5 short texts (25-30 words) with 3-option questions. S2 Test 2: 70-80 word cloze (4 options) + evaluative writing 100+ words with colour-coded model.
+- 20 PDFs (paper + key). Build exams-build-16, revision filerevision-01M8XM1H3JBZG9RXHZGRDT1H0A. Media commits b336cd5 and later.
