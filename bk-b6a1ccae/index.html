@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Bank of Exams and Revisions · Easy English with Yasser Hassan</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:'Segoe UI',system-ui,Arial,sans-serif;background:#eef3f5;color:#1c2b3a}.top{background:linear-gradient(90deg,#0f766e,#0e8a86);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}.top i{background:#f59e0b;color:#3d2900;font:800 20px Georgia,serif;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-style:normal}.top b{font-size:17px}.top small{display:block;font-size:12px;opacity:.85}.w{max-width:480px;margin:0 auto;padding:18px 14px}h1{font-size:22px;color:#115e59;margin:6px 0 4px}.sub{color:#5c7580;font-size:13px}.panel{background:#fff;border-radius:16px;padding:18px 14px;box-shadow:0 4px 16px #0f766e14;margin-top:12px}input{width:100%;font-size:19px;letter-spacing:2px;text-align:center;padding:14px;border:2px solid #cbd5e1;border-radius:12px;margin:10px 0;text-transform:uppercase}button{display:block;width:100%;background:#0f766e;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px}#msg{min-height:1.4em;color:#b91c1c;font-size:14px;margin-top:8px;text-align:center}.note{font-size:12px;color:#5c7580;margin-top:14px;text-align:center}</style></head>
+<body><div class="top"><i>E</i><div><b>Easy English with Yasser Hassan</b><small>Bank of Exams and Revisions · بنك الاختبارات والمراجعات</small></div></div>
+<div class="w"><h1>Bank of Exams and Revisions</h1><div class="sub">For teachers only · Enter your personal code · أدخل رمزك الخاص</div>
+<div class="panel"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="T00-XXXX-XXXX-XXXX-XXXX"><button id="go">Unlock · فتح</button><div id="msg"></div><div class="note">Your code is personal. Files open on your device only. Not an official document. · الرمز شخصي، والملفات لا تُفتح بدونه.</div></div>
+<div class="note">version 1.0</div></div>
+<script>
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const B=new URL('./',location.href).href;
+async function open_(M,id){const key=await crypto.subtle.importKey('raw',M,'AES-GCM',false,['decrypt']);const r=await fetch(B+'app.enc',{cache:'no-cache'});const b=new Uint8Array(await r.arrayBuffer());
+ const t=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode('app')},key,b.slice(12)));
+ sessionStorage.setItem('bk',btoa(String.fromCharCode(...M)));sessionStorage.setItem('bt',id);document.open();document.write(t);document.close()}
+async function tryCode(code){code=code.trim().toUpperCase();const m=/^(T\d\d)-/.exec(code);if(!m)throw 0;const sl=await (await fetch(B+'slots.json',{cache:'no-cache'})).json();const s=sl.find(x=>x.id===m[1]);if(!s)throw 0;
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits']);
+ const kb=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(s.salt),iterations:s.iter},km,256);
+ const k=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['decrypt']);
+ const M=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(s.iv),additionalData:new TextEncoder().encode('slot:'+s.id)},k,b64(s.w)));await open_(M,s.id)}
+const go=document.getElementById('go'),msg=document.getElementById('msg'),inp=document.getElementById('c');
+async function run(){msg.style.color='#5c7580';msg.textContent='Checking… · جارٍ التحقق';go.disabled=true;try{await tryCode(inp.value)}catch(e){msg.style.color='#b91c1c';msg.textContent='This code is not correct. · الرمز غير صحيح';go.disabled=false}}
+go.onclick=run;inp.addEventListener('keydown',e=>{if(e.key==='Enter')run()});
+if(sessionStorage.getItem('bk')){open_(b64(sessionStorage.getItem('bk')),sessionStorage.getItem('bt')).catch(()=>sessionStorage.clear())}
+</script></body></html>
