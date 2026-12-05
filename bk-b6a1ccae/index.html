@@ -3,7 +3,7 @@
 <body><div class="top"><i>E</i><div><b>Easy English with Yasser Hassan</b><small>Bank of Exams and Revisions · بنك الاختبارات والمراجعات</small></div></div>
 <div class="w"><h1>Bank of Exams and Revisions</h1><div class="sub">For teachers only · Enter your personal code · أدخل رمزك الخاص</div>
 <div class="panel"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="T00-XXXX-XXXX-XXXX-XXXX"><button id="go">Unlock · فتح</button><div id="msg"></div><div class="note">Your code is personal. Files open on your device only. Not an official document. · الرمز شخصي، والملفات لا تُفتح بدونه.</div></div>
-<div class="note">version 1.3</div></div>
+<div class="note">version 1.4</div></div>
 <script>
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const B=new URL('./',location.href).href;
 async function open_(M,id){const key=await crypto.subtle.importKey('raw',M,'AES-GCM',false,['decrypt']);const r=await fetch(B+'app.enc',{cache:'no-cache'});const b=new Uint8Array(await r.arrayBuffer());
