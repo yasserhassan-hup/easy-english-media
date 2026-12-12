@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade 5 Semester 1 Practice Exam | Easy English with Yasser Hassan</title>
+<style>
+*{box-sizing:border-box;font-family:Georgia,"Times New Roman",serif}
+body{margin:0;background:#f2f5f9;color:#1c2733}
+header{background:linear-gradient(125deg,#ff6a3d,#e8368f 48%,#7b3fe4);color:#fff;padding:18px 14px;text-align:center}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;font-size:13px;opacity:.95}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:12px 8px;background:#fff;border-bottom:1px solid #dfe6ee;position:sticky;top:0;z-index:5}
+nav button{border:2px solid #7b3fe4;background:#fff;color:#7b2bbf;border-radius:20px;min-width:42px;padding:5px 10px;font-size:13px;cursor:pointer;font-weight:700}
+nav button.on{background:#7b3fe4;color:#fff}
+main{max-width:760px;margin:14px auto;padding:0 12px 60px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
+h2{font-size:17px;margin:2px 0 8px}
+.meta{text-align:center;color:#445;font-size:13px;line-height:1.5}
+.qn{font-weight:700;font-size:14.5px;margin-top:12px;line-height:1.7}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+.opt{border:2px solid #c9d4e0;background:#fff;border-radius:10px;padding:6px 12px;font-size:15px;cursor:pointer;font-family:inherit}
+.opt small{color:#8894a3;margin-right:4px;font-weight:700}
+.opt.sel{border-color:#7b3fe4;background:#efe6ff}
+.opt.ok{border-color:#1a9e54;background:#e5f7ec}
+.opt.bad{border-color:#d33;background:#fdeaea}
+.pics{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.pic{border:2px solid #c9d4e0;border-radius:12px;background:#fff;padding:8px 10px;text-align:center;min-width:84px}
+.pic b{display:block;font-size:26px}
+.pic span{font-size:12px}
+.read{background:#fbfcfe;border:1px solid #e3e9f0;border-radius:10px;padding:12px 14px;line-height:1.9;font-size:15.5px;margin:8px 0}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:10px 18px;font-size:15px;cursor:pointer;font-weight:700;background:#7b3fe4;color:#fff;font-family:inherit}
+.btn.ghost{background:#fff;color:#7b2bbf;border:2px solid #7b3fe4}
+.btn.play{background:#0b3d91}
+.score{font-size:16px;font-weight:700;margin-top:12px}
+textarea{width:100%;min-height:120px;border:2px solid #c9d4e0;border-radius:10px;padding:10px;font-size:15px;font-family:inherit;line-height:1.7;margin-top:8px}
+.model{display:none;background:#e5f7ec;border:1.5px solid #1a9e54;border-radius:10px;padding:10px 14px;margin-top:10px;font-size:14.5px;line-height:1.8}
+.note{font-size:12.5px;color:#667;margin-top:8px}
+.totalbar{text-align:center;font-size:17px;font-weight:700;background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px #0001;margin-top:14px}
+.wordcount{font-size:12.5px;color:#445;margin-top:4px}
+</style></head><body>
+<header><h1>Grade 5 · Semester 1 · Practice Exam</h1>
+<p>Easy English with Yasser Hassan · same shape as the ministry test, all-new questions · 40 marks · 90 minutes</p></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+"use strict";
+const S={};
+function say(t,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=rate||0.95;speechSynthesis.speak(u);}catch(e){alert("Audio is not available on this device.");}}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+const L1D=[
+ "Boy: What do you do after school, Omar? Girl: He goes swimming at the beach every Friday. He loves the sea.",
+ "Girl: My sister Huda is very quiet. She sits in her room and draws funny cartoons of our family.",
+ "Boy: Listen to this! My cousin plays the guitar really well. He plays for us in the evening.",
+ "Girl: Before I sleep, I always read a story. Reading is my favourite hobby.",
+ "Boy: On Friday morning, I ride my bike in the park with my friends. It is good exercise."
+];
+const L1A={0:1,1:2,2:3,3:4,4:5};
+const L1P=[["⚽","football"],["🏊","swimming"],["🎨","drawing"],["🎸","guitar"],["📚","reading"],["🚲","cycling"]];
+
+const L2SCRIPT="Girl: Hi Rashid! You look busy. Boy: Hi Noor. Yes, I am making a poster about Oman for the science club. Girl: Can I help you? Boy: Yes, please! Can you draw a map of Oman here? Girl: Of course. And you can write about the animals. Boy: Good idea. I will write about camels and oryx. Girl: When do we finish? Boy: The club meets on Sunday, so we must finish on Saturday. Girl: Great. After we finish, let us drink some juice. Boy: Nice plan, Noor!";
+const L2Q=[
+ {q:"Rashid is making a poster about __________.",o:["Oman","animals only","his family"],a:0},
+ {q:"Noor will draw __________.",o:["a camel","a map of Oman","a school"],a:1},
+ {q:"Rashid will write about __________.",o:["camels and oryx","football","the weather"],a:0},
+ {q:"They must finish the poster on __________.",o:["Sunday","Friday","Saturday"],a:2},
+ {q:"After they finish, they will __________.",o:["play football","drink some juice","go home"],a:1}
+];
+const L2A={0:0,1:1,2:0,3:2,4:1};
+
+const VQ=[
+ {pic:"🌙",o:["sun","moon","star"],a:1},
+ {pic:"💻",o:["computer","radio","camera"],a:0},
+ {pic:"😴",o:["shy","lazy","kind"],a:1},
+ {pic:"🔭",o:["telescope","bicycle","garden"],a:0},
+ {pic:"🧹",o:["untidy","tidy","dirty"],a:1}
+];
+const VA={0:1,1:0,2:1,3:0,4:1};
+
+const GQ=[
+ {q:"My grandmother __________ a big garden behind her house.",o:["have got","has got","is got"],a:1},
+ {q:"We __________ Salalah last summer. It was wonderful.",o:["visit","visited","will visit"],a:1},
+ {q:"Don't worry, I __________ forget your book. I promise!",o:["don't","doesn't","won't"],a:2},
+ {q:"This is the __________ story in the whole book!",o:["funny","funnier","funniest"],a:2},
+ {q:"All the students __________ wear sports shoes on PE day.",o:["has to","have to","having to"],a:1}
+];
+const GA={0:1,1:1,2:2,3:2,4:1};
+
+const R1T=[
+ "Sara wants to be a doctor one day, so she reads science books every evening.",
+ "Long ago, my grandfather listened to the radio. Now he listens to music on his phone.",
+ "My uncle keeps white pigeons on the roof of his house and feeds them every morning.",
+ "On holiday, we take a small boat to visit the beautiful islands near Muscat.",
+ "Bees work hard all day. They make honey, and honey is sweet and good for us."
+];
+const R1A={0:1,1:2,2:3,3:4,4:5};
+const R1P=[["🐪","camel"],["👩‍⚕️","doctor"],["📻","radio"],["🕊️","pigeons"],["⛵","boat"],["🍯","honey"]];
+
+const R2TEXT="Salma is a hard-working girl. She lives in Nizwa with her family. At school, her favourite subject is science because she loves experiments. Last month, Salma and her classmates planted a small garden behind their classroom. Every morning, Salma waters the flowers before the first lesson. Her teacher, Mrs Amina, helps the students and brings seeds for them. Some students were lazy at first, but now everyone works together. Next week, the school will have a Garden Day, and all the parents can come and see the flowers. Salma feels proud and confident.";
+const R2Q=[
+ {s:"Salma lives in Muscat.",a:1},
+ {s:"Science is Salma's favourite subject.",a:0},
+ {s:"The garden is in front of the classroom.",a:1},
+ {s:"Mrs Amina brings seeds for the students.",a:0},
+ {s:"Parents can visit the garden on Garden Day.",a:0}
+];
+const R2A={0:1,1:0,2:1,3:0,4:0};
+
+const W1={title:"Writing 1 · Descriptive text (5 marks)",
+ task:"Write a descriptive text of at least 40 words about <b>your best friend</b>. Answer these questions: What is your friend's name? What does he or she look like? What do you do together? Write clearly and organize your ideas.",
+ model:"My best friend is called Ahmed. He is ten years old and he is in my class. Ahmed is tall and has short black hair and a big smile. He is kind and funny, so everyone likes him. After school, we play football together in the park. On Fridays, we ride our bikes and visit my grandmother. I am happy because Ahmed is my friend."};
+const W2={title:"Writing 2 · Email (5 marks)",
+ task:"Your English friend Sam wrote to you and asked about your favourite hobby. Write an <b>email</b> of at least 40 words to Sam. Tell him what your hobby is, when you do it, and why you like it.",
+ model:"Dear Sam, Thank you for your email. You asked me about my favourite hobby. My favourite hobby is fishing. Every Friday, I go to the sea with my father and my little brother. We take our fishing rods and some sandwiches. I like fishing because it is quiet and exciting, and the fish is delicious for dinner! Write to me soon. Your friend, Khalid"};
+
+const SEC=["l1","l2","voc","grm","r1","r2","w1","w2"];
+const NAMES={l1:"Listening 1",l2:"Listening 2",voc:"Vocabulary",grm:"Grammar",r1:"Reading 1",r2:"Reading 2",w1:"Writing 1",w2:"Writing 2"};
+SEC.forEach(k=>S[k]={});
+let cur="l1";
+
+function optBtn(sec,qi,oi,label){return `<button class="opt" id="o-${sec}-${qi}-${oi}" onclick="pick('${sec}',${qi},${oi})"><small>${"abc"[oi]||""}</small>${esc(label)}</button>`;}
+function pick(sec,qi,oi){
+ if(S[sec].done)return;
+ S[sec].sel=S[sec].sel||{};S[sec].sel[qi]=oi;
+ const card=document.getElementById("q-"+sec+"-"+qi);
+ card.querySelectorAll(".opt").forEach(b=>b.classList.remove("sel"));
+ document.getElementById("o-"+sec+"-"+qi+"-"+oi).classList.add("sel");
+}
+function check(sec,answers){
+ const keys=Object.keys(answers);
+ keys.forEach(k=>{const qi=+k,correct=answers[k];const chosen=S[sec].sel?S[sec].sel[qi]:undefined;
+  const card=document.getElementById("q-"+sec+"-"+qi);
+  card.querySelectorAll(".opt").forEach(b=>{const oi=+b.id.split("-").pop();
+   if(oi===correct)b.classList.add("ok");else if(oi===chosen)b.classList.add("bad");b.classList.remove("sel");});});
+ S[sec].done=true;
+ S[sec].score=keys.filter(k=>S[sec].sel&&S[sec].sel[+k]===answers[k]).length;
+ const el=document.getElementById("sc-"+sec);if(el)el.innerHTML=`<div class="score">Your score · <span dir="rtl">درجتك</span>: ${S[sec].score} / ${keys.length}</div>`;
+ total();
+}
+function total(){
+ const el=document.getElementById("tot");if(!el)return;
+ let got=0,out=0;["l1","l2","voc","grm","r1","r2"].forEach(k=>{if(S[k].done){got+=S[k].score;out+=5;}});
+ el.innerHTML=out===30
+  ?`Objective score · <span dir="rtl">الدرجة</span>: <b>${got} / 30</b> (+ Writing 10 marks, teacher marked = 40 total)`
+  :(out?`Objective sections checked: ${out/5} of 6 · score so far: ${got} / ${out}`:"");
+}
+function wc(id){const t=document.getElementById(id).value.trim();const n=t?t.split(/\s+/).length:0;
+ document.getElementById(id+"c").textContent=n+" words"+(n<40?" (need at least 40)":" ✓");}
+function showModel(id){document.getElementById(id).style.display="block";}
+function q(sec,i,inner){return `<div class="qn" id="q-${sec}-${i}">${i+1}. ${inner}</div>`;}
+function picRow(P){return `<div class="pics">${P.map((p,i)=>`<div class="pic"><b>${p[0]}</b><span>${"ABCDEF"[i]}. ${p[1]}</span></div>`).join("")}</div>`;}
+
+const V={};
+V.l1=`<div class="card"><h2>Listening 1 · <span dir="rtl">الاستماع ١</span> (5 marks)</h2>
+<div class="meta">You will hear five short dialogues. Match each dialogue with the correct picture.</div>
+${picRow(L1P)}
+${L1D.map((d,i)=>q("l1",i,`<button class="btn play" style="padding:4px 12px;font-size:13px" onclick="say(L1D[${i}])">▶ Dialogue ${i+1}</button><div class="opts">${L1P.map((p,pi)=>`<button class="opt" id="o-l1-${i}-${pi}" onclick="pick('l1',${i},${pi})"><small>${"ABCDEF"[pi]}</small>${p[0]} ${p[1]}</button>`).join("")}</div>`)).join("")}
+<div class="actions"><button class="btn" onclick="check('l1',L1A)">Check</button></div><div id="sc-l1"></div></div>
+<div class="totalbar" id="tot"></div>`;
+
+V.l2=`<div class="card"><h2>Listening 2 · <span dir="rtl">الاستماع ٢</span> (5 marks)</h2>
+<div class="meta">Listen to the dialogue between Rashid and Noor, then choose the correct answer.</div>
+<div class="actions" style="margin:8px 0"><button class="btn play" onclick="say(L2SCRIPT,0.92)">▶ Play the dialogue</button></div>
+${L2Q.map((x,i)=>q("l2",i,esc(x.q)+`<div class="opts">${x.o.map((o,oi)=>optBtn("l2",i,oi,o)).join("")}</div>`)).join("")}
+<div class="actions"><button class="btn" onclick="check('l2',L2A)">Check</button></div><div id="sc-l2"></div></div>`;
+
+V.voc=`<div class="card"><h2>Vocabulary · <span dir="rtl">المفردات</span> (5 marks)</h2>
+<div class="meta">Look at each picture and choose the correct word.</div>
+${VQ.map((x,i)=>q("voc",i,`<span style="font-size:30px">${x.pic}</span><div class="opts">${x.o.map((o,oi)=>optBtn("voc",i,oi,o)).join("")}</div>`)).join("")}
+<div class="actions"><button class="btn" onclick="check('voc',VA)">Check</button></div><div id="sc-voc"></div></div>`;
+
+V.grm=`<div class="card"><h2>Grammar · <span dir="rtl">القواعد</span> (5 marks)</h2>
+<div class="meta">Choose the correct answer.</div>
+${GQ.map((x,i)=>q("grm",i,esc(x.q)+`<div class="opts">${x.o.map((o,oi)=>optBtn("grm",i,oi,o)).join("")}</div>`)).join("")}
+<div class="actions"><button class="btn" onclick="check('grm',GA)">Check</button></div><div id="sc-grm"></div></div>`;
+
+V.r1=`<div class="card"><h2>Reading 1 · <span dir="rtl">القراءة ١</span> (5 marks)</h2>
+<div class="meta">Match each text with the correct picture.</div>
+${picRow(R1P)}
+${R1T.map((t,i)=>q("r1",i,`<div class="read">${esc(t)}</div><div class="opts">${R1P.map((p,pi)=>`<button class="opt" id="o-r1-${i}-${pi}" onclick="pick('r1',${i},${pi})"><small>${"ABCDEF"[pi]}</small>${p[0]} ${p[1]}</button>`).join("")}</div>`)).join("")}
+<div class="actions"><button class="btn" onclick="check('r1',R1A)">Check</button></div><div id="sc-r1"></div></div>`;
+
+V.r2=`<div class="card"><h2>Reading 2 · <span dir="rtl">القراءة ٢</span> (5 marks)</h2>
+<div class="meta">Read the text. Are the statements True or False?</div>
+<div class="read">${esc(R2TEXT)}</div>
+${R2Q.map((x,i)=>q("r2",i,esc(x.s)+`<div class="opts"><button class="opt" id="o-r2-${i}-0" onclick="pick('r2',${i},0)">True</button><button class="opt" id="o-r2-${i}-1" onclick="pick('r2',${i},1)">False</button></div>`)).join("")}
+<div class="actions"><button class="btn" onclick="check('r2',R2A)">Check</button></div><div id="sc-r2"></div></div>`;
+
+function wV(key,W){return `<div class="card"><h2>${W.title}</h2>
+<div class="read">${W.task}</div>
+<textarea id="ta-${key}" placeholder="Write here..." oninput="wc('ta-${key}')"></textarea>
+<div class="wordcount" id="ta-${key}c">0 words (need at least 40)</div>
+<div class="actions"><button class="btn ghost" onclick="showModel('m-${key}')">Show a model answer · <span dir="rtl">إجابة نموذجية</span></button></div>
+<div class="model" id="m-${key}"><b>Model answer:</b><br>${esc(W.model)}</div>
+<div class="note">Writing is marked by your teacher (5 marks). Compare your writing with the model: did you answer all the questions, write 40+ words, and keep it organized?</div></div>`;}
+V.w1=wV("w1",W1);V.w2=wV("w2",W2);
+
+function render(){
+ document.getElementById("nav").innerHTML=SEC.map(k=>`<button class="${k===cur?'on':''}" onclick="go('${k}')">${NAMES[k]}</button>`).join("");
+ document.getElementById("main").innerHTML=V[cur];
+ if(cur==="l1")total();
+ window.scrollTo(0,0);
+}
+function go(k){cur=k;render();}
+render();
+</script></body></html>
