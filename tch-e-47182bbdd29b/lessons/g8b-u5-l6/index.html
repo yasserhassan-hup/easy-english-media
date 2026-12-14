@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade 8B · Unit 5 · Lesson 6 — Green Inventions | Easy English</title>
+<meta name="robots" content="noindex,nofollow"><style>
+:root{--navy:#12355b;--teal:#0e7c86;--gold:#f2b705;--bg:#f4f8fa;--ink:#16324a}*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;user-select:none}
+.wm{position:fixed;inset:0;pointer-events:none;z-index:1}.wm span{position:absolute;transform:rotate(-24deg);font-weight:800;color:rgba(18,53,91,.07);font-size:22px;white-space:nowrap}
+header{background:linear-gradient(120deg,var(--navy),#0e4a63);color:#fff;padding:28px 20px;text-align:center;position:relative;z-index:2}header img{height:56px;background:#fff;border-radius:14px;padding:6px 12px}h1{margin:12px 0 4px;font-size:clamp(24px,4vw,38px)}header p{margin:0;color:#ffe9a8;font-weight:700}
+main{max-width:960px;margin:auto;padding:20px;position:relative;z-index:2}section{background:#fff;border-radius:22px;padding:22px;margin:18px 0;box-shadow:0 10px 28px rgba(18,53,91,.12);border-top:6px solid var(--teal)}h2{color:var(--navy);margin-top:0}.ar{direction:rtl;text-align:right;color:#55707f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.phrase{border:2px solid #d5e3e8;border-radius:16px;padding:14px}.phrase b{color:var(--navy)}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--navy);color:#fff;min-height:48px}button:hover{background:var(--teal)}button.gold{background:var(--gold);color:var(--navy)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:#eef5f7;color:var(--ink);border:2px solid #d5e3e8}.opt.ok{background:#e2f5e9;border-color:#2e9e5b}.opt.no{background:#fde8e8;border-color:#c8102e}.fb{font-weight:700;min-height:1.5em}footer{text-align:center;padding:24px;color:#55707f;position:relative;z-index:2}footer a{color:var(--teal);font-weight:800}
+</style></head><body oncontextmenu="return false">
+<div class="wm"><span style="top:18%;left:8%">Easy English with Yasser Hassan</span><span style="top:55%;left:45%">Easy English with Yasser Hassan</span><span style="top:85%;left:15%">Easy English with Yasser Hassan</span></div>
+<header><img src="../../assets/logo-horizontal.svg" alt="Easy English with Yasser Hassan"><h1>Grade 8B · Unit 5 · Lesson 6</h1><p>Green Inventions · اختراعات صديقة للبيئة</p></header>
+<main>
+<section><h2>🎯 Objectives · الأهداف</h2><p>By the end of the lesson, I can: talk about green inventions, materials and energy, and explain how an invention helps people.</p></section>
+<section><h2>💡 Key Phrases · عبارات أساسية</h2><div class="grid" id="words"></div></section>
+<section><h2>📌 Remember · تذكّر</h2><p><b>Describe an invention: It is made from… · It helps people because… · It uses solar energy.</b></p></section>
+<section><h2>🎮 Good for Earth or Harmful? · نشاط تفاعلي</h2><p>Tap each item, then choose its group.</p><div id="sort"></div><p class="fb" id="sortfb"></p></section>
+<section><h2>❓ Quiz · اختبار سريع</h2><div id="quiz"></div><p class="fb" id="score"></p></section>
+<section><h2>🏆 Team Challenge · تحدي الفرق</h2><p>Team poster: invent a green product. Say what it is made from and how it helps people.</p><button class="gold" onclick="timer()">Start 2:00 timer ⏱</button> <b id="time"></b></section>
+<section><h2>🎟 Exit Ticket · بطاقة الخروج</h2><p>My green invention is made from ___ and it helps ___.</p></section>
+</main><footer>Easy English with Yasser Hassan · <a href="../g8b-u5/">💡 Unit 5</a> · <a href="../../">منصة المعلمين</a></footer>
+<script>
+const words=[["fuel", "وقود"], ["poisonous", "سام"], ["seeds", "بذور"], ["artificial", "صناعي"], ["electricity", "كهرباء"], ["solar energy", "طاقة شمسية"], ["recycle", "يعيد التدوير"], ["natural materials", "مواد طبيعية"], ["safe", "آمن"], ["clean", "نظيف"], ["amazing", "مذهل"], ["discovery", "اكتشاف"]],sortItems=[["solar energy", "Good for Earth"], ["poisonous fuel", "Harmful"], ["recycled plastic bags", "Good for Earth"], ["artificial chemicals in rivers", "Harmful"], ["natural materials", "Good for Earth"], ["wasting electricity", "Harmful"]],quiz=[["The invention is made ___ recycled plastic.", ["from", "of to", "by at"], 0], ["Solar energy comes from the ___.", ["sun", "sea", "soil"], 0], ["Poisonous means ___.", ["dangerous", "useful", "beautiful"], 0]];
+document.getElementById('words').innerHTML=words.map(w=>'<div class="phrase"><b>'+w[0]+'</b><br>'+w[1]+'</div>').join('');
+let sel=null,done=0;const cats=[...new Set(sortItems.map(s=>s[1]))];
+const sd=document.getElementById('sort');
+sortItems.forEach((s,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=s[0];b.onclick=()=>{sel=i;document.getElementById('sortfb').textContent='Now choose: '+cats.join(' or ');};sd.appendChild(b);});
+cats.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.style.margin='6px';b.onclick=()=>{if(sel===null)return;const ok=sortItems[sel][1]===c;sd.children[sel].className='opt '+(ok?'ok':'no');if(ok&&!sd.children[sel].dataset.d){sd.children[sel].dataset.d=1;done++;}document.getElementById('sortfb').textContent=(ok?'✅ Correct! ':'❌ Try again. ')+done+' / '+sortItems.length;};sd.appendChild(b);});
+let score=0,answered=0;const qd=document.getElementById('quiz');
+quiz.forEach((q,qi)=>{const d=document.createElement('div');d.innerHTML='<p><b>'+(qi+1)+'. '+q[0]+'</b></p>';q[1].forEach((o,oi)=>{const b=document.createElement('button');b.className='opt';b.textContent='ABC'[oi]+'. '+o;b.onclick=()=>{if(d.dataset.d)return;d.dataset.d=1;answered++;const ok=oi===q[2];b.className='opt '+(ok?'ok':'no');if(ok)score++;document.getElementById('score').textContent='Score: '+score+' / '+quiz.length;};d.appendChild(b);});qd.appendChild(d);});
+let t;function timer(){let s=120;clearInterval(t);const el=document.getElementById('time');el.textContent='2:00';t=setInterval(()=>{s--;el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0){clearInterval(t);el.textContent='⏰ Time up!';}},1000);}
+</script></body></html>

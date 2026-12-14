@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade 8B · Unit 5 · Graded Reader 1 | Easy English</title><meta name="robots" content="noindex,nofollow">
+<style>
+:root{--navy:#12355b;--teal:#0e7c86;--gold:#f2b705;--bg:#f4f8fa;--ink:#16324a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-user-select:none;user-select:none}
+.wm{position:fixed;inset:0;pointer-events:none;z-index:1}.wm span{position:absolute;transform:rotate(-24deg);font-weight:800;color:rgba(18,53,91,.07);font-size:22px;white-space:nowrap}
+header{background:linear-gradient(120deg,var(--navy),#0e4a63);color:#fff;padding:28px 20px;text-align:center;position:relative;z-index:2}
+header img{height:56px;background:#fff;border-radius:14px;padding:6px 12px}h1{margin:12px 0 4px;font-size:clamp(24px,4vw,38px)}header p{margin:0;color:#ffe9a8;font-weight:700}
+main{max-width:960px;margin:0 auto;padding:20px;position:relative;z-index:2}
+section{background:#fff;border-radius:22px;padding:22px;margin:18px 0;box-shadow:0 10px 28px rgba(18,53,91,.12);border-top:6px solid var(--teal)}
+h2{color:var(--navy);margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.phrase{border:2px solid #d5e3e8;border-radius:16px;padding:14px;background:#fbfdfe}.phrase b{color:var(--navy)}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--navy);color:#fff}
+button:hover{background:var(--teal)}button.gold{background:var(--gold);color:var(--navy)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:#eef5f7;color:var(--ink);border:2px solid #d5e3e8}
+.opt.ok{background:#e2f5e9;border-color:#2e9e5b}.opt.bad{background:#fde8e8;border-color:#c8102e}
+.fb{font-weight:700;min-height:1.6em}.rule{background:#fff8dd;border-inline-start:6px solid var(--gold);padding:14px;border-radius:12px;font-size:1.1em}
+footer{text-align:center;padding:24px;color:#55707f;position:relative;z-index:2}footer a{color:var(--teal);font-weight:800}.score{font-size:1.2em;font-weight:900;color:var(--navy)}
+select{font:inherit;padding:8px;border-radius:10px;border:2px solid #d5e3e8}
+</style></head><body oncontextmenu="return false">
+<div class="wm" aria-hidden="true"><span style="top:12%;left:6%">Easy English with Yasser Hassan</span><span style="top:45%;left:38%">Easy English with Yasser Hassan</span><span style="top:78%;left:10%">Easy English with Yasser Hassan</span></div>
+<header><img src="../../assets/logo-horizontal.svg" alt="Easy English with Yasser Hassan">
+<h1>Grade 8B · Unit 5 · Graded Reader 1</h1><p>At the Science Fair 🔬 · قصة قراءة مع عمر وحامد</p></header>
+<main>
+<section><h2>🎯 Reading objectives · أهداف القراءة</h2><ul>
+<li>Predict what the story is about from the title and pictures.</li>
+<li>Scan the story for specific information.</li>
+<li>Work out the meaning of new words and retell the story.</li></ul></section>
+<section><h2>🔍 Before you read · قبل القراءة</h2><p class="rule">Omar and Hamed are at a science fair. Omar has a book about aeroplanes.<br>What do you think Omar wants? How do you think he feels?</p></section>
+<section><h2>🧩 Story vocabulary · مفردات القصة</h2><div class="grid" id="words"></div></section>
+<section><h2>📖 Story summary · ملخص القصة</h2>
+<p>At the science fair there are stands about electricity, light bulbs, batteries, robots, X-rays, vaccinations, antibiotics, steam engines, wheels and aeroplanes. Omar wants the author of his aeroplane book to <b>sign</b> it, but he feels <b>shy</b> and puts the book away. At another stand he looks at a <b>plasma ball</b>, feeling <b>disappointed</b>. Then a man drops his <b>wallet</b>; Omar picks it up and returns it. The man is the author himself! He thanks Omar and happily signs his book.</p></section>
+<section><h2>🕵️ Put the story in order · رتّب الأحداث</h2><div id="sort"></div>
+<button class="gold" onclick="checkSort()">Check ✓</button><p class="fb" id="sortFb"></p></section>
+<section><h2>❓ Comprehension quiz · أسئلة فهم</h2><div id="quiz"></div><p class="score" id="score"></p></section>
+<section><h2>🤔 Think &amp; discuss · فكّر وناقش</h2>
+<ul><li>Which stand would you like to visit at the science fair? Why?</li>
+<li>Why do you think Omar stopped feeling shy at the end?</li>
+<li>Have you ever felt shy? How can you help a friend who is feeling shy?</li></ul></section>
+<section><h2>🎭 Retell the story · أعد سرد القصة</h2>
+<p>In pairs, retell <b>At the Science Fair</b> in one minute. Use <b>first · then · next · finally</b> and include the wallet and the signed book.</p>
+<button onclick="timer()">Start 2:00 ⏱️</button> <span class="score" id="clock"></span></section>
+<section><h2>🎟️ Exit ticket · بطاقة الخروج</h2><p>Write which stand you would visit and why, and one way to help a shy friend.</p></section>
+</main>
+<footer>Easy English with Yasser Hassan · <a href="https://yasserhassan-hup.github.io/easy-english-media/stg-k7q2m9/">Student Platform · منصة الطلاب</a></footer>
+<script>
+var words=[["science fair","معرض علوم","The class is at a science fair."],["stand","جناح / طاولة عرض","That is the stand I want to see."],["sign","يوقّع","Please sign my book for me."],["cockpit","قمرة القيادة","They look at a model cockpit."],["plasma ball","كرة بلازما","Omar looks at a plasma ball."],["wallet","محفظة","His wallet falls onto the floor."],["shy","خجول","Omar feels shy."],["disappointed","محبط","He is feeling disappointed."]];
+document.getElementById('words').innerHTML=words.map(function(w){return '<div class="phrase"><b>'+w[0]+'</b> — '+w[1]+'<br><i>'+w[2]+'</i></div>'}).join('');
+var sort=[["First","Omar and Hamed arrive at the science fair"],["Second","Omar feels shy and puts his book away"],["Third","Omar returns the man's wallet"],["Finally","The author signs Omar's book"]];
+var opts=sort.map(function(s){return s[1]});
+document.getElementById('sort').innerHTML=sort.map(function(s,i){return '<p>'+s[0]+': <select id="s'+i+'"><option value="">Choose</option>'+opts.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select></p>'}).join('');
+function checkSort(){var n=0;sort.forEach(function(s,i){if(document.getElementById('s'+i).value===s[1])n++});
+document.getElementById('sortFb').textContent='Score: '+n+' / '+sort.length+(n===sort.length?' — Excellent! ممتاز':' — Try again!');}
+var quiz=[["What has Omar brought to the science fair?",["a book about spacecraft","a book about aeroplanes","a plasma ball"],1,"He has read it four times!"],
+["What do the boys look at?",["a model steam engine","a model cockpit","a robot"],1,"They have fun looking at a model cockpit."],
+["What falls onto the floor near Omar?",["a book","a wallet","a plasma ball"],1,"Omar quickly picks up the wallet."],
+["How does Omar feel at the end?",["shy","disappointed","happy"],2,"The author signs his book."]];
+
+var score=0,done={};
+document.getElementById('quiz').innerHTML=quiz.map(function(q,i){return '<p><b>'+(i+1)+'. '+q[0]+'</b></p>'+q[1].map(function(o,j){return '<button class="opt" onclick="pick(this,'+i+','+j+')">'+o+'</button>'}).join('')+'<p class="fb" id="fb'+i+'"></p>'}).join('');
+function pick(btn,i,j){var q=quiz[i];btn.classList.add(j===q[2]?'ok':'bad');if(!done[i]&&j===q[2])score++;done[i]=1;
+document.getElementById('fb'+i).textContent=(j===q[2]?'✅ Correct! ':'❌ Not quite. ')+q[3];
+document.getElementById('score').textContent='Score: '+score+' / '+quiz.length;}
+var iv;function timer(){var t=120;clearInterval(iv);document.getElementById('clock').textContent='2:00';iv=setInterval(function(){t--;document.getElementById('clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(t<=0)clearInterval(iv)},1000);}
+
+</script></body></html>
