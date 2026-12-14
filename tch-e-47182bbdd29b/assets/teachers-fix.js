@@ -450,3 +450,54 @@
     .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   navPolish();
 })();
+
+/* v27 content-coverage gaps panel + broken-PDF click guard.
+   Display only; gate/exam bank untouched. No invented content:
+   states exactly what exists and what is in preparation. */
+(function () {
+  var css = document.createElement('style');
+  css.textContent =
+    '#ee-coverage{background:#fffdf6;border:2px solid #f2b705;border-radius:24px;padding:18px 20px;margin:16px 0;box-shadow:0 14px 32px rgba(18,53,91,.14);direction:rtl;text-align:right}' +
+    '#ee-coverage h3{margin:0 0 10px;color:#12355b;font-size:20px}' +
+    '#ee-coverage ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}' +
+    '#ee-coverage li{background:#fff;border:1px solid #eee3c2;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.7;color:#243447}' +
+    '#ee-coverage b{color:#12355b}' +
+    '#ee-coverage .ok{color:#1e7d46;font-weight:700}' +
+    '#ee-coverage .soon{color:#b26a00;font-weight:700}' +
+    'a.ee-coming{opacity:.75;cursor:not-allowed}';
+  document.head.appendChild(css);
+
+  /* broken internal PDFs: badge already added by guardLinks; now also
+     stop the click so teachers never land on a 404 page */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.ee-coming');
+    if (a) { e.preventDefault(); a.setAttribute('aria-disabled', 'true'); }
+  }, true);
+
+  function coverage() {
+    if (document.getElementById('gate')) return;          /* gate untouched */
+    if (!document.body.classList.contains('ee-inside')) return;
+    if (document.getElementById('ee-coverage')) return;
+    var anchor = document.getElementById('ee-lessons') ||
+                 document.querySelector('.ee-welcome');
+    if (!anchor || !anchor.parentNode) return;
+    var box = document.createElement('section');
+    box.id = 'ee-coverage';
+    box.setAttribute('aria-label', 'حالة محتوى المنصة');
+    box.innerHTML =
+      '<h3>📌 حالة المحتوى · Content Coverage</h3><ul>' +
+      '<li><b>✎ Preparation التحاضير:</b> <span class="ok">متاحة للصفوف 5–11</span> · الصف 12 <span class="soon">قيد الإعداد · بداية الفصل الثاني</span> · الصفوف 1–4 <span class="soon">قيد الإعداد</span></li>' +
+      '<li><b>🎧 Listening الاستماع:</b> <span class="ok">متاح للصفوف 5–9 و12</span> · الصفان 10 و11 <span class="soon">قيد الإعداد · بداية الفصل الثاني</span></li>' +
+      '<li><b>📘 Guides الأدلة:</b> <span class="ok">متاحة للصفوف 5–12</span></li>' +
+      '<li><b>🎬 Interactive Lessons:</b> <span class="ok">Grade 8 — Unit 4 + Unit 5 كاملتان</span> · باقي الصفوف <span class="soon">قيد الإعداد</span></li>' +
+      '<li>أي رابط ملف غير جاهز يظهر بوسم «قيد الإعداد» ولا يفتح صفحة خطأ.</li>' +
+      '</ul>';
+    anchor.parentNode.insertBefore(box, anchor.nextSibling);
+  }
+  var t = false;
+  new MutationObserver(function () {
+    if (t) return; t = true;
+    requestAnimationFrame(function () { t = false; coverage(); });
+  }).observe(document.body, { childList: true, subtree: true });
+  coverage();
+})();
