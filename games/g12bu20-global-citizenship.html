@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f8b8d">
+<title>Interactive game | Easy English with Yasser Hassan</title>
+<style>
+  :root{
+    --ink:#17324d; --sub:#5b6f85; --bg:#f4f8fb; --card:#fff;
+    --teal:#0f8b8d; --teal2:#0b6e70; --amber:#f5a623; --green:#2e9e5b;
+    --red:#d64545; --line:#dfe8ef; --r:16px; --gold:#c9a227;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1100px 520px at 50% -180px, #e6f5f4 0%, rgba(230,245,244,0) 70%), var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", "Noto Sans", Tahoma, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:720px; margin:0 auto; padding:14px 16px calc(28px + env(safe-area-inset-bottom));
+        min-height:100vh; display:flex; flex-direction:column; gap:14px}
+  .ar{font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,serif; direction:rtl; unicode-bidi:isolate; color:var(--sub)}
+  .fadein{animation:fade .28s ease both}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+  .topbar{display:flex; align-items:center; gap:9px; background:var(--card); border:1px solid var(--line);
+          border-radius:var(--r); padding:9px 11px; box-shadow:0 6px 18px rgba(23,50,77,.06)}
+  .chip{display:inline-block; background:#e6f5f4; color:var(--teal2);
+        font-size:12.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+        padding:7px 11px; border-radius:999px; white-space:nowrap; line-height:1.2;
+        overflow:hidden; text-overflow:ellipsis}
+  .topbar>.scorechip,.topbar>.iconbtn{flex:0 0 auto}
+  @media (max-width:400px){ .chip{font-size:11.5px; letter-spacing:.02em; padding:6px 9px} }
+  .spacer{flex:1}
+  .scorechip{display:inline-flex; align-items:center; gap:5px; font-weight:800; font-size:14px;
+             color:var(--ink); background:#fff8e6; border:1px solid #ffe9a8; padding:6px 10px; border-radius:999px}
+  .scorechip svg{color:#e0a500}
+  .iconbtn{width:38px; height:38px; border-radius:12px; border:1px solid var(--line); background:#fff;
+           color:var(--ink); cursor:pointer; display:grid; place-items:center; transition:.15s; padding:0}
+  .iconbtn:hover{background:#f4f8fb; border-color:#cdeceb}
+  .iconbtn.off{opacity:.45}
+
+  .hero{position:relative; overflow:hidden; border-radius:20px; color:#fff; padding:26px 22px 24px;
+        background:linear-gradient(140deg,#0f8b8d 0%,#0b6e70 62%,#08585a 100%);
+        box-shadow:0 16px 34px rgba(11,110,112,.24)}
+  .hero:before{content:""; position:absolute; top:-40%; right:-20%; width:340px; height:340px; border-radius:50%;
+               background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.20), rgba(255,255,255,0) 62%)}
+  .hero .eyebrow{font-size:11.5px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; color:#bdeceb}
+  .hero h1{margin:8px 0 4px; font-size:clamp(30px,8vw,44px); line-height:1.06; letter-spacing:-.02em}
+  .hero .lede{margin:0 0 8px; font-size:17px; font-weight:600; color:#e6fbfb}
+  .hero .ar{color:#d3f2f2; margin:0 0 14px; font-size:15px}
+  .hero .covers{position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px}
+  .hero .covers span{background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); color:#eafcfc;
+    font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px}
+  .hero .btn{position:relative; z-index:1}
+
+  .btn{appearance:none; border:0; cursor:pointer; font:inherit; font-weight:700; min-height:52px;
+       padding:13px 20px; border-radius:14px; font-size:16.5px; display:inline-flex; align-items:center;
+       justify-content:center; gap:9px; text-align:center; text-decoration:none;
+       transition:transform .12s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:#fff; color:var(--teal2); box-shadow:0 8px 18px rgba(8,60,61,.18)}
+  .btn.primary:hover{background:#f4ffff}
+  .btn.solid{background:linear-gradient(180deg,var(--teal),var(--teal2)); color:#fff; box-shadow:0 10px 20px rgba(11,110,112,.24)}
+  .btn.solid:hover{filter:brightness(1.04)}
+  .btn.ghost{background:#fff; color:var(--teal2); border:1.6px solid #cdeceb}
+  .btn.ghost:hover{background:#f2fbfb}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.42; cursor:default; box-shadow:none; filter:none}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px;
+        box-shadow:0 8px 22px rgba(23,50,77,.06)}
+  .card h2{margin:0 0 6px; font-size:19px; letter-spacing:-.01em}
+  .card p{margin:0; color:var(--sub); font-size:15px}
+
+  .rounds{display:grid; gap:10px}
+  .roundcard{display:flex; gap:12px; align-items:center; background:#fff; border:1px solid var(--line);
+             border-radius:14px; padding:13px 14px; cursor:pointer; transition:.15s; text-align:left;
+             font:inherit; color:inherit; width:100%}
+  .roundcard:hover{border-color:#b7d6d8; transform:translateY(-1px); box-shadow:0 10px 22px rgba(23,50,77,.08)}
+  .rnum{width:38px; height:38px; flex:0 0 38px; border-radius:11px; display:grid; place-items:center;
+        background:#e6f5f4; color:var(--teal2); font-weight:800; font-size:16px}
+  .rtxt{flex:1; min-width:0}
+  .rtxt b{display:block; font-size:15.5px}
+  .rtxt span{display:block; font-size:13px; color:var(--sub)}
+  .rgo{color:#9fb3c6; font-size:19px}
+
+  .progress{display:flex; align-items:center; gap:10px}
+  .bar{flex:1; height:8px; background:#e6eef4; border-radius:999px; overflow:hidden}
+  .bar i{display:block; height:100%; width:0%; border-radius:999px;
+         background:linear-gradient(90deg,#0f8b8d,#2e9e5b); transition:width .3s ease}
+  .qcount{font-size:13px; font-weight:700; color:var(--sub); white-space:nowrap}
+  .streak{display:inline-flex; align-items:center; gap:3px; font-size:13px; font-weight:800; color:#c9a227}
+
+  .qcard{background:#fff; border:1px solid var(--line); border-radius:18px; padding:18px 16px 16px;
+         box-shadow:0 12px 28px rgba(23,50,77,.07)}
+  .qinstr{font-size:12.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+          color:var(--teal2); margin:0 0 4px}
+  .qar{font-size:13.5px; margin:0 0 12px}
+  .qsentence{font-size:clamp(21px,5.4vw,27px); line-height:1.45; font-weight:600; letter-spacing:-.01em; margin:0 0 18px}
+  .qsentence .gap{display:inline-block; min-width:74px; text-align:center; color:var(--teal2); font-weight:800;
+                  border-bottom:2.5px dashed #b7d6d8; padding:0 6px}
+  .opts{display:grid; gap:10px}
+  .opt{display:flex; align-items:center; gap:12px; width:100%; text-align:left; font:inherit; background:#fff;
+       border:2px solid var(--line); border-radius:14px; padding:14px 15px; min-height:58px; font-size:17px;
+       font-weight:600; color:var(--ink); cursor:pointer; transition:.15s}
+  .opt .k{width:28px; height:28px; flex:0 0 28px; border-radius:9px; background:#f0f4f7; color:var(--sub);
+          display:grid; place-items:center; font-size:13.5px; font-weight:800}
+  .opt:hover:not(:disabled){border-color:#b7d6d8; background:#f9fdfd}
+  .opt.correct{border-color:var(--green); background:#e7f7ee}
+  .opt.correct .k{background:var(--green); color:#fff}
+  .opt.wrong{border-color:var(--red); background:#fdeaea}
+  .opt.wrong .k{background:var(--red); color:#fff}
+  .opt.dim{opacity:.45}
+  .opt:disabled{cursor:default}
+
+  .sortbtns{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .sortbtn{font:inherit; cursor:pointer; border:2px solid var(--line); background:#fff; border-radius:16px;
+           padding:16px 10px; min-height:104px; display:flex; flex-direction:column; align-items:center;
+           justify-content:center; gap:5px; transition:.15s; color:var(--ink)}
+  .sortbtn .ico{color:var(--teal); display:grid; place-items:center; height:30px}
+  .sortbtn b{font-size:16px}
+  .sortbtn small{font-size:12.5px; color:var(--sub); font-weight:600}
+  .sortbtn:hover:not(:disabled){border-color:#b7d6d8; background:#f9fdfd}
+  .sortbtn.correct{border-color:var(--green); background:#e7f7ee}
+  .sortbtn.correct .ico{color:var(--green)}
+  .sortbtn.wrong{border-color:var(--red); background:#fdeaea}
+  .sortbtn.wrong .ico{color:var(--red)}
+  .sortbtn.dim{opacity:.4}
+  .sortbtn:disabled{cursor:default}
+
+  .slots{min-height:64px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; border:2px dashed #cdeceb;
+         border-radius:14px; padding:10px; background:#f9fdfd; margin-bottom:12px}
+  .slots .ph{color:#9fb3c6; font-size:14px; font-weight:600; padding:8px 4px}
+  .tray{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px}
+  .tile{font:inherit; font-size:16.5px; font-weight:600; cursor:pointer; background:#fff; color:var(--ink);
+        border:2px solid var(--line); border-radius:12px; padding:10px 14px; min-height:46px; transition:.12s}
+  .tile:hover{background:#f9fdfd; border-color:#b7d6d8}
+  .tile.used{opacity:.25; pointer-events:none; border-style:dashed}
+  .tile.placed{background:#e6f5f4; border-color:#b7d6d8; color:var(--teal2)}
+  .tile.placed:hover{background:#d9efef}
+
+  .why{margin-top:14px; border-radius:14px; padding:13px 14px; font-size:15px; line-height:1.55;
+       border-left:5px solid var(--amber); background:#fff8e6; color:#4a3000; animation:fade .22s ease both}
+  .why.ok{border-left-color:var(--green); background:#e7f7ee; color:#14532d}
+  .why.no{border-left-color:var(--red); background:#fdeaea; color:#7a1010}
+  .why b{display:block; margin-bottom:3px; font-size:15.5px}
+  .actions{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+  .actions .btn{flex:1 1 140px}
+
+  .center{text-align:center}
+  .bigstars{margin:6px 0 2px; line-height:0}
+  .star{display:inline-block; width:44px; height:44px; margin:0 3px}
+  .star svg{width:100%; height:100%}
+  .star.on svg{fill:#f7c04a}
+  .star.off svg{fill:#e6eef4}
+  .big{font-size:clamp(26px,7vw,34px); font-weight:800; letter-spacing:-.02em; margin:2px 0 6px}
+  .muted{color:var(--sub)}
+  .statrow{display:flex; gap:10px; margin:14px 0}
+  .stat{flex:1; background:#f9fdfd; border:1px solid var(--line); border-radius:14px; padding:12px 10px; text-align:center}
+  .stat b{display:block; font-size:22px; letter-spacing:-.01em}
+  .stat span{font-size:12px; color:var(--sub); font-weight:700; text-transform:uppercase; letter-spacing:.05em}
+
+  .review{margin-top:14px; display:grid; gap:8px}
+  .rev{background:#fdf7f7; border:1px solid #ffd7d7; border-radius:12px; padding:11px 13px; font-size:14.5px; text-align:left}
+  .rev b{display:block; color:#7a1010; font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; margin-bottom:2px}
+  .rev .ans{color:#14532d; font-weight:700}
+
+  footer.foot{text-align:center; color:#9fb3c6; font-size:12.5px; margin-top:auto; padding-top:10px; line-height:1.7}
+
+  .sheet{position:fixed; inset:0; background:rgba(23,50,77,.45); display:flex; align-items:flex-end;
+         justify-content:center; z-index:40}
+  .sheet .inner{background:#fff; width:100%; max-width:720px; max-height:86vh; overflow:auto;
+                border-radius:20px 20px 0 0; padding:18px 18px calc(20px + env(safe-area-inset-bottom));
+                animation:up .24s ease both}
+  @keyframes up{from{transform:translateY(18px); opacity:.6} to{transform:none; opacity:1}}
+  .sheet h2{margin:0 0 4px; font-size:20px}
+  .ruleitem{border-top:1px solid var(--line); padding:12px 0}
+  .ruleitem:first-of-type{border-top:0}
+  .ruleitem b{display:block; font-size:15.5px; color:var(--teal2)}
+  .ruleitem code{display:block; font-family:inherit; font-size:15px; color:var(--ink); background:#f9fdfd;
+                 border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin:6px 0}
+  .ruleitem span{font-size:14px; color:var(--sub)}
+
+  .confetti{position:fixed; inset:0; pointer-events:none; z-index:50; overflow:hidden}
+  .confetti i{position:absolute; width:9px; height:14px; border-radius:2px; animation:fall 1.5s ease-in forwards}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0); opacity:1} 100%{transform:translateY(92vh) rotate(420deg); opacity:0}}
+
+  @media (min-width:768px){
+    .wrap{padding-top:26px; gap:16px}
+    .hero{padding:34px 30px 30px}
+    .qcard{padding:24px 24px 20px}
+    .sortbtn{min-height:120px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<!-- The words and the questions live in their own file, so another unit only needs a new data file. -->
+<script>
+/* =====================================================================
+   Easy English with Yasser Hassan
+   GAME DATA · Grade 12 · Term 2 · Unit 20 "Global Citizenship"
+   ---------------------------------------------------------------------
+   This file holds only the words and the questions.
+   index.html holds the game itself.
+   Questions: 36
+   ===================================================================== */
+
+window.UNIT_DATA = {
+  "meta": {
+    "grade": "Grade 12",
+    "term": "Term 2",
+    "unit": "Unit 20",
+    "title": "Global Citizenship",
+    "chip": "Grade 12 · Unit 20",
+    "lede": "creating cohesion · cohesion in practice",
+    "arLine": "الترم الثاني · لعبة تفاعلية للمراجعة: المفردات والقواعد · ٤ جولات و36 سؤالاً",
+    "rulesSub": "creating cohesion · cohesion in practice",
+    "storageKey": "g12bu20"
+  },
+  "rules": [
+    {
+      "t": "Creating Cohesion",
+      "ex": "repetition of key words : Global citizens are aware ... Global citizens also learn ...\nconjunctions : Participation can include voting and volunteering.\npronouns : Global citizens are aware. They understand how it works.\nthis / these + noun : ... participate in these communities.",
+      "d": "The unit's pattern: repetition of key words → Global citizens are aware ... Global citizens also learn ...; conjunctions → Participation can include voting and volunteering.; pronouns → Global citizens are aware. They understand how it works.; this / these + noun → ... participate in these communities."
+    },
+    {
+      "t": "Cohesion in Practice",
+      "ex": "Citizens vote. Citizens volunteer. : Citizens vote and they also volunteer.\nOman is proud. Oman has achieved a lot. : Oman is proud because it has achieved a lot.\nThere are communities. People join communities. : There are communities. People join these communities.",
+      "d": "More of the unit's patterns: Citizens vote. Citizens volunteer. → Citizens vote and they also volunteer.; Oman is proud. Oman has achieved a lot. → Oman is proud because it has achieved a lot.; There are communities. People join communities. → There are communities. People join these communities."
+    },
+    {
+      "t": "Key words",
+      "ex": "globalisation = العولمة\nconcept = مفهوم\nincreasingly = بشكل متزايد\naware = مدرك / واعٍ",
+      "d": "Learn each key word with its Arabic meaning, then cover one side and test yourself."
+    },
+    {
+      "t": "Reading: Global Citizenship",
+      "ex": "The world is increasingly connected. Global citizens are aware of the wider world.",
+      "d": "The build round uses sentences from the unit's own text."
+    }
+  ],
+  "rounds": [
+    {
+      "n": 1,
+      "type": "choice",
+      "title": "Key words",
+      "ar": "الكلمات المفتاحية",
+      "instr": "Read the Arabic meaning and choose the English word.",
+      "arInstr": "اقرأ المعنى بالعربية واختر الكلمة الإنجليزية.",
+      "items": [
+        {
+          "pre": "«العولمة» =",
+          "post": "",
+          "opts": [
+            "globalisation",
+            "concept",
+            "issue"
+          ],
+          "a": 0,
+          "why": "«العولمة» is <b>globalisation.</b>"
+        },
+        {
+          "pre": "«مفهوم» =",
+          "post": "",
+          "opts": [
+            "concept",
+            "increasingly",
+            "poverty"
+          ],
+          "a": 0,
+          "why": "«مفهوم» is <b>concept.</b>"
+        },
+        {
+          "pre": "«بشكل متزايد» =",
+          "post": "",
+          "opts": [
+            "increasingly",
+            "aware",
+            "trade"
+          ],
+          "a": 0,
+          "why": "«بشكل متزايد» is <b>increasingly.</b>"
+        },
+        {
+          "pre": "«مدرك» =",
+          "post": "",
+          "opts": [
+            "aware",
+            "role",
+            "human rights"
+          ],
+          "a": 0,
+          "why": "«مدرك» is <b>aware.</b>"
+        },
+        {
+          "pre": "«دور» =",
+          "post": "",
+          "opts": [
+            "role",
+            "value (verb)",
+            "challenge"
+          ],
+          "a": 0,
+          "why": "«دور» is <b>role.</b>"
+        },
+        {
+          "pre": "«يقدِّر» =",
+          "post": "",
+          "opts": [
+            "value (verb)",
+            "issue",
+            "essential"
+          ],
+          "a": 0,
+          "why": "«يقدِّر» is <b>value (verb).</b>"
+        },
+        {
+          "pre": "«قضية» =",
+          "post": "",
+          "opts": [
+            "issue",
+            "poverty",
+            "address (an issue)"
+          ],
+          "a": 0,
+          "why": "«قضية» is <b>issue.</b>"
+        },
+        {
+          "pre": "«فقر» =",
+          "post": "",
+          "opts": [
+            "poverty",
+            "trade",
+            "cohesion"
+          ],
+          "a": 0,
+          "why": "«فقر» is <b>poverty.</b>"
+        },
+        {
+          "pre": "«تجارة» =",
+          "post": "",
+          "opts": [
+            "trade",
+            "human rights",
+            "globalisation"
+          ],
+          "a": 0,
+          "why": "«تجارة» is <b>trade.</b>"
+        },
+        {
+          "pre": "«حقوق الإنسان» =",
+          "post": "",
+          "opts": [
+            "human rights",
+            "challenge",
+            "concept"
+          ],
+          "a": 0,
+          "why": "«حقوق الإنسان» is <b>human rights.</b>"
+        },
+        {
+          "pre": "«تحدٍّ» =",
+          "post": "",
+          "opts": [
+            "challenge",
+            "essential",
+            "increasingly"
+          ],
+          "a": 0,
+          "why": "«تحدٍّ» is <b>challenge.</b>"
+        },
+        {
+          "pre": "«ضروري» =",
+          "post": "",
+          "opts": [
+            "essential",
+            "address (an issue)",
+            "aware"
+          ],
+          "a": 0,
+          "why": "«ضروري» is <b>essential.</b>"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "type": "choice",
+      "title": "Unit quiz",
+      "ar": "اختبار الوحدة",
+      "instr": "Choose the correct answer for this unit.",
+      "arInstr": "اختر الإجابة الصحيحة لهذه الوحدة.",
+      "items": [
+        {
+          "pre": "The world becoming more connected is",
+          "post": ".",
+          "opts": [
+            "trade",
+            "poverty",
+            "globalisation"
+          ],
+          "a": 2,
+          "why": "The unit's own answer is <b>globalisation.</b>"
+        },
+        {
+          "pre": "An idea is a",
+          "post": ".",
+          "opts": [
+            "fee",
+            "concept",
+            "issue only"
+          ],
+          "a": 1,
+          "why": "The unit's own answer is <b>concept.</b>"
+        },
+        {
+          "pre": "Buying and selling is",
+          "post": ".",
+          "opts": [
+            "cohesion",
+            "rights",
+            "trade"
+          ],
+          "a": 2,
+          "why": "The unit's own answer is <b>trade.</b>"
+        },
+        {
+          "pre": "Rights that every person has are",
+          "post": "rights.",
+          "opts": [
+            "human",
+            "local",
+            "legal only"
+          ],
+          "a": 0,
+          "why": "The unit's own answer is <b>human.</b>"
+        },
+        {
+          "pre": "Ideas that link together show",
+          "post": ".",
+          "opts": [
+            "poverty",
+            "cohesion",
+            "aware"
+          ],
+          "a": 1,
+          "why": "The unit's own answer is <b>cohesion.</b>"
+        },
+        {
+          "pre": "'They' in 'They understand' is a",
+          "post": ".",
+          "opts": [
+            "verb",
+            "conjunction",
+            "pronoun"
+          ],
+          "a": 2,
+          "why": "The unit's own answer is <b>pronoun.</b>"
+        },
+        {
+          "pre": "'And' and 'but' are",
+          "post": ".",
+          "opts": [
+            "conjunctions",
+            "pronouns",
+            "nouns"
+          ],
+          "a": 0,
+          "why": "The unit's own answer is <b>conjunctions.</b>"
+        },
+        {
+          "pre": "Something difficult is a",
+          "post": ".",
+          "opts": [
+            "role",
+            "challenge",
+            "concept"
+          ],
+          "a": 1,
+          "why": "The unit's own answer is <b>challenge.</b>"
+        },
+        {
+          "pre": "Knowing about something is being",
+          "post": ".",
+          "opts": [
+            "poor",
+            "aware",
+            "noisy"
+          ],
+          "a": 1,
+          "why": "The unit's own answer is <b>aware.</b>"
+        },
+        {
+          "pre": "Necessary is another word for",
+          "post": ".",
+          "opts": [
+            "essential",
+            "moral",
+            "extensive"
+          ],
+          "a": 0,
+          "why": "The unit's own answer is <b>essential.</b>"
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "type": "choice",
+      "title": "Grammar",
+      "ar": "القواعد",
+      "instr": "Choose the form that fits the sentence.",
+      "arInstr": "اختر الصيغة الصحيحة للجملة.",
+      "items": [
+        {
+          "pre": "'Global citizens are aware ... They understand how it works.' 'They' is a",
+          "post": ".",
+          "opts": [
+            "pronoun",
+            "conjunction",
+            "verb"
+          ],
+          "a": 0,
+          "why": "Check the unit's grammar: the answer is <b>pronoun.</b>"
+        },
+        {
+          "pre": "Citizens vote",
+          "post": "they also volunteer.",
+          "opts": [
+            "and",
+            "but not",
+            "so that"
+          ],
+          "a": 0,
+          "why": "Check the unit's grammar: the answer is <b>and.</b>"
+        },
+        {
+          "pre": "Oman is proud",
+          "post": "it has achieved a lot.",
+          "opts": [
+            "because",
+            "but",
+            "or"
+          ],
+          "a": 0,
+          "why": "Check the unit's grammar: the answer is <b>because.</b>"
+        },
+        {
+          "pre": "'These communities' uses",
+          "post": "+ noun to link ideas.",
+          "opts": [
+            "these",
+            "a",
+            "the same"
+          ],
+          "a": 0,
+          "why": "Check the unit's grammar: the answer is <b>these.</b>"
+        },
+        {
+          "pre": "Repeating key words helps to create",
+          "post": ".",
+          "opts": [
+            "cohesion",
+            "silence",
+            "a title"
+          ],
+          "a": 0,
+          "why": "Check the unit's grammar: the answer is <b>cohesion.</b>"
+        },
+        {
+          "pre": "There are communities. People join",
+          "post": "communities.",
+          "opts": [
+            "these",
+            "a",
+            "them"
+          ],
+          "a": 0,
+          "why": "Check the unit's grammar: the answer is <b>these.</b>"
+        },
+        {
+          "pre": "Citizens vote. They",
+          "post": "volunteer.",
+          "opts": [
+            "also",
+            "but",
+            "or"
+          ],
+          "a": 0,
+          "why": "Check the unit's grammar: the answer is <b>also.</b>"
+        },
+        {
+          "pre": "I stayed home",
+          "post": "it was raining.",
+          "opts": [
+            "because",
+            "but",
+            "although not"
+          ],
+          "a": 0,
+          "why": "Check the unit's grammar: the answer is <b>because.</b>"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "type": "build",
+      "title": "Build the sentence",
+      "ar": "ركّب الجملة",
+      "instr": "Tap the words in the right order.",
+      "arInstr": "اضغط الكلمات بالترتيب الصحيح.",
+      "items": [
+        {
+          "words": [
+            "Global",
+            "citizens",
+            "are",
+            "aware",
+            "..."
+          ],
+          "why": "The unit's pattern for Creating Cohesion: <b>Global citizens are aware ...</b>"
+        },
+        {
+          "words": [
+            "Global",
+            "citizens",
+            "also",
+            "learn",
+            "..."
+          ],
+          "why": "The unit's pattern for Creating Cohesion: <b>Global citizens also learn ...</b>"
+        },
+        {
+          "words": [
+            "Participation",
+            "can",
+            "include",
+            "voting",
+            "and",
+            "volunteering."
+          ],
+          "why": "The unit's pattern for Creating Cohesion: <b>Participation can include voting and volunteering.</b>"
+        },
+        {
+          "words": [
+            "Global",
+            "citizens",
+            "are",
+            "aware."
+          ],
+          "why": "The unit's pattern for Creating Cohesion: <b>Global citizens are aware.</b>"
+        },
+        {
+          "words": [
+            "They",
+            "understand",
+            "how",
+            "it",
+            "works."
+          ],
+          "why": "The unit's pattern for Creating Cohesion: <b>They understand how it works.</b>"
+        },
+        {
+          "words": [
+            "participate",
+            "in",
+            "these",
+            "communities."
+          ],
+          "why": "The unit's pattern for Creating Cohesion: <b>participate in these communities.</b>"
+        }
+      ]
+    }
+  ]
+};
+
+</script>
+<script>
+(function(){
+  "use strict";
+
+  var D = window.UNIT_DATA;
+  var app = document.getElementById("app");
+
+  if(!D || !D.rounds){
+    app.innerHTML = '<div class="card"><h2>Game data not found</h2><p>Keep <b>index.html</b> and the unit data file in the same folder.</p></div>';
+    return;
+  }
+
+  var ROUNDS = D.rounds, RULES = D.rules, META = D.meta;
+
+  /* Two labels for a "sort" round come from the data file. Without them the
+     present simple / present continuous pair is used, so older data files
+     keep working exactly as before. */
+  var SORT_DEFAULT = [
+    { k:"simple", icon:"repeat", en:"Every day", ar:"روتين", review:"Every day · present simple" },
+    { k:"now",    icon:"clock",  en:"Right now", ar:"الآن",  review:"Right now · present continuous" }
+  ];
+  function sortOpts(r){ return (r && r.opts && r.opts.length === 2) ? r.opts : SORT_DEFAULT; }
+  function optReview(r, key){
+    var o = sortOpts(r).filter(function(x){ return x.k === key; })[0];
+    return o ? (o.review || o.en || key) : key;
+  }
+  var MSG = {
+    great: META.msgGreat || "Excellent! You got almost everything right.",
+    good:  META.msgGood  || "Very good. Look again at the answers you missed.",
+    ok:    META.msgOk    || "Good try. Open the grammar reminder and play again.",
+    low:   META.msgLow   || "Keep going. Read the grammar reminder, then try again.",
+    top:   META.msgTop   || "Outstanding! You know this unit well.",
+    high:  META.msgHigh  || "Very good! Look again at the questions you missed.",
+    mid:   META.msgMid   || "Good try. Use the grammar reminder, then play again.",
+    base:  META.msgBase  || "Read the grammar reminder, then play again. You can do it."
+  };
+  var STORE_KEY = (META.storageKey || "g6u1game") + ".best";
+  var state = { screen:"splash", level:0, i:0, picked:null, revealed:false, lastOk:false,
+                correct:0, streak:0, best:0, answers:[], sound:true, placed:[] };
+  var audioCtx = null;
+
+  try{ var b = localStorage.getItem(STORE_KEY); if(b) state.best = parseInt(b,10)||0; }catch(e){}
+
+  var ICON = {
+    star:'<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9L12 2.6z"/></svg>',
+    flame:'<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 2c.7 3.3-1.6 4.6-2.9 6.1C7.8 9.8 7 11.3 7 13a5 5 0 0010 0c0-2.4-1.2-3.9-2.3-5.2-.9-1-1.7-2-1.7-3.3 0-.9-.4-1.7-1-2.5z"/></svg>',
+    play:'<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+    repeat:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>',
+    clock:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+    sound:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3v6h3.5L11 19V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>',
+    mute:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6.5 9H3v6h3.5L11 19V5z"/><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/></svg>',
+    scale:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M5 7h14"/><path d="M5 7l-3 6a3 3 0 006 0z"/><path d="M19 7l-3 6a3 3 0 006 0z"/></svg>',
+    star2:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5z"/></svg>',
+    check:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+    hourglass:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10"/><path d="M7 21h10"/><path d="M8 3v3.5c0 1.4 1.8 2.4 4 5.5 2.2-3.1 4-4.1 4-5.5V3"/><path d="M8 21v-3.5c0-1.4 1.8-2.4 4-5.5 2.2 3.1 4 4.1 4 5.5V21"/></svg>',
+    bolt:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5z"/></svg>',
+    ban:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',
+    info:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11.5v5"/><circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/></svg>'
+  };
+
+  function el(tag, cls, html){ var n=document.createElement(tag); if(cls) n.className=cls; if(html!=null) n.innerHTML=html; return n; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  function beep(kind){
+    if(!state.sound) return;
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+      audioCtx = audioCtx || new AC();
+      var t = audioCtx.currentTime;
+      var seq = kind==="ok" ? [[660,0],[880,.09]] : kind==="win" ? [[523,0],[659,.1],[784,.2],[1046,.3]] : [[300,0],[220,.12]];
+      seq.forEach(function(p){
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type="sine"; o.frequency.value=p[0];
+        g.gain.setValueAtTime(.0001, t+p[1]);
+        g.gain.exponentialRampToValueAtTime(.15, t+p[1]+.02);
+        g.gain.exponentialRampToValueAtTime(.0001, t+p[1]+.22);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t+p[1]); o.stop(t+p[1]+.24);
+      });
+    }catch(e){}
+  }
+
+  function starsHTML(n,total){
+    total = total || 3; var h="";
+    for(var k=0;k<total;k++){
+      h += '<span class="star '+(k<n?"on":"off")+'"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4 6.2 20.5l1.1-6.5L2.6 9.4l6.5-.9L12 2.6z"/></svg></span>';
+    }
+    return '<div class="bigstars">'+h+'</div>';
+  }
+  function totalQuestions(){ return ROUNDS.reduce(function(a,r){ return a+r.items.length; },0); }
+  function roundOf(l){ return ROUNDS[l]; }
+  function current(){ return roundOf(state.level).items[state.i]; }
+
+  function saveBest(){
+    if(state.correct > state.best){
+      state.best = state.correct;
+      try{ localStorage.setItem(STORE_KEY, String(state.best)); }catch(e){}
+    }
+  }
+
+  function topbar(){
+    var bar = el("div","topbar");
+    bar.appendChild(el("div","chip", esc(META.grade+" · "+META.unit)));
+    bar.appendChild(el("div","spacer"));
+    bar.appendChild(el("div","scorechip", ICON.star+"<span>"+state.correct+"</span>"));
+    var snd = el("button","iconbtn"+(state.sound?"":" off"), state.sound?ICON.sound:ICON.mute);
+    snd.type="button"; snd.title = state.sound?"Sound on":"Sound off"; snd.setAttribute("aria-label", snd.title);
+    snd.addEventListener("click", function(){ state.sound=!state.sound; render(); });
+    bar.appendChild(snd);
+    var rules = el("button","iconbtn", ICON.info);
+    rules.type="button"; rules.title="Grammar reminder"; rules.setAttribute("aria-label","Grammar reminder");
+    rules.addEventListener("click", showRules);
+    bar.appendChild(rules);
+    return bar;
+  }
+
+  function foot(){
+    var f = el("footer","foot");
+    f.innerHTML = "Prepared by Yasser Hassan · إعداد ياسر حسن<br>© 2026 Easy English with Yasser Hassan";
+    return f;
+  }
+
+  /* ---------------- splash ---------------- */
+  function renderSplash(){
+    var hero = el("div","hero");
+    hero.appendChild(el("div","eyebrow", esc(META.grade+" · "+META.term+" · "+META.unit)));
+    hero.appendChild(el("h1",null, esc(META.title)));
+    hero.appendChild(el("p","lede", esc(META.lede)));
+    hero.appendChild(el("p","ar", esc(META.arLine)));
+    if(META.covers && META.covers.length){
+      var cv = el("div","covers");
+      META.covers.forEach(function(t){ cv.appendChild(el("span",null, esc(t))); });
+      hero.appendChild(cv);
+    }
+    var start = el("button","btn primary wide", ICON.play+" Start the game · ابدأ اللعبة");
+    start.type="button";
+    start.addEventListener("click", function(){ beginRound(0); });
+    hero.appendChild(start);
+    app.appendChild(hero);
+
+    var list = el("div","rounds");
+    ROUNDS.forEach(function(r,idx){
+      var b = el("button","roundcard");
+      b.type="button";
+      b.appendChild(el("div","rnum", String(r.n)));
+      var t = el("div","rtxt");
+      t.appendChild(el("b",null, esc(r.title)));
+      t.appendChild(el("span",null, r.items.length+" questions · "+esc(r.ar)));
+      b.appendChild(t);
+      b.appendChild(el("div","rgo","›"));
+      b.addEventListener("click", function(){ beginRound(idx); });
+      list.appendChild(b);
+    });
+    app.appendChild(list);
+
+    if(state.best>0){
+      app.appendChild(el("div","card center","<p class='muted'>Your best score so far: <b>"+state.best+" / "+totalQuestions()+"</b></p>"));
+    }
+    app.appendChild(foot());
+  }
+
+  /* ---------------- round intro ---------------- */
+  function beginRound(idx){
+    state.level = idx; state.i = 0; state.picked = null; state.revealed = false; state.placed = [];
+    state.screen = "intro"; render();
+  }
+
+  function renderIntro(){
+    var r = roundOf(state.level);
+    app.appendChild(topbar());
+    var c = el("div","qcard fadein");
+    c.appendChild(el("div","qinstr","Round "+r.n+" of "+ROUNDS.length));
+    c.appendChild(el("h1",null, esc(r.title)));
+    c.appendChild(el("p","muted", esc(r.instr)));
+    c.appendChild(el("p","ar", esc(r.ar)));
+    var row = el("div","statrow");
+    var s1 = el("div","stat"); s1.innerHTML = "<b>"+r.items.length+"</b><span>questions</span>"; row.appendChild(s1);
+    var s2 = el("div","stat"); s2.innerHTML = "<b>"+state.correct+"</b><span>points</span>"; row.appendChild(s2);
+    c.appendChild(row);
+    var go = el("button","btn solid wide","Start round "+r.n);
+    go.type="button"; go.addEventListener("click", function(){ state.screen="q"; render(); });
+    c.appendChild(go);
+    app.appendChild(c);
+
+    var back = el("button","btn ghost wide","← Back to the menu");
+    back.type="button"; back.addEventListener("click", function(){ state.screen="splash"; render(); });
+    app.appendChild(back);
+    app.appendChild(foot());
+  }
+
+  /* ---------------- question ---------------- */
+  function renderQuestion(){
+    var r = roundOf(state.level), it = current();
+    var done = state.i + (state.revealed?1:0);
+    var pct = Math.round(done / r.items.length * 100);
+
+    app.appendChild(topbar());
+
+    var pr = el("div","progress");
+    var bar = el("div","bar"); var fill = el("i"); fill.style.width = pct+"%"; bar.appendChild(fill);
+    pr.appendChild(bar);
+    pr.appendChild(el("div","qcount","Round "+r.n+" · "+(state.i+1)+"/"+r.items.length));
+    if(state.streak>1) pr.appendChild(el("div","streak", ICON.flame+"<span>"+state.streak+"</span>"));
+    app.appendChild(pr);
+
+    var card = el("div","qcard fadein");
+    card.appendChild(el("div","qinstr", esc(r.instr)));
+    if(r.arInstr) card.appendChild(el("div","qar ar", esc(r.arInstr)));
+
+    if(r.type==="sort"){
+      card.appendChild(el("p","qsentence", esc(it.s)));
+      var wrap = el("div","sortbtns");
+      sortOpts(r).forEach(function(o){
+        var b = el("button","sortbtn");
+        b.type = "button";
+        b.appendChild(el("div","ico", ICON[o.icon] || ICON.repeat));
+        b.appendChild(el("b",null, esc(o.en)));
+        b.appendChild(el("small",null, esc(o.ar||"")));
+        if(state.revealed){
+          b.disabled = true;
+          if(it.a===o.k) b.classList.add("correct");
+          else if(state.picked===o.k) b.classList.add("wrong");
+          else b.classList.add("dim");
+        }
+        b.addEventListener("click", function(){ answer(o.k, o.k===it.a, it); });
+        wrap.appendChild(b);
+      });
+      card.appendChild(wrap);
+    }
+
+    if(r.type==="choice"){
+      var q = el("p","qsentence");
+      q.innerHTML = esc(it.pre)+' <span class="gap">'+(state.revealed?esc(it.opts[it.a]):"……")+'</span> '+esc(it.post);
+      card.appendChild(q);
+      var opts = el("div","opts");
+      it.opts.forEach(function(o,k){
+        var b = el("button","opt");
+        b.type="button";
+        b.appendChild(el("span","k","ABC".charAt(k)));
+        b.appendChild(el("span",null,esc(o)));
+        if(state.revealed){
+          b.disabled = true;
+          if(k===it.a) b.classList.add("correct");
+          else if(k===state.picked) b.classList.add("wrong");
+          else b.classList.add("dim");
+        }
+        b.addEventListener("click", function(){ answer(k, k===it.a, it); });
+        opts.appendChild(b);
+      });
+      card.appendChild(opts);
+    }
+
+    if(r.type==="build"){
+      var slots = el("div","slots");
+      if(state.placed.length===0) slots.appendChild(el("div","ph","Tap the words below in the right order"));
+      state.placed.forEach(function(p,pos){
+        var t = el("button","tile placed", esc(p.w));
+        t.type="button";
+        if(!state.revealed) t.addEventListener("click", function(){ state.placed.splice(pos,1); render(); });
+        else t.disabled = true;
+        slots.appendChild(t);
+      });
+      card.appendChild(slots);
+
+      if(!state.revealed){
+        var tray = el("div","tray");
+        var order = seededShuffle(it.words, state.level*10 + state.i + 1);
+        order.forEach(function(w,k){
+          var used = state.placed.some(function(p){ return p.k===k; });
+          var t = el("button","tile"+(used?" used":""), esc(w));
+          t.type="button";
+          t.addEventListener("click", function(){
+            if(state.placed.length >= it.words.length) return;
+            state.placed.push({w:w,k:k}); render();
+          });
+          tray.appendChild(t);
+        });
+        card.appendChild(tray);
+        var chk = el("button","btn solid wide","Check the sentence");
+        chk.type="button";
+        chk.disabled = state.placed.length !== it.words.length;
+        chk.addEventListener("click", function(){
+          var built = state.placed.map(function(p){ return p.w; }).join(" ");
+          answer(built, built === it.words.join(" "), it);
+        });
+        card.appendChild(chk);
+        var clear = el("button","btn ghost wide","Clear");
+        clear.type="button"; clear.style.marginTop="10px";
+        clear.addEventListener("click", function(){ state.placed=[]; render(); });
+        card.appendChild(clear);
+      }else{
+        card.appendChild(el("p","muted","Correct sentence: <b>"+esc(it.words.join(" "))+"</b>"));
+      }
+    }
+
+    if(state.revealed){
+      var box = el("div","why "+(state.lastOk?"ok":"no"));
+      box.innerHTML = "<b>"+(state.lastOk?"Correct! ✓":"Not quite.")+"</b>"+it.why;
+      card.appendChild(box);
+      var acts = el("div","actions");
+      var nb = el("button","btn solid","Next →");
+      nb.type="button"; nb.addEventListener("click", next);
+      acts.appendChild(nb);
+      card.appendChild(acts);
+    }
+
+    app.appendChild(card);
+    app.appendChild(foot());
+  }
+
+  function seededShuffle(arr, seed){
+    var a = arr.slice(), s = seed*9301 + 49297;
+    for(var i=a.length-1;i>0;i--){
+      s = (s*9301 + 49297) % 233280;
+      var j = Math.floor((s/233280)*(i+1));
+      var tmp=a[i]; a[i]=a[j]; a[j]=tmp;
+    }
+    return a;
+  }
+
+  /* ---------------- answering ---------------- */
+  function answer(picked, ok, it){
+    if(state.revealed) return;
+    state.picked = picked; state.revealed = true; state.lastOk = ok;
+    if(ok){ state.correct++; state.streak++; beep("ok"); } else { state.streak = 0; beep("no"); }
+    state.answers.push({level:state.level, q:state.i, ok:ok, it:it, picked:picked});
+    render();
+  }
+
+  function next(){
+    var r = roundOf(state.level);
+    state.picked=null; state.revealed=false; state.placed=[];
+    if(state.i < r.items.length-1){ state.i++; state.screen="q"; render(); }
+    else { state.screen="roundend"; render(); }
+  }
+
+  function roundScore(level){
+    return state.answers.filter(function(a){ return a.level===level && a.ok; }).length;
+  }
+  function starLevel(pct){ return pct>=0.9?3:pct>=0.7?2:pct>=0.5?1:0; }
+
+  function renderRoundEnd(){
+    var r = roundOf(state.level), got = roundScore(state.level), tot = r.items.length;
+    var st = starLevel(got/tot);
+
+    app.appendChild(topbar());
+    var c = el("div","qcard center fadein");
+    c.appendChild(el("div","qinstr","Round "+r.n+" finished"));
+    c.insertAdjacentHTML("beforeend", starsHTML(st));
+    c.appendChild(el("div","big", got+" / "+tot));
+    c.appendChild(el("p","muted",
+      st===3 ? MSG.great : st===2 ? MSG.good : st===1 ? MSG.ok : MSG.low));
+    app.appendChild(c);
+    if(st>=2){ confetti(); beep("win"); }
+
+    var acts = el("div","actions");
+    if(state.level < ROUNDS.length-1){
+      var nx = el("button","btn solid","Next round →");
+      nx.type="button"; nx.addEventListener("click", function(){ beginRound(state.level+1); });
+      acts.appendChild(nx);
+    }else{
+      var fin = el("button","btn solid","See my score →");
+      fin.type="button"; fin.addEventListener("click", function(){ saveBest(); state.screen="final"; render(); });
+      acts.appendChild(fin);
+    }
+    var again = el("button","btn ghost","Play again");
+    again.type="button";
+    again.addEventListener("click", function(){
+      state.answers = state.answers.filter(function(a){ return a.level!==state.level; });
+      state.correct = state.answers.filter(function(a){ return a.ok; }).length;
+      beginRound(state.level);
+    });
+    acts.appendChild(again);
+    app.appendChild(acts);
+
+    var back = el("button","btn ghost wide","← Menu");
+    back.type="button"; back.style.marginTop="10px";
+    back.addEventListener("click", function(){ state.screen="splash"; render(); });
+    app.appendChild(back);
+    app.appendChild(foot());
+  }
+
+  function renderFinal(){
+    saveBest();
+    var tot = totalQuestions(), got = state.answers.filter(function(a){ return a.ok; }).length;
+    var pct = got/tot, st = starLevel(pct);
+
+    app.appendChild(topbar());
+    var c = el("div","qcard center fadein");
+    c.appendChild(el("div","qinstr","Your score"));
+    c.insertAdjacentHTML("beforeend", starsHTML(st));
+    c.appendChild(el("div","big", got+" / "+tot));
+    c.appendChild(el("p","muted",
+      pct>=0.9 ? MSG.top : pct>=0.7 ? MSG.high : pct>=0.5 ? MSG.mid : MSG.base));
+    var row = el("div","statrow");
+    var s1 = el("div","stat"); s1.innerHTML = "<b>"+Math.round(pct*100)+"%</b><span>correct</span>"; row.appendChild(s1);
+    var s2 = el("div","stat"); s2.innerHTML = "<b>"+state.best+"</b><span>best score</span>"; row.appendChild(s2);
+    c.appendChild(row);
+    app.appendChild(c);
+    if(st===3){ confetti(); beep("win"); }
+
+    var wrong = state.answers.filter(function(a){ return !a.ok; });
+    if(wrong.length){
+      var rv = el("div","card");
+      rv.appendChild(el("h2",null,"Let’s look again"));
+      var list = el("div","review");
+      wrong.slice(0,8).forEach(function(a){
+        var it = a.it, isBuild = !it.s && !it.pre;
+        var qtext = it.s ? it.s : (it.pre ? it.pre+" ___ "+it.post : it.words.join(" "));
+        var ans = it.s ? optReview(ROUNDS[a.level], it.a)
+                : it.pre ? it.opts[it.a] : it.words.join(" ");
+        var d = el("div","rev");
+        d.innerHTML = "<b>"+(isBuild?"Correct sentence":"Question")+"</b>"
+                    + (isBuild ? "" : esc(qtext)+"<br>")
+                    + "<span class='ans'>✓ "+esc(ans)+"</span>";
+        list.appendChild(d);
+      });
+      rv.appendChild(list);
+      app.appendChild(rv);
+    }
+
+    var acts = el("div","actions");
+    var again = el("button","btn solid","Play again");
+    again.type="button";
+    again.addEventListener("click", function(){ state.answers=[]; state.correct=0; state.streak=0; beginRound(0); });
+    acts.appendChild(again);
+    var back = el("button","btn ghost","Menu");
+    back.type="button"; back.addEventListener("click", function(){ state.screen="splash"; render(); });
+    acts.appendChild(back);
+    app.appendChild(acts);
+    app.appendChild(foot());
+  }
+
+  /* ---------------- grammar reminder ---------------- */
+  function showRules(){
+    var sheet = el("div","sheet");
+    var inner = el("div","inner");
+    inner.appendChild(el("h2",null,"Grammar reminder"));
+    inner.appendChild(el("p","muted", esc(META.grade+", "+META.unit+(META.rulesSub?" · "+META.rulesSub:""))));
+    RULES.forEach(function(r){
+      var d = el("div","ruleitem");
+      d.innerHTML = "<b>"+esc(r.t)+"</b><code>"+esc(r.ex).replace(/\n/g,"<br>")+"</code><span>"+esc(r.d)+"</span>";
+      inner.appendChild(d);
+    });
+    var close = el("button","btn solid wide","Close");
+    close.type="button"; close.style.marginTop="14px";
+    close.addEventListener("click", function(){ document.body.removeChild(sheet); });
+    inner.appendChild(close);
+    sheet.appendChild(inner);
+    sheet.addEventListener("click", function(e){ if(e.target===sheet) document.body.removeChild(sheet); });
+    document.body.appendChild(sheet);
+  }
+
+  function confetti(){
+    var box = el("div","confetti");
+    var colors = ["#0f8b8d","#2e9e5b","#f7c04a","#f5a623","#d64545","#17324d"];
+    for(var i=0;i<26;i++){
+      var p = document.createElement("i");
+      p.style.left = (Math.random()*100)+"%";
+      p.style.top = "-20px";
+      p.style.background = colors[i%colors.length];
+      p.style.animationDelay = (Math.random()*0.35)+"s";
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(function(){ if(box.parentNode) box.parentNode.removeChild(box); }, 2000);
+  }
+
+  function render(){
+    app.innerHTML = "";
+    if(state.screen==="splash") renderSplash();
+    else if(state.screen==="intro") renderIntro();
+    else if(state.screen==="q") renderQuestion();
+    else if(state.screen==="roundend") renderRoundEnd();
+    else if(state.screen==="final") renderFinal();
+    window.scrollTo(0,0);
+  }
+
+  /* ---------------- screenshot hooks (?dev=...) ---------------- */
+  (function dev(){
+    var q = new URLSearchParams(location.search), d = q.get("dev");
+    if(!d) return;
+    function fake(level, allCorrect){
+      ROUNDS[level].items.forEach(function(it,k){
+        state.answers.push({level:level, q:k, ok: allCorrect ? true : k%2===0, it:it, picked:0});
+      });
+      state.correct = state.answers.filter(function(a){ return a.ok; }).length;
+    }
+    if(d==="rules"){ render(); showRules(); return; }
+    if(d==="final"){ fake(0,false); fake(1,true); fake(2,true); fake(3,false); state.screen="final"; render(); return; }
+    var m = d.match(/^r(\d)(.*)$/);
+    if(m){
+      var lv = parseInt(m[1],10)-1; state.level = lv;
+      if(m[2]==="fb"){
+        var it1 = ROUNDS[lv].items[1];
+        state.i=1; state.revealed=true; state.lastOk=true; state.picked=ROUNDS[lv].type==="sort"?it1.a:it1.a;
+        state.correct=1; state.answers.push({level:lv,q:1,ok:true,it:it1,picked:state.picked});
+      }
+      if(m[2]==="wrong"){
+        var it0 = ROUNDS[lv].items[0];
+        state.i=0; state.revealed=true; state.lastOk=false; state.picked=1;
+        state.answers.push({level:lv,q:0,ok:false,it:it0,picked:1});
+      }
+      if(m[2]==="fill"){
+        var itf = ROUNDS[lv].items[0];
+        state.placed = itf.words.slice(0,3).map(function(w,k){ return {w:w,k:k}; });
+      }
+      if(m[2]==="end"){
+        ROUNDS[lv].items.forEach(function(it,k){
+          state.answers.push({level:lv,q:k,ok:k!==2,it:it,picked:0});
+        });
+        state.correct = state.answers.filter(function(a){ return a.ok; }).length;
+        state.screen="roundend"; render(); return;
+      }
+      state.screen="q"; render(); return;
+    }
+  })();
+
+  try{ document.title = META.title + " · " + META.lede + " | Easy English with Yasser Hassan"; }catch(e){}
+
+  render();
+
+  document.addEventListener("keydown", function(e){
+    if(state.screen!=="q") return;
+    if(e.key==="Enter" && state.revealed){ next(); return; }
+    if(state.revealed) return;
+    var r = roundOf(state.level), it = current();
+    if(r.type==="choice"){
+      var k = "123".indexOf(e.key);
+      if(k>-1 && it.opts[k]!==undefined) answer(k, k===it.a, it);
+    }else if(r.type==="sort"){
+      var so = sortOpts(r);
+      if(e.key==="1" && so[0]) answer(so[0].k, it.a===so[0].k, it);
+      if(e.key==="2" && so[1]) answer(so[1].k, it.a===so[1].k, it);
+    }
+  });
+})();
+</script>
+</body>
+</html>

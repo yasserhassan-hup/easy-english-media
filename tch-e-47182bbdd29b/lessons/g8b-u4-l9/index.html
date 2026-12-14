@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade 8B · Unit 4 · Lesson 9 — Opinion Essay — Writing | Easy English</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--navy:#12355b;--teal:#0e7c86;--gold:#f2b705;--bg:#f4f8fa;--ink:#16324a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-user-select:none;user-select:none}
+.wm{position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(-24deg,transparent 0 180px,rgba(18,53,91,.045) 180px 181px)}
+.wm span{position:absolute;transform:rotate(-24deg);font-weight:800;color:rgba(18,53,91,.07);font-size:22px;white-space:nowrap}
+header{background:linear-gradient(120deg,var(--navy),#0e4a63);color:#fff;padding:28px 20px;text-align:center;position:relative;z-index:2}
+header img{height:56px;background:#fff;border-radius:14px;padding:6px 12px}
+h1{margin:12px 0 4px;font-size:clamp(24px,4vw,38px)}header p{margin:0;color:#ffe9a8;font-weight:700}
+main{max-width:960px;margin:0 auto;padding:20px;position:relative;z-index:2}
+section{background:#fff;border-radius:22px;padding:22px;margin:18px 0;box-shadow:0 10px 28px rgba(18,53,91,.12);border-top:6px solid var(--teal)}
+h2{color:var(--navy);margin-top:0}.ar{direction:rtl;text-align:right;color:#55707f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.phrase{border:2px solid #d5e3e8;border-radius:16px;padding:14px;background:#fbfdfe}
+.phrase b{color:var(--navy)}button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--navy);color:#fff}
+button:hover{background:var(--teal)}button.gold{background:var(--gold);color:var(--navy)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:#eef5f7;color:var(--ink);border:2px solid #d5e3e8}
+.opt.ok{background:#e2f5e9;border-color:#2e9e5b}.opt.bad{background:#fde8e8;border-color:#c8102e}
+.fb{font-weight:700;min-height:1.6em}.rule{background:#fff8dd;border-inline-start:6px solid var(--gold);padding:14px;border-radius:12px;font-size:1.1em}
+footer{text-align:center;padding:24px;color:#55707f;position:relative;z-index:2}footer a{color:var(--teal);font-weight:800}
+.score{font-size:1.2em;font-weight:900;color:var(--navy)}
+</style></head><body>
+<div class="wm" aria-hidden="true"><span style="top:12%;left:6%">Easy English with Yasser Hassan</span><span style="top:45%;left:38%">Easy English with Yasser Hassan</span><span style="top:78%;left:10%">Easy English with Yasser Hassan</span></div>
+<header><img src="../../assets/logo-horizontal.svg" alt="Easy English with Yasser Hassan">
+<h1>Grade 8B · Unit 4 · Lesson 9</h1><p>Opinion Essay — Writing · كتابة مقال رأي</p></header>
+<main><section><h2>🎯 Objectives · الأهداف</h2><ul><li>Write an opinion essay: title, introduction, body, conclusion.</li><li>State your opinion clearly.</li><li>Contrast ideas with whereas.</li></ul></section><section><h2>💬 Key language</h2><div class="grid"><div class="phrase"><b>opinion essay</b><br><span class="ar">مقال رأي</span></div><div class="phrase"><b>introduction</b><br><span class="ar">مقدمة</span></div><div class="phrase"><b>topic sentence</b><br><span class="ar">جملة موضوعية</span></div><div class="phrase"><b>whereas</b><br><span class="ar">بينما</span></div><div class="phrase"><b>mental health</b><br><span class="ar">الصحة النفسية</span></div><div class="phrase"><b>conclusion</b><br><span class="ar">خاتمة</span></div></div></section><section><h2>✏️ Focus</h2><div class="rule">Structure: <b>Title → Introduction (opinion) → Body (reasons) → Conclusion</b>. Contrast: <b>whereas</b>.</div></section><section><h2>🏆 Quick quiz</h2><div id="quiz"></div><p class="score" id="score"></p></section><section><h2>⚔️ Team challenge</h2><p>In teams, give your opinion in 3 sentences with reasons. You have 2 minutes!</p><p><button onclick="timer(this)">Start 2:00 timer ⏱</button> <span class="score" id="clock"></span></p></section><section><h2>🎓 Exit ticket · بطاقة خروج</h2><p>Write one opinion sentence and one reason with <b>because</b>.</p></section></main>
+<footer>Easy English with Yasser Hassan · <a href="https://yasserhassan-hup.github.io/easy-english-media/stg-k7q2m9/">Student platform · منصة الطلاب</a><br>
+<small>Interactive web lesson for teachers — light version; original textbook-simulation PowerPoint archived separately.</small></footer>
+<script>document.addEventListener('contextmenu',e=>e.preventDefault());
+const Q=[["An opinion essay starts with\u2026", ["a clear title and introduction", "a conclusion only", "a list of words"], 0], ["Ali made a vlog, ___ Laila did a podcast.", ["whereas", "because of", "so that"], 0], ["Which sentence states an opinion?", ["In my opinion, listening is important.", "Listening is a word.", "School starts at seven."], 0]];let answered=0,score=0;
+document.getElementById('quiz').innerHTML=Q.map((q,i)=>`<div><p><b>${i+1}. ${q[0]}</b></p>`+q[1].map((o,j)=>`<button class="opt" onclick="ans(this,${i},${j})">${o}</button>`).join('')+`<p class="fb" id="qf${i}"></p></div>`).join('');
+function ans(btn,i,j){const box=btn.parentElement;if(box.dataset.done)return;box.dataset.done=1;answered++;[...box.querySelectorAll('.opt')].forEach((b,k)=>{b.disabled=true;if(k===Q[i][2])b.classList.add('ok');else if(k===j)b.classList.add('bad');});if(j===Q[i][2])score++;document.getElementById('qf'+i).textContent=j===Q[i][2]?'✅ Correct!':'❌ Correct answer: '+Q[i][1][Q[i][2]];if(answered===Q.length)document.getElementById('score').textContent=`Your score: ${score} / ${Q.length}`;}
+function timer(btn){btn.disabled=true;let t=120;const c=document.getElementById('clock');const iv=setInterval(()=>{c.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(t--<=0){clearInterval(iv);c.textContent='⏰ Time!';btn.disabled=false;}},1000);}
+</script></body></html>

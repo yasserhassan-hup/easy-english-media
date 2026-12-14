@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade 8B · Unit 4 · Lesson 3 — (not) as … as | Easy English</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--navy:#12355b;--teal:#0e7c86;--gold:#f2b705;--bg:#f4f8fa;--ink:#16324a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-user-select:none;user-select:none}
+.wm{position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(-24deg,transparent 0 180px,rgba(18,53,91,.045) 180px 181px)}
+.wm span{position:absolute;transform:rotate(-24deg);font-weight:800;color:rgba(18,53,91,.07);font-size:22px;white-space:nowrap}
+header{background:linear-gradient(120deg,var(--navy),#0e4a63);color:#fff;padding:28px 20px;text-align:center;position:relative;z-index:2}
+header img{height:56px;background:#fff;border-radius:14px;padding:6px 12px}
+h1{margin:12px 0 4px;font-size:clamp(24px,4vw,38px)}header p{margin:0;color:#ffe9a8;font-weight:700}
+main{max-width:960px;margin:0 auto;padding:20px;position:relative;z-index:2}
+section{background:#fff;border-radius:22px;padding:22px;margin:18px 0;box-shadow:0 10px 28px rgba(18,53,91,.12);border-top:6px solid var(--teal)}
+h2{color:var(--navy);margin-top:0}.ar{direction:rtl;text-align:right;color:#55707f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.phrase{border:2px solid #d5e3e8;border-radius:16px;padding:14px;background:#fbfdfe}
+.phrase b{color:var(--navy)}button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--navy);color:#fff}
+button:hover{background:var(--teal)}button.gold{background:var(--gold);color:var(--navy)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:#eef5f7;color:var(--ink);border:2px solid #d5e3e8}
+.opt.ok{background:#e2f5e9;border-color:#2e9e5b}.opt.bad{background:#fde8e8;border-color:#c8102e}
+.fb{font-weight:700;min-height:1.6em}.rule{background:#fff8dd;border-inline-start:6px solid var(--gold);padding:14px;border-radius:12px;font-size:1.1em}
+footer{text-align:center;padding:24px;color:#55707f;position:relative;z-index:2}footer a{color:var(--teal);font-weight:800}
+.score{font-size:1.2em;font-weight:900;color:var(--navy)}
+</style></head><body>
+<div class="wm" aria-hidden="true"><span style="top:12%;left:6%">Easy English with Yasser Hassan</span><span style="top:45%;left:38%">Easy English with Yasser Hassan</span><span style="top:78%;left:10%">Easy English with Yasser Hassan</span></div>
+<header><img src="../../assets/logo-horizontal.svg" alt="Easy English with Yasser Hassan">
+<h1>Grade 8B · Unit 4 · Lesson 3</h1><p>Let’s talk — (not) as … as · المقارنة</p></header>
+<main>
+<section><h2>🎯 Objectives · الأهداف</h2>
+<ul><li>Use <b>(not) as … as</b> to compare people and things.</li>
+<li>Say if two things are the same (=) or different (≠).</li><li>Compare friends, podcasts and vlogs.</li></ul>
+<p class="ar">في نهاية الدرس يستطيع الطالب المقارنة بين الأشخاص والأشياء باستخدام as … as و not as … as.</p></section>
+
+<section><h2>💬 Useful comparisons</h2><div class="grid" id="phrases"></div></section>
+
+<section><h2>✏️ The rule · القاعدة</h2>
+<div class="rule"><b>as + adjective + as</b> = the same ✅<br><b>not as + adjective + as</b> = different ❌<br>
+<em>Podcasts can be as good as vlogs. Podcasts aren’t as interesting as vlogs.</em></div>
+<p class="ar">نستخدم as … as عندما يتساوى الطرفان، و not as … as عندما يختلفان.</p></section>
+
+<section><h2>🧩 Sort it! Same or different?</h2><p>Choose for each sentence, then check.</p>
+<div id="sort"></div><p><button class="gold" onclick="checkSort()">Check ✓</button></p><p class="fb" id="sortFb"></p></section>
+
+<section><h2>🏆 Quick quiz</h2><div id="quiz"></div><p class="score" id="score"></p></section>
+
+<section><h2>⚔️ Team challenge · تحدي الفرق</h2>
+<p>In pairs: compare two friends or two apps. Say 3 sentences with <b>as … as</b> and <b>not as … as</b>. You have 2 minutes!</p>
+<p><button onclick="timer(this)">Start 2:00 timer ⏱</button> <span class="score" id="clock"></span></p></section>
+
+<section><h2>🎓 Exit ticket · بطاقة خروج</h2>
+<p>Write: <em>I am as ________ as my friend. I am not as ________ as my friend.</em></p>
+<p class="ar">أحسنت! قارن في البيت بين شيئين تحبهما بجملتين.</p></section>
+</main>
+<footer>Easy English with Yasser Hassan · <a href="https://yasserhassan-hup.github.io/easy-english-media/stg-k7q2m9/">Student platform · منصة الطلاب</a><br>
+<small>Interactive web lesson for teachers — light version; original textbook-simulation PowerPoint archived separately.</small></footer>
+<script>
+document.addEventListener('contextmenu',e=>e.preventDefault());
+const P=[["as good as","جيد مثل"],["as interesting as","ممتع مثل"],["as friendly as","ودود مثل"],["as clever as","ذكي مثل"],["as tidy as","مرتب مثل"],["as creative as","مبدع مثل"],["as confident as","واثق مثل"],["as tall as","طويل مثل"],["as hard-working as","مجتهد مثل"],["as old as","في عمر"],["not as keen on sports as","ليس مهتماً بالرياضة مثل"],["not as good at Maths as","ليس جيداً في الرياضيات مثل"]];
+document.getElementById('phrases').innerHTML=P.map(p=>`<div class="phrase"><b>${p[0]}</b><br><span class="ar">${p[1]}</span></div>`).join('');
+const S=[["Podcasts can be as good as vlogs.",1],["Podcasts aren’t as interesting as vlogs.",0],["Ali is as friendly as Nader.",1],["Ali is not as confident as Nader.",0],["She is as clever as Areej.",1],["He isn’t as tidy as his sister.",0]];
+document.getElementById('sort').innerHTML=S.map((p,i)=>`<div class="phrase" style="margin:8px 0"><b>${p[0]}</b>
+<label><input type="radio" name="s${i}" value="1"> same (=)</label>
+<label><input type="radio" name="s${i}" value="0"> different (≠)</label> <span id="sf${i}"></span></div>`).join('');
+function checkSort(){let n=0;S.forEach((p,i)=>{const v=document.querySelector(`input[name=s${i}]:checked`);const ok=v&&+v.value===p[1];if(ok)n++;document.getElementById('sf'+i).textContent=ok?'✅':'❌ '+(p[1]?'same':'different');});
+document.getElementById('sortFb').textContent=`Score: ${n} / ${S.length}`+(n===S.length?' — Excellent! ممتاز':' — Try again!');}
+const Q=[["Choose the correct sentence:",["She is as clever than Areej.","She is as clever as Areej.","She is clever as Areej."],1,"We say: as + adjective + as."],
+["“Podcasts aren’t as interesting as vlogs” means:",["Podcasts are more interesting.","They are the same.","Vlogs are more interesting."],2,"not as … as = different / less."],
+["Complete: Ali is ___ friendly ___ Nader.",["as / as","more / as","as / than"],0,"as friendly as = the same level."]];
+let answered=0,score=0;
+document.getElementById('quiz').innerHTML=Q.map((q,i)=>`<div><p><b>${i+1}. ${q[0]}</b></p>`+
+q[1].map((o,j)=>`<button class="opt" onclick="ans(this,${i},${j})">${o}</button>`).join('')+`<p class="fb" id="qf${i}"></p></div>`).join('');
+function ans(btn,i,j){const box=btn.parentElement;if(box.dataset.done)return;box.dataset.done=1;answered++;
+[...box.querySelectorAll('.opt')].forEach((b,k)=>{b.disabled=true;if(k===Q[i][2])b.classList.add('ok');else if(k===j)b.classList.add('bad');});
+if(j===Q[i][2])score++;document.getElementById('qf'+i).textContent=(j===Q[i][2]?'✅ Correct! ':'❌ ')+Q[i][3];
+if(answered===Q.length)document.getElementById('score').textContent=`Your score: ${score} / ${Q.length}`;}
+function timer(btn){btn.disabled=true;let t=120;const c=document.getElementById('clock');
+const iv=setInterval(()=>{c.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(t--<=0){clearInterval(iv);c.textContent='⏰ Time!';btn.disabled=false;}},1000);}
+</script></body></html>

@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade 5 Semester 1 Final Review · Yasser Hassan</title>
+<style>
+body{margin:0;font-family:system-ui,'Noto Sans Arabic',sans-serif;background:#eef6f7;color:#1b2a3a}
+header{background:linear-gradient(120deg,#0b5c66,#14808c);color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:20px}header small{opacity:.85}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#fff;position:sticky;top:0;box-shadow:0 1px 4px #0002}
+nav button{border:1px solid #0b5c66;background:#fff;color:#0b5c66;border-radius:18px;padding:6px 12px;cursor:pointer}
+nav button.on{background:#0b5c66;color:#fff}
+main{max-width:860px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:10px;padding:14px;margin:12px 0;box-shadow:0 1px 4px #0001}
+h2{color:#0b5c66;margin:0 0 8px}h3{color:#9a5b00}
+.ar{direction:rtl;text-align:right}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #bcd;padding:6px}
+.g{background:#fff8e6;border-left:4px solid #f2a900;padding:8px;margin:8px 0}
+.q{margin:12px 0}.opt{display:block;margin:4px 0;padding:6px 10px;border:1px solid #bcd;border-radius:8px;cursor:pointer}
+.ok{background:#d9f5df;border-color:#2a9d4a}.bad{background:#fde0e0;border-color:#c33}
+button.act{background:#f2a900;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;margin:6px 4px 0 0}
+input.gap{border:0;border-bottom:2px solid #0b5c66;font-size:16px;width:140px;text-align:center}
+.score{font-weight:700;color:#0b5c66}.hid{display:none}.ans{background:#eef;padding:6px;border-radius:6px;margin-top:4px}
+.pass{background:#f7fcfc;border:1px solid #9bb;padding:10px;border-radius:8px}
+footer{text-align:center;padding:18px;color:#555;font-size:13px}
+</style></head><body>
+<header><h1>Grade 5 · Semester 1 · Final Review</h1><small>Easy English with Yasser Hassan · Team Together Oman 5A · Welcome unit and Units 1–4</small></header>
+<nav id="nav"></nav><main id="main"></main>
+<footer>Enjoy English with Yasser Hassan · © 2026 All rights reserved</footer>
+<script>
+const D=/*DATA*/;
+const L="abc",$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let uid=0;
+function mcq(qs,tag){let h="";qs.forEach((q,i)=>{const id=tag+"_"+i;h+=`<div class="q" data-a="${q.a}"><b>${i+1}.</b> ${esc(q.q)}`+q.o.map((o,j)=>`<label class="opt"><input type="radio" name="${id}" value="${j}"> ${L[j]}) ${esc(o)}</label>`).join("")+"</div>";});
+ return `<div class="mcq" data-tag="${tag}">${h}<button class="act" onclick="checkM(this)">Check answers</button><span class="score"></span></div>`}
+function checkM(b){const box=b.parentElement;let s=0,n=0;box.querySelectorAll(".q").forEach(q=>{n++;const a=+q.dataset.a;q.querySelectorAll(".opt").forEach((l,j)=>{l.classList.remove("ok","bad");const r=l.querySelector("input");if(j==a)l.classList.add("ok");else if(r.checked)l.classList.add("bad");if(r.checked&&j==a)s++;})});box.querySelector(".score").textContent=`Score: ${s} / ${n}`}
+function tf(r,tag){let h=`<div class="pass"><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div><h3>True or False?</h3><div class="tfbox">`;
+ r.tf.forEach((t,i)=>{h+=`<div class="q" data-a="${t[1]?1:0}"><b>${i+1}.</b> ${esc(t[0])}<label class="opt"><input type="radio" name="${tag}t${i}" value="1"> True</label><label class="opt"><input type="radio" name="${tag}t${i}" value="0"> False</label></div>`});
+ h+=`<button class="act" onclick="checkT(this)">Check</button><span class="score"></span></div><h3>Answer the questions (write in your notebook, then check)</h3>`;
+ r.qa.forEach((q,i)=>{h+=`<div class="q"><b>${r.tf.length+i+1}.</b> ${esc(q[0])}<br><button class="act" onclick="this.nextElementSibling.classList.toggle('hid')">Show model answer</button><div class="ans hid">${esc(q[1])}</div></div>`});return h}
+function checkT(b){const box=b.parentElement;let s=0,n=0;box.querySelectorAll(".q").forEach(q=>{n++;const a=q.dataset.a;q.querySelectorAll(".opt").forEach(l=>{const r=l.querySelector("input");l.classList.remove("ok","bad");if(r.value==a)l.classList.add("ok");else if(r.checked)l.classList.add("bad");if(r.checked&&r.value==a)s++})});box.querySelector(".score").textContent=`Score: ${s} / ${n}`}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=.85;speechSynthesis.speak(u)}catch(e){alert("Listening is not supported in this browser. Open the page in Chrome or Edge.")}}
+function gaps(m){let h="";m.listening.gaps.forEach((g,i)=>{const p=g[0].split("____");h+=`<div class="q" data-a="${esc(g[1].toLowerCase())}"><b>${i+6}.</b> ${esc(p[0])}<input class="gap">${esc(p[1]||"")}</div>`});
+ return `<div class="gb">${h}<button class="act" onclick="checkG(this)">Check</button><span class="score"></span></div>`}
+function checkG(b){const box=b.parentElement;let s=0,n=0;box.querySelectorAll(".q").forEach(q=>{n++;const i=q.querySelector("input"),ok=i.value.trim().toLowerCase()==q.dataset.a;i.style.background=ok?"#d9f5df":"#fde0e0";if(ok)s++;else i.title="Answer: "+q.dataset.a});box.querySelector(".score").textContent=`Score: ${s} / ${n}`}
+function unit(u){let h=`<div class="card"><h2>${u.name} · ${esc(u.sub)} <span class="ar">(${esc(u.ar)})</span></h2><h3>Words</h3><table>`+u.vocab.map(v=>`<tr><td>${esc(v[0])} <button class="act" style="padding:2px 8px" onclick="speak('${v[0].replace(/'/g,"\\'").replace(/→.*/,'')}')">🔊</button></td><td class="ar">${esc(v[1])}</td></tr>`).join("")+"</table>";
+ h+="<h3>Grammar</h3>"+u.grammar.map(g=>`<div class="g"><b>${esc(g[0])}</b><br>${esc(g[1])}`+g[2].map(e=>`<br>• ${esc(e)}`).join("")+"</div>").join("");
+ h+=`</div><div class="card"><h3>Practice A: choose the correct answer</h3>${mcq(u.mcq,"u"+u.id)}</div><div class="card"><h3>Practice B: reading</h3>${tf(u.read,"r"+u.id)}</div><div class="card"><h3>Practice C: writing</h3><p>${esc(D.writing[u.id])}</p><textarea style="width:100%;height:120px"></textarea></div>`;return h}
+function mock(m){const li=m.listening;let h=`<div class="card"><h2>${m.name}</h2><p>40 marks · 1½ hours. Listening 10 · Grammar and Vocabulary 10 · Reading 10 · Writing 10</p>
+<h3>Part 1 · Listening</h3><p>Press play for each text. You can play it twice.</p>`+li.script.map((s,i)=>`<button class="act" onclick="speak(this.dataset.t)" data-t="${esc(s.replace(/^\d+\.\s*/,''))}">▶ Text ${i+1}</button>`).join("")+`<h3>A. Choose a, b or c</h3>${mcq(li.mcq,"lm"+m.id)}<h3>B. Listen and write one word</h3><button class="act" onclick="speak(this.dataset.t)" data-t="${esc(li.script2.replace(/^Listen to[^.]*\.\s*/,''))}">▶ Play the text</button>${gaps(m)}</div>
+<div class="card"><h3>Part 2 · Grammar and Vocabulary</h3>${mcq(m.gv,"gv"+m.id)}</div><div class="card"><h3>Part 3 · Reading</h3>${tf(m.read,"mr"+m.id)}</div>
+<div class="card"><h3>Part 4 · Writing</h3><p>${esc(m.write.task)}</p><textarea style="width:100%;height:150px"></textarea><br><button class="act" onclick="this.nextElementSibling.classList.toggle('hid')">Show model answer</button><div class="ans hid">${esc(m.write.model)}</div></div>`;return h}
+const tabs=[["Start",()=>`<div class="card"><h2>How to use this review</h2><ol><li>Learn the words of a unit (press 🔊 to listen).</li><li>Read the grammar boxes.</li><li>Do the practice and press Check.</li><li>Do Mock Test A and B.</li></ol><p class="ar">راجع كل وحدة بالترتيب، ثم حل الاختبارين التجريبيين.</p><p><b>Note:</b> Listening uses your device's voice. If it does not play inside a chat app, open the page in Chrome or Edge.</p></div>`]];
+D.units.forEach(u=>tabs.push([u.id=="W"?"Welcome":"Unit "+u.id,()=>unit(u)]));D.mocks.forEach(m=>tabs.push([m.name,()=>mock(m)]));
+const nav=$("#nav");tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t[0];b.onclick=()=>{[...nav.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#main").innerHTML=t[1]();scrollTo(0,0)};nav.appendChild(b)});nav.children[0].click();
+</script></body></html>

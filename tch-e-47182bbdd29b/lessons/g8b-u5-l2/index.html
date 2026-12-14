@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade 8B · Unit 5 · Lesson 2 — Inventions: Team Talk | Easy English</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--navy:#12355b;--teal:#0e7c86;--gold:#f2b705;--bg:#f4f8fa;--ink:#16324a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-user-select:none;user-select:none}
+.wm{position:fixed;inset:0;pointer-events:none;z-index:1}.wm span{position:absolute;transform:rotate(-24deg);font-weight:800;color:rgba(18,53,91,.07);font-size:22px;white-space:nowrap}
+header{background:linear-gradient(120deg,var(--navy),#0e4a63);color:#fff;padding:28px 20px;text-align:center;position:relative;z-index:2}
+header img{height:56px;background:#fff;border-radius:14px;padding:6px 12px}
+h1{margin:12px 0 4px;font-size:clamp(24px,4vw,38px)}header p{margin:0;color:#ffe9a8;font-weight:700}
+main{max-width:960px;margin:0 auto;padding:20px;position:relative;z-index:2}
+section{background:#fff;border-radius:22px;padding:22px;margin:18px 0;box-shadow:0 10px 28px rgba(18,53,91,.12);border-top:6px solid var(--teal)}
+h2{color:var(--navy);margin-top:0}.ar{direction:rtl;text-align:right;color:#55707f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.phrase{border:2px solid #d5e3e8;border-radius:16px;padding:14px;background:#fbfdfe}
+.phrase b{color:var(--navy)}button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--navy);color:#fff}
+button:hover{background:var(--teal)}button.gold{background:var(--gold);color:var(--navy)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:#eef5f7;color:var(--ink);border:2px solid #d5e3e8}
+.opt.ok{background:#e2f5e9;border-color:#2e9e5b}.opt.bad{background:#fde8e8;border-color:#c8102e}
+.fb{font-weight:700;min-height:1.6em}.rule{background:#fff8dd;border-inline-start:6px solid var(--gold);padding:14px;border-radius:12px;font-size:1.05em}
+footer{text-align:center;padding:24px;color:#55707f;position:relative;z-index:2}footer a{color:var(--teal);font-weight:800}
+.score{font-size:1.2em;font-weight:900;color:var(--navy)}
+</style></head><body>
+<div class="wm" aria-hidden="true"><span style="top:12%;left:6%">Easy English with Yasser Hassan</span><span style="top:45%;left:38%">Easy English with Yasser Hassan</span><span style="top:78%;left:10%">Easy English with Yasser Hassan</span></div>
+<header><img src="../../assets/logo-horizontal.svg" alt="Easy English with Yasser Hassan">
+<h1>Grade 8B · Unit 5 · Lesson 2</h1><p>Inventions — Team Talk · A Visit to the Science Museum · زيارة إلى متحف العلوم</p></header>
+<main>
+<section><h2>🎯 Objectives · الأهداف</h2>
+<ul><li>Listen to and read a dialogue about a visit to a <b>science museum</b>.</li>
+<li>Name four inventions and their inventors.</li>
+<li>Use <b>I’m not surprised.</b> · <b>You’re right.</b> · <b>Nor have I.</b></li>
+<li>Match sentence halves with <b>who, which, where, when</b>.</li></ul>
+<p class="ar">في نهاية الدرس يستطيع الطالب فهم حوار متحف العلوم واستخدام التعبيرات الثلاثة والجمل الوصلية.</p></section>
+<section><h2>💡 Inventions & inventors · الاختراعات والمخترعون</h2><div class="grid" id="phrases"></div></section>
+<section><h2>🗣️ Target expressions · التعبيرات</h2>
+<div class="rule"><b>I’m not surprised.</b> = That does not surprise me. · لست متفاجئاً<br>
+<b>You’re right!</b> = That is correct! · أنت محق!<br>
+<b>Nor have I.</b> = I haven’t either. · ولا أنا (لم أفعل ذلك أيضاً)</div>
+<p><b>Relative words:</b> <b>who</b> = people · <b>which</b> = things · <b>where</b> = places · <b>when</b> = time</p>
+<p class="ar">مثال: This is the room <b>where</b> you can see lots of old inventions.</p></section>
+<section><h2>🧩 Match it! Inventor or invention?</h2><p>Choose A = inventor / B = invention, then check.</p>
+<div id="sort"></div><p><button class="gold" onclick="checkSort()">Check ✓</button></p><p class="fb" id="sortFb"></p></section>
+<section><h2>🏆 Quick quiz — the museum dialogue</h2><div id="quiz"></div><p class="score" id="score"></p></section>
+<section><h2>⚔️ Team challenge · تحدي الفرق</h2>
+<p>In pairs: act out a 30-second museum dialogue about one invention. Use all three expressions. You have 2 minutes to prepare!</p>
+<p><button onclick="timer(this)">Start 2:00 timer ⏱</button> <span class="score" id="clock"></span></p></section>
+<section><h2>🎓 Exit ticket · بطاقة خروج</h2>
+<p>Write: 1) one invention and its inventor, 2) one sentence with <em>Nor have I.</em>, 3) one sentence with <em>who / which / where / when</em>.</p>
+<p class="ar">أحسنت! فكّر في اختراع تتمنى أن تصنعه يوماً ما.</p></section>
+</main>
+<footer>Easy English with Yasser Hassan · <a href="../g8b-u5/">💡 Unit 5</a> · <a href="../g8/">🎓 Grade 8</a> · <a href="../../">منصة المعلمين</a><br>
+<small>Interactive web lesson for teachers — light version; original textbook-simulation PowerPoint archived separately.</small></footer>
+<script>
+document.addEventListener('contextmenu',e=>e.preventDefault());
+const P=[["camera / photography","كاميرا / التصوير"],["radio","الراديو"],["light bulb","المصباح الكهربائي"],["aeroplane","الطائرة"],["Ibn al-Haytham","ابن الهيثم — التصوير المبكر"],["Marconi","ماركوني — الراديو"],["Thomas Edison","توماس إديسون — المصباح 1879"],["the Wright Brothers","الأخوان رايت — الطائرة"],["science museum","متحف العلوم"],["dark place (qomrah)","مكان مظلم (قُمرة)"],["inventor","مخترع"],["Nobel Prize","جائزة نوبل"]];
+document.getElementById('phrases').innerHTML=P.map(p=>`<div class="phrase"><b>${p[0]}</b><br><span class="ar">${p[1]}</span></div>`).join('');
+const S=[["Marconi",1],["the light bulb",0],["Ibn al-Haytham",1],["the aeroplane",0]];
+document.getElementById('sort').innerHTML=S.map((p,i)=>`<div class="phrase" style="margin:8px 0"><b>${p[0]}</b>
+<label><input type="radio" name="s${i}" value="1"> A inventor</label>
+<label><input type="radio" name="s${i}" value="0"> B invention</label> <span id="sf${i}"></span></div>`).join('');
+function checkSort(){let n=0;S.forEach((p,i)=>{const v=document.querySelector(`input[name=s${i}]:checked`);const ok=v&&+v.value===p[1];if(ok)n++;document.getElementById('sf'+i).textContent=ok?'✅':'❌ '+(p[1]?'A inventor':'B invention');});
+document.getElementById('sortFb').textContent=`Score: ${n} / ${S.length}`+(n===S.length?' — Excellent! ممتاز':' — Try again!');}
+const Q=[["What does ‘qomrah’ mean?",["bright light","dark place","old camera"],1,"‘Qomrah’ means ‘dark place’."],
+["Who invented early photography?",["Marconi","Thomas Edison","Ibn al-Haytham"],2,"Ibn al-Haytham invented early photography."],
+["When did Marconi win the Nobel Prize?",["in 1879","in 1909","in 1930"],1,"Marconi won the Nobel Prize in 1909."],
+["A: I’ve never seen an old light bulb. B: ______",["Nor have I.","You’re right!","I’m not surprised."],0,"Nor have I = I haven’t either."],
+["This is the room ______ you can see old inventions.",["who","where","when"],1,"Where is for places."]];
+let answered=0,score=0;
+document.getElementById('quiz').innerHTML=Q.map((q,i)=>`<div><p><b>${i+1}. ${q[0]}</b></p>`+
+q[1].map((o,j)=>`<button class="opt" onclick="ans(this,${i},${j})">${o}</button>`).join('')+`<p class="fb" id="qf${i}"></p></div>`).join('');
+function ans(btn,i,j){const box=btn.parentElement;if(box.dataset.done)return;box.dataset.done=1;answered++;
+[...box.querySelectorAll('.opt')].forEach((b,k)=>{b.disabled=true;if(k===Q[i][2])b.classList.add('ok');else if(k===j)b.classList.add('bad');});
+if(j===Q[i][2])score++;document.getElementById('qf'+i).textContent=(j===Q[i][2]?'✅ Correct! ':'❌ ')+Q[i][3];
+if(answered===Q.length)document.getElementById('score').textContent=`Your score: ${score} / ${Q.length}`;}
+function timer(btn){btn.disabled=true;let t=120;const c=document.getElementById('clock');
+const iv=setInterval(()=>{c.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(t--<=0){clearInterval(iv);c.textContent='⏰ Time!';btn.disabled=false;}},1000);}
+</script></body></html>

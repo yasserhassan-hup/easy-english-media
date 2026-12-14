@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grade 8B · Unit 4 · Lesson 5 — Feelings & Question Tags | Easy English</title>
+<meta name="robots" content="noindex,nofollow"><style>
+:root{--navy:#12355b;--teal:#0e7c86;--gold:#f2b705;--bg:#f4f8fa;--ink:#16324a}*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;user-select:none}
+.wm{position:fixed;inset:0;pointer-events:none;z-index:1}.wm span{position:absolute;transform:rotate(-24deg);font-weight:800;color:rgba(18,53,91,.07);font-size:22px;white-space:nowrap}
+header{background:linear-gradient(120deg,var(--navy),#0e4a63);color:#fff;padding:28px 20px;text-align:center;position:relative;z-index:2}header img{height:56px;background:#fff;border-radius:14px;padding:6px 12px}h1{margin:12px 0 4px;font-size:clamp(24px,4vw,38px)}header p{margin:0;color:#ffe9a8;font-weight:700}
+main{max-width:960px;margin:auto;padding:20px;position:relative;z-index:2}section{background:#fff;border-radius:22px;padding:22px;margin:18px 0;box-shadow:0 10px 28px rgba(18,53,91,.12);border-top:6px solid var(--teal)}h2{color:var(--navy);margin-top:0}.ar{direction:rtl;text-align:right;color:#55707f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.phrase{border:2px solid #d5e3e8;border-radius:16px;padding:14px}.phrase b{color:var(--navy)}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--navy);color:#fff}button:hover{background:var(--teal)}button.gold{background:var(--gold);color:var(--navy)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:#eef5f7;color:var(--ink);border:2px solid #d5e3e8}.opt.ok{background:#e2f5e9;border-color:#2e9e5b}.opt.no{background:#fde8e8;border-color:#c8102e}.fb{font-weight:700;min-height:1.5em}footer{text-align:center;padding:24px;color:#55707f;position:relative;z-index:2}
+</style></head><body oncontextmenu="return false">
+<div class="wm"><span style="top:18%;left:8%">Easy English with Yasser Hassan</span><span style="top:55%;left:45%">Easy English with Yasser Hassan</span><span style="top:85%;left:15%">Easy English with Yasser Hassan</span></div>
+<header><img src="../../assets/logo-horizontal.svg" alt="Easy English with Yasser Hassan"><h1>Grade 8B · Unit 4 · Lesson 5</h1><p>Feelings &amp; Question Tags · المشاعر والأسئلة الذيلية</p></header>
+<main>
+<section><h2>🎯 Objectives · الأهداف</h2><p>By the end of the lesson, I can name and use words for feelings, and form and answer question tags.</p><p class="ar">بنهاية الدرس أستطيع استخدام كلمات المشاعر وتكوين الأسئلة الذيلية والإجابة عنها.</p></section>
+<section><h2>😊 Words for Feelings · كلمات المشاعر</h2><div class="grid" id="words"></div></section>
+<section><h2>📌 Question Tags · القاعدة</h2><p><b>Positive statement → negative tag:</b> Your name is Laith, <b>isn’t it?</b></p><p><b>Negative statement → positive tag:</b> You don’t like blogging, <b>do you?</b></p><p>You’re 13 years old, <b>aren’t you?</b> · You often give someone a call, <b>don’t you?</b></p></section>
+<section><h2>🎮 Sort the Feelings · صنّف المشاعر</h2><p>Tap each feeling, then choose Positive or Negative.</p><div id="sort"></div><p class="fb" id="sortfb"></p></section>
+<section><h2>❓ Quiz · اختبار سريع</h2><div id="quiz"></div><p class="fb" id="score"></p></section>
+<section><h2>🏆 Team Challenge · تحدي الفرق</h2><p>In pairs, ask three question tags about feelings. Example: <i>You feel nervous before tests, don’t you?</i></p><button class="gold" onclick="timer()">Start 2:00 timer ⏱</button> <b id="time"></b></section>
+<section><h2>🎟 Exit Ticket · بطاقة الخروج</h2><p>I feel ______ because ______.</p><p>You are ______, ______?</p></section>
+</main><footer>Easy English with Yasser Hassan · <a href="https://yasserhassan-hup.github.io/easy-english-media/stg-k7q2m9/">Student Platform</a></footer>
+<script>
+var words=[['embarrassed','محرج'],['disappointed','محبط'],['jealous','غيور'],['upset','منزعج'],['confused','مرتبك'],['curious','فضولي'],['delighted','مسرور جداً'],['nervous','متوتر'],['calm','هادئ'],['serious','جاد'],['proud','فخور'],['miserable','بائس']];
+document.getElementById('words').innerHTML=words.map(function(w){return '<div class="phrase"><b>'+w[0]+'</b><br>'+w[1]+'</div>'}).join('');
+var feelings=[['delighted',1],['nervous',0],['proud',1],['miserable',0],['calm',1],['upset',0]],done=0;
+document.getElementById('sort').innerHTML=feelings.map(function(f,i){return '<p><b>'+f[0]+'</b> <button onclick="pick('+i+',1,this)">Positive</button> <button onclick="pick('+i+',0,this)">Negative</button></p>'}).join('');
+function pick(i,v,b){var ok=feelings[i][1]===v;b.className=ok?'gold':'';b.textContent+=ok?' ✓':' ✗';if(ok&&!b.dataset.done){b.dataset.done=1;done++;document.getElementById('sortfb').textContent='Correct: '+done+' / '+feelings.length;}}
+var qs=[['He lost the match. He is ______.',['delighted','disappointed','curious'],1,'His team lost, so he is disappointed.'],['Your name is Laith, ______?',['isn’t it','aren’t you','don’t you'],0,'Positive statement → negative tag.'],['You don’t like blogging, ______?',['do you','don’t you','are you'],0,'Negative statement → positive tag.']],score=0,answered=0;
+document.getElementById('quiz').innerHTML=qs.map(function(q,i){return '<p><b>'+(i+1)+'. '+q[0]+'</b></p>'+q[1].map(function(o,j){return '<button class="opt" onclick="ans('+i+','+j+',this)">'+o+'</button>'}).join('')+'<p class="fb" id="fb'+i+'"></p>'}).join('');
+function ans(i,j,b){if(b.parentNode.dataset.done)return;b.parentNode.dataset.done=1;var ok=j===qs[i][2];b.className='opt '+(ok?'ok':'no');if(ok)score++;answered++;document.getElementById('fb'+i).textContent=(ok?'✓ Correct! ':'✗ ')+qs[i][3];if(answered===qs.length)document.getElementById('score').textContent='Your score: '+score+' / '+qs.length;}
+function timer(){var s=120,e=document.getElementById('time');var iv=setInterval(function(){e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(--s<0){clearInterval(iv);e.textContent='Time up! ⏰'}},1000);}
+</script></body></html>
