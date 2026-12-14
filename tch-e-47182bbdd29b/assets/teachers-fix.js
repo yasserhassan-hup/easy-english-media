@@ -264,7 +264,7 @@
     var d=document.createElement('div');d.id='ee-lessons';
     d.style.cssText='max-width:1180px;margin:18px auto;padding:20px;background:linear-gradient(120deg,#12355b,#0e4a63);border-radius:22px;color:#fff;box-shadow:0 12px 30px rgba(18,53,91,.25)';
     var G=[['🌱','Grades 1–4','الصفوف 1 إلى 4','./lessons/grades-1-4/','قيد الإعداد'],
-           ['🌿','Grades 5–8','الصفوف 5 إلى 8','./lessons/grades-5-8/','Grade 8 · Unit 4 + Unit 5 L1 ▶'],
+           ['🌿','Grades 5–8','الصفوف 5 إلى 8','./lessons/grades-5-8/','Grade 8 · Unit 4 + Unit 5 ▶'],
            ['🌳','Grades 9–12','الصفوف 9 إلى 12','./lessons/grades-9-12/','قيد الإعداد']];
     d.innerHTML='<h2 style="color:#fff;margin:0 0 6px">🎬 Interactive Lessons</h2>'
       +'<p style="margin:0 0 14px;color:#ffe9a8">دروس ويب خفيفة تفاعلية — كل أربع صفوف في أيقونة · الأصول الثقيلة محفوظة في الأرشيف</p>'
@@ -390,4 +390,63 @@
   }
   new MutationObserver(check).observe(document.body,{childList:true,subtree:true});
   check();
+})();
+
+/* v26 luxury teacher-desk design + navigation polish — inside only.
+   Gate/decryption/exam bank untouched; sequence, search and sections intact.
+   Warm wood, gold trim, chalkboard welcome, desk drawers, big touch targets. */
+(function () {
+  'use strict';
+  var css = document.createElement('style');
+  css.id = 'ee-luxury-v26';
+  css.textContent =
+    '@keyframes eeRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}' +
+    '@keyframes eeGlow{0%,100%{box-shadow:0 18px 42px rgba(18,53,91,.30),inset 0 0 0 2px rgba(242,183,5,.35)}50%{box-shadow:0 22px 50px rgba(18,53,91,.38),inset 0 0 0 2px rgba(242,183,5,.6),0 0 26px rgba(242,183,5,.25)}}' +
+    'body.ee-inside{background:linear-gradient(180deg,#f7e8c8 0,#fdf6e7 220px,#eef5f6 560px) !important;background-attachment:fixed}' +
+    'body.ee-inside::before{content:"";position:fixed;inset:0 0 auto;height:10px;z-index:10000;background:linear-gradient(90deg,#8a5a2b,#f2b705,#0e7c86,#12355b,#f2b705,#8a5a2b);pointer-events:none}' +
+    'body.ee-inside main{animation:eeRise .45s ease both;padding-bottom:110px}' +
+    'body.ee-inside .ee-welcome{border:8px solid #8a5a2b;border-radius:30px;animation:eeGlow 5s ease-in-out infinite}' +
+    'body.ee-inside .ee-greet{font-size:clamp(22px,3.4vw,32px);font-weight:900;margin:0 0 6px}' +
+    'body.ee-inside .ee-quote{font-size:17px;line-height:1.9}body.ee-inside .ee-quote small{display:block;color:#ffe9a8;margin-top:4px}' +
+    'body.ee-inside .ee-tools-row{font-size:26px;letter-spacing:8px;margin-top:12px}' +
+    'body.ee-inside .card,body.ee-inside article,body.ee-inside .tool,body.ee-inside .tile{border-radius:24px;border:1px solid #e8dcc0;border-top:6px solid #f2b705;box-shadow:0 14px 32px rgba(90,58,20,.14);min-height:56px}' +
+    '@media(hover:hover){body.ee-inside .card:hover,body.ee-inside article:hover,body.ee-inside .tool:hover,body.ee-inside .tile:hover{transform:translateY(-5px);box-shadow:0 24px 46px rgba(18,53,91,.22),0 6px 14px rgba(242,183,5,.22);border-top-color:#0e7c86}}' +
+    'body.ee-inside .card:active,body.ee-inside .tool:active,body.ee-inside .tile:active,body.ee-inside button:active{transform:scale(.98)}' +
+    'body.ee-inside [data-ee-icon]::before{width:58px;height:58px;font-size:28px;border-radius:18px 18px 18px 6px;border:2px solid #f2b705;box-shadow:0 10px 22px rgba(18,53,91,.28)}' +
+    /* desk drawers: bigger, clearer active state */
+    'body.ee-inside .ee-drawer{min-width:64px;min-height:62px;border-radius:16px 16px 8px 8px !important;border-top-width:6px !important;box-shadow:0 8px 20px rgba(90,58,20,.18);transition:transform .2s ease,box-shadow .2s ease,background .2s ease}' +
+    'body.ee-inside .ee-drawer .ee-nav-label{font-size:11px}' +
+    '@media(hover:hover){body.ee-inside .ee-drawer:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(18,53,91,.24)}}' +
+    'body.ee-inside .ee-drawer.ee-active{outline:3px solid #f2b705;outline-offset:2px}' +
+    'body.ee-inside .ee-drawer.ee-active .ee-nav-label{color:#ffe9a8}' +
+    '@media(max-width:640px){body.ee-inside .ee-drawer{min-width:48px;min-height:56px}body.ee-inside .ee-drawer .ee-nav-label{font-size:9px}}' +
+    /* Interactive Lessons card */
+    '#ee-lessons{border:3px solid #f2b705 !important;border-radius:28px !important;box-shadow:0 22px 48px rgba(18,53,91,.32) !important;animation:eeRise .5s ease both}' +
+    '#ee-lessons a{transition:transform .2s ease,box-shadow .2s ease}' +
+    '@media(hover:hover){#ee-lessons a:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(0,0,0,.28)}}' +
+    /* sequence overlay polish */
+    '#ee-seq>div{animation:eeRise .45s ease both}' +
+    '#ee-seq button{transition:transform .2s ease,box-shadow .2s ease}' +
+    '@media(hover:hover){#ee-seq button:hover{transform:translateY(-3px)}}' +
+    '#ee-seq button:focus-visible{outline:3px solid #f2b705;outline-offset:3px}' +
+    /* search + fabs */
+    '.ee-fab{min-height:54px;font-size:16px;border-width:3px}' +
+    '.ee-search-box{border-radius:28px;border-top:8px solid #f2b705;animation:eeRise .3s ease both}' +
+    '.ee-res{min-height:56px;border-radius:18px}' +
+    'body.ee-inside input,body.ee-inside select,body.ee-inside textarea{min-height:48px;font-size:16px}' +
+    'body.ee-inside table{border-radius:22px;overflow:hidden}' +
+    'body.ee-inside th{background:linear-gradient(120deg,#12355b,#0e4a63)}' +
+    '@media(prefers-reduced-motion:reduce){body.ee-inside main,#ee-lessons,#ee-seq>div,.ee-search-box{animation:none}body.ee-inside .ee-welcome{animation:none}}';
+  document.head.appendChild(css);
+  /* navigation: keep active drawer in view, announce current section */
+  function navPolish(){
+    document.querySelectorAll('.ee-drawer').forEach(function(d){
+      var on=d.classList.contains('ee-active');
+      if(on)d.setAttribute('aria-current','page');else d.removeAttribute('aria-current');
+    });
+  }
+  var t=false;
+  new MutationObserver(function(){if(t)return;t=true;requestAnimationFrame(function(){t=false;navPolish();});})
+    .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  navPolish();
 })();
