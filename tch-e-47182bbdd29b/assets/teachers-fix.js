@@ -315,3 +315,79 @@
     requestAnimationFrame(function () { tick = false; lazy(); });
   }).observe(document.body, { childList: true, subtree: true });
 })();
+
+/* v25 approved entry sequence — password gate first (untouched), then after
+   login: welcome chalkboard -> platform mission -> seven numbered icons.
+   Overlay only; search, Interactive Lessons and all sections stay intact. */
+(function () {
+  'use strict';
+  var LABELS = ['Guides','Noor','Preparation','Records','Record Files','Writing','Students'];
+  var AR = ['أدلة المعلم','منصة نور','التحضير','رصد الدرجات','ملفات رصد جاهزة','أنواع الكتابة','منصة الطالب'];
+  var ICONS = ['📘','🌙','✎','☰','🗂️','✒️','🎓'];
+  var COLORS = ['#12355b','#0e7c86','#e07b1f','#7b4fa6','#2e9e5b','#2696dc','#c9930a'];
+  var shown = false;
+  function done(){ try{sessionStorage.setItem('ee:seq','1');}catch(e){} var o=document.getElementById('ee-seq'); if(o)o.remove(); }
+  function stepDots(n){ return [1,2,3].map(function(i){return '<span style="width:11px;height:11px;border-radius:50%;display:inline-block;margin:0 4px;background:'+(i===n?'#f2b705':'rgba(255,255,255,.35)')+'"></span>';}).join(''); }
+  function shell(step, inner){
+    var o=document.getElementById('ee-seq');
+    if(!o){ o=document.createElement('div'); o.id='ee-seq'; document.body.appendChild(o); }
+    o.setAttribute('dir','rtl');
+    o.style.cssText='position:fixed;inset:0;z-index:10003;overflow:auto;background:linear-gradient(160deg,#fdf6e7,#eef5f6);display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit';
+    o.innerHTML='<div style="max-width:860px;width:100%;text-align:center">'
+      +'<div aria-hidden="true" style="margin-bottom:14px">'+stepDots(step)+'</div>'+inner+'</div>';
+    var b=o.querySelector('[data-ee-next]'); if(b)b.focus();
+    return o;
+  }
+  var BTN='background:linear-gradient(135deg,#f2b705,#e07b1f);color:#12355b;border:0;border-radius:999px;padding:15px 34px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 12px 26px rgba(18,53,91,.28);min-height:54px';
+  var SKIP='<div style="margin-top:16px"><button type="button" data-ee-skip style="background:none;border:0;color:#55707f;font-size:14px;font-weight:700;cursor:pointer;text-decoration:underline">تخطي والدخول مباشرة</button></div>';
+  function welcome(){
+    var q=['«التعليم هو أقوى سلاح يمكنك استخدامه لتغيير العالم.»','«المعلم الجيد يلهم الأمل ويشعل الخيال ويغرس حب التعلم.»','«ازرع اليوم في طلابك ما تريد أن تحصده غداً.»'][new Date().getDate()%3];
+    var o=shell(1,'<div style="background:linear-gradient(120deg,#12355b,#0e4a63 60%,#0e7c86);border:8px solid #8a5a2b;outline:2px dashed rgba(255,255,255,.35);outline-offset:-16px;border-radius:28px;padding:clamp(28px,6vw,52px);color:#fff;box-shadow:0 22px 48px rgba(18,53,91,.32)">'
+      +'<div style="font-size:52px" aria-hidden="true">🍎</div>'
+      +'<h1 style="color:#fff !important;margin:8px 0 6px;font-size:clamp(30px,6vw,46px)">أهلاً بك، أستاذ ياسر</h1>'
+      +'<p style="color:#ffe9a8;font-size:19px;margin:0 0 14px" dir="ltr">Welcome, Mr. Yasser · Easy English Teachers Platform</p>'
+      +'<p style="color:#fff;font-size:17px;line-height:1.9;margin:0 auto 26px;max-width:560px">'+q+'</p>'
+      +'<button type="button" data-ee-next style="'+BTN+'">ادخل المنصة ←</button></div>'+SKIP);
+    o.querySelector('[data-ee-next]').onclick=mission;
+    o.querySelector('[data-ee-skip]').onclick=done;
+  }
+  function mission(){
+    var o=shell(2,'<div style="background:#fff;border:1px solid #e3ebef;border-top:8px solid #f2b705;border-radius:28px;padding:clamp(28px,6vw,48px);box-shadow:0 22px 48px rgba(18,53,91,.16)">'
+      +'<div style="font-size:48px" aria-hidden="true">🎯</div>'
+      +'<h1 style="color:#12355b !important;margin:8px 0 6px;font-size:clamp(28px,5vw,40px)">رسالة المنصة</h1>'
+      +'<p style="color:#0e7c86;font-weight:800;margin:0 0 18px" dir="ltr">Our Mission</p>'
+      +'<p style="color:#16324a;font-size:18px;line-height:2;margin:0 auto 14px;max-width:620px">أن نجعل تعليم اللغة الإنجليزية أوضح وأمتع وأقرب إلى الطالب، وأن نضع بين يدي المعلم كل ما يحتاجه في مكان واحد: الأدلة، والتحضير، والرصد، والكتابة، والدروس التفاعلية.</p>'
+      +'<p style="color:#55707f;font-size:15px;line-height:1.8;margin:0 auto 26px;max-width:620px" dir="ltr">Making English teaching clearer and more joyful, with everything the teacher needs in one place.</p>'
+      +'<button type="button" data-ee-next style="'+BTN+'">إلى أقسام المنصة ←</button></div>'+SKIP);
+    o.querySelector('[data-ee-next]').onclick=icons;
+    o.querySelector('[data-ee-skip]').onclick=done;
+  }
+  function icons(){
+    var tiles=LABELS.map(function(l,i){
+      return '<button type="button" data-ee-go="'+(i+1)+'" style="background:#fff;border:1px solid #e0e9ed;border-top:6px solid '+COLORS[i]+';border-radius:22px;padding:20px 10px 16px;cursor:pointer;box-shadow:0 10px 24px rgba(18,53,91,.12);min-height:132px;color:#12355b">'
+        +'<span style="display:block;font-size:34px;line-height:1.1" aria-hidden="true">'+ICONS[i]+'</span>'
+        +'<span style="display:block;font-size:30px;font-weight:900;line-height:1.2">'+(i+1)+'</span>'
+        +'<span style="display:block;font-weight:800" dir="ltr">'+l+'</span>'
+        +'<small style="display:block;color:#55707f;margin-top:3px">'+AR[i]+'</small></button>';
+    }).join('');
+    var o=shell(3,'<h1 style="color:#12355b !important;margin:0 0 6px;font-size:clamp(28px,5vw,40px)">أقسام المنصة</h1>'
+      +'<p style="color:#55707f;margin:0 0 22px">اختر قسماً للبدء · <span dir="ltr">Choose a section</span></p>'
+      +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px">'+tiles+'</div>'+SKIP);
+    o.querySelectorAll('[data-ee-go]').forEach(function(b){
+      b.onclick=function(){
+        var n=b.getAttribute('data-ee-go'); done();
+        var d=document.querySelector('.ee-drawer[data-ee-num="'+n+'"]');
+        if(d)d.click();
+      };
+    });
+    o.querySelector('[data-ee-skip]').onclick=done;
+  }
+  function check(){
+    if(document.getElementById('gate')){ shown=false; try{sessionStorage.removeItem('ee:seq');}catch(e){} return; }
+    if(shown||document.getElementById('ee-seq'))return;
+    try{ if(sessionStorage.getItem('ee:seq')==='1')return; }catch(e){}
+    shown=true; welcome();
+  }
+  new MutationObserver(check).observe(document.body,{childList:true,subtree:true});
+  check();
+})();
