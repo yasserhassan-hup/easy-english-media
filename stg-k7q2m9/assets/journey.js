@@ -767,9 +767,17 @@
     host.id = 'ee-journey';
     document.body.appendChild(host);
     root = host.attachShadow({mode:'open'});
-    root.innerHTML = '<style>' + CSS + '</style>' +
+    root.innerHTML = '<style>' + CSS +
+      '.j-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:6px}' +
+      '.j-crumb{text-align:center;color:#55707f;font-weight:800;margin:4px 0}' +
+      '</style>' +
       '<div class="j-wrap" dir="rtl" lang="ar"><div class="j-card">' +
-      '<div class="j-head"><h2>رحلتي · <span dir="ltr">My Journey</span></h2>' +
+      '<div class="j-head"><div class="j-nav">' +
+      '<button type="button" class="j-btn ghost" id="jNavBack">→ رجوع</button>' +
+      '<button type="button" class="j-btn ghost" id="jNavHome">⌂ الرئيسية</button>' +
+      '<button type="button" class="j-btn ghost" id="jNavFwd">تقدّم ←</button></div>' +
+      '<p class="j-crumb">الرئيسية › رحلتي</p>' +
+      '<h2>رحلتي · <span dir="ltr">My Journey</span></h2>' +
       '<p>مسارك ونقاطك ومراجعتك في مكان واحد — تقدمك محفوظ على جهازك</p>' +
       '<div class="j-stats" id="jStats"></div></div>' +
       SECTIONS.map(function(s){
@@ -779,10 +787,21 @@
           '<span class="chev" aria-hidden="true">▾</span></button>' +
           '<div class="j-sec-body" id="jBody-' + s[2] + '"></div></section>';
       }).join('') +
-      '<button type="button" class="j-btn ghost j-close" id="jClose">← عودة لاختيار الصف</button>' +
+      '<button type="button" class="j-btn ghost j-close" id="jClose">← عودة للصفحة الرئيسية</button>' +
       '</div></div><div class="j-toast" role="status" aria-live="polite"></div>';
     toastEl = root.querySelector('.j-toast');
-    root.querySelector('#jClose').onclick = closeJourney;
+    root.querySelector('#jClose').onclick = function(){
+      if (window.__eeNav) window.__eeNav.back(); else closeJourney();
+    };
+    root.querySelector('#jNavBack').onclick = function(){
+      if (window.__eeNav) window.__eeNav.back(); else closeJourney();
+    };
+    root.querySelector('#jNavHome').onclick = function(){
+      if (window.__eeNav) window.__eeNav.home(); else closeJourney();
+    };
+    root.querySelector('#jNavFwd').onclick = function(){
+      if (window.__eeNav) window.__eeNav.forward();
+    };
     root.querySelectorAll('.j-sec').forEach(function(sec){
       sec.querySelector('.j-sec-head').onclick = function(){
         var open = sec.classList.contains('open');
@@ -801,44 +820,7 @@
     host.querySelector('.j-wrap') && 0;
   }
 
-  // Inject the My Journey icon beside the three grade-group icons on the
-  // welcome step-2 page (inside its shadow DOM), re-asserting as needed.
-  function inject(){
-    var w = document.getElementById('ee-welcome');
-    if (!w || !w.shadowRoot) return;
-    var sr = w.shadowRoot;
-    if (sr.getElementById('ee-journey-card')) return;
-    var groups = sr.querySelector('.w-groups');
-    if (!groups) return;
-    var style = document.createElement('style');
-    style.textContent =
-      '.w-groups{grid-template-columns:repeat(4,1fr)!important;max-width:1180px!important}' +
-      '@media(max-width:900px){.w-groups{grid-template-columns:repeat(2,1fr)!important}}' +
-      '@media(max-width:520px){.w-groups{grid-template-columns:1fr!important}}';
-    sr.appendChild(style);
-    var card = document.createElement('button');
-    card.type = 'button';
-    card.id = 'ee-journey-card';
-    card.className = 'w-group';
-    card.style.setProperty('--gc', '#c8102e');
-    card.setAttribute('aria-label', 'رحلتي My Journey');
-    card.innerHTML = '<span class="ic" aria-hidden="true">🧭</span>' +
-      '<span class="range">My Journey</span>' +
-      '<span class="ar" lang="ar">رحلتي</span>' +
-      '<span class="sub">مساري ونقاطي ومراجعتي</span>';
-    card.addEventListener('click', openJourney);
-    groups.appendChild(card);
-  }
-  inject();
-  document.addEventListener('DOMContentLoaded', inject);
-  window.addEventListener('load', inject);
-  var tries = 0;
-  var heal = setInterval(function(){
-    tries++;
-    inject();
-    if (tries > 120) clearInterval(heal);
-  }, 500);
-  if ('MutationObserver' in window) {
-    new MutationObserver(inject).observe(document.body, {childList:true});
-  }
+  // My Journey is opened from the welcome hub icon (welcome.js v9).
+  window.__eeOpenJourney = openJourney;
+  window.__eeCloseJourney = closeJourney;
 })();

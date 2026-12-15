@@ -1,8 +1,10 @@
-// Easy English — student welcome page v8 (new approved design) (approved) as entry layer over the SPA.
-// Step 1: welcome. Step 2: main page with three grade-group icons
-// (Grades 1-4 / 5-8 / 9-12); each expands to its grades, which enter the
-// existing app routes (#/g{n} term choice). Direct #/... links, search,
-// lessons and continue-where-you-stopped are untouched.
+// Easy English — student welcome page v9 (interactive second page) as entry layer over the SPA.
+// Step 1: welcome. Step 2: interactive hub page with four big icons
+// (Choose your grade / My Journey / Oman Map / Writing Assistant); each
+// opens its own page, with back / forward / home navigation buttons and a
+// breadcrumb. Grade groups enter the existing app routes (#/g{n} term
+// choice). Direct #/... links, search, lessons and
+// continue-where-you-stopped are untouched.
 (function () {
   'use strict';
   function isAppRoute() { var h=location.hash||''; return /^#\//.test(h) && h!=='#/welcome'; }
@@ -120,6 +122,28 @@
     '@media(max-width:640px){.w-search{padding:9px 14px;font-size:14px}}',
     '.w-back{display:block;margin:26px auto 0;background:none;border:0;cursor:pointer;font:inherit;font-weight:800;color:#0e7c86;padding:10px 16px;min-height:44px}',
     '@media(max-width:720px){.w-groups{grid-template-columns:1fr}.w-grades{grid-template-columns:repeat(2,1fr)}.w-hero{padding-top:28px}}',
+    '.w-hub{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:860px;margin:0 auto}',
+    '.w-hub .w-group{padding:38px 16px 30px}',
+    '.w-hub .ic{font-size:72px}',
+    '.w-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:18px auto 6px;max-width:860px}',
+    '.w-nav button{cursor:pointer;font:inherit;font-weight:900;border-radius:999px;padding:11px 22px;min-height:48px;background:#12355b;color:#fff;border:2px solid #f2b705;box-shadow:0 8px 20px rgba(18,53,91,.18)}',
+    '.w-nav button:disabled{opacity:.35;cursor:default;box-shadow:none}',
+    '.w-crumb{text-align:center;color:#55707f;font-weight:800;margin:8px 0 0}',
+    '.w-page{max-width:860px;margin:0 auto}',
+    '.w-govs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}',
+    '.w-gov{cursor:pointer;font:inherit;font-weight:900;color:#12355b;background:#e6f4f3;border:3px solid #0e7c86;border-radius:16px;padding:16px 6px;min-height:60px;font-size:17px}',
+    '.w-gov.sel{background:#0e7c86;color:#fff}.w-gov.done{border-color:#f2b705}',
+    '.w-govcard{margin-top:16px;border:3px solid #f2b705;border-radius:20px;padding:18px;background:#fffdf4;text-align:right}',
+    '.w-govcard h3{margin:0 0 8px;color:#12355b;font-size:22px}',
+    '.w-chip2{display:inline-block;background:#0e7c86;color:#fff;border-radius:999px;padding:4px 14px;margin:3px;font-weight:700}',
+    '.w-opt{cursor:pointer;font:inherit;font-weight:800;background:#fff;border:3px solid #12355b;border-radius:12px;padding:11px 18px;margin:4px;min-height:50px}',
+    '.w-opt.right{background:#1a8f4a;color:#fff;border-color:#1a8f4a}.w-opt.wrong{background:#c0392b;color:#fff;border-color:#c0392b}',
+    '.w-points{text-align:center;font-weight:900;color:#12355b;background:#fff;border:3px solid #f2b705;border-radius:16px;padding:12px;margin:0 auto 16px;max-width:860px}',
+    '.w-write{width:100%;min-height:96px;font:inherit;font-size:18px;padding:14px;border:3px solid #0e7c86;border-radius:16px;direction:ltr;text-align:left}',
+    '.w-ex{cursor:pointer;font:inherit;background:#fff;border:2px dashed #f2b705;border-radius:999px;padding:9px 16px;margin:4px;direction:ltr}',
+    '.w-hint{background:#fff8e1;border-inline-start:6px solid #f2b705;border-radius:10px;padding:11px 14px;margin:9px 0;font-weight:700;text-align:right}',
+    '.w-hint.good{background:#e6f7ec;border-inline-start-color:#1a8f4a}',
+    '@media(max-width:560px){.w-hub{grid-template-columns:1fr}.w-hub .w-group{padding:26px 12px 20px}.w-hub .ic{font-size:56px}}',
     '@media(prefers-reduced-motion:reduce){.w-group,.w-grades.open,.w-flow{animation:none!important;transition:none!important}}'
   ].join('\n');
 
@@ -167,6 +191,44 @@
         '<span class="a" lang="ar">' + AR[n - 1] + '</span></button>';
     }
     return html;
+  }
+
+
+  var GOVS=[
+    ['مسقط','Muscat','capital = عاصمة|sea = بحر|port = ميناء','Sultan Qaboos Grand Mosque, Muttrah Corniche, Royal Opera House','Muscat is the ______ of Oman.','capital|desert|mountain',0],
+    ['ظفار','Dhofar','rain = مطر|green = أخضر|camel = جمل','Salalah, Al Mughsail Beach, Frankincense trees','Salalah is famous for ______ in summer (Khareef).','snow|rain and green hills|ice',1],
+    ['مسندم','Musandam','fjord = خليج ضيق|boat = قارب|dolphin = دلفين','Khasab, Telegraph Island, fjords','In Musandam, you can see ______ in the sea.','dolphins|penguins|bears',0],
+    ['البريمي','Al Buraimi','oasis = واحة|fort = حصن|date palm = نخلة تمر','Al Buraimi Oasis, Al Hillah Fort','An oasis has water and ______ trees.','pine|palm|apple',1],
+    ['الداخلية','Ad Dakhiliyah','mountain = جبل|castle = قلعة|falaj = فلج','Nizwa Fort, Jabal Akhdar, Bahla Fort','Nizwa is famous for its old ______.','fort|airport|beach',0],
+    ['شمال الباطنة','North Al Batinah','farm = مزرعة|fish = سمك|coast = ساحل','Sohar, Sohar Fort, farms and beaches','Sohar is a city on the ______.','coast|desert only|snow',0],
+    ['جنوب الباطنة','South Al Batinah','hot spring = عين حارة|wadi = وادي|village = قرية','Rustaq, Al Hazm Castle, Ain Al Kasfah','Ain Al Kasfah is a hot ______.','spring|mountain|market',0],
+    ['جنوب الشرقية','South Ash Sharqiyah','turtle = سلحفاة|sand = رمل|island = جزيرة','Sur, Ras Al Jinz turtles, Masirah Island','At Ras Al Jinz, ______ come to the beach.','turtles|lions|wolves',0],
+    ['شمال الشرقية','North Ash Sharqiyah','desert = صحراء|dune = كثيب رملي|pool = بركة','Wahiba Sands, Wadi Bani Khalid, Ibra','Wahiba Sands has big sand ______.','dunes|lakes|forests',0],
+    ['الظاهرة','Ad Dhahirah','heritage = تراث|tower = برج|valley = وادي','Ibri, Bat tombs, old towers','Bat is famous for very old ______.','tombs|towers of glass|trains',0],
+    ['الوسطى','Al Wusta','empty = خالٍ|gazelle = غزال|rock garden = حديقة صخرية','Duqm, Al Huqf, Arabian Oryx Sanctuary','The Arabian ______ lives in Al Wusta.','oryx|elephant|tiger',0]
+  ];
+  var VERBS={go:'goes',play:'plays',like:'likes',watch:'watches',read:'reads',write:'writes',run:'runs',eat:'eats',drink:'drinks',live:'lives',study:'studies',speak:'speaks',swim:'swims',visit:'visits',love:'loves',need:'needs',want:'wants',work:'works',teach:'teaches',fly:'flies',wash:'washes',fix:'fixes',try:'tries',carry:'carries',sing:'sings',dance:'dances',cook:'cooks',help:'helps'};
+  function omanState(){ try{return JSON.parse(localStorage.getItem('ee:oman')||'{}');}catch(e){return{};} }
+  function omanSave(s){ try{localStorage.setItem('ee:oman',JSON.stringify(s));}catch(e){} }
+  function checkSentence(s){
+    var hints=[],t=s.trim();
+    if(!t)return['اكتب جملة أولاً ثم اضغط «افحص جملتي».'];
+    if(!/^[A-Z]/.test(t))hints.push('🔠 ابدأ الجملة بحرف كبير (Capital letter). مثال: <span dir="ltr">The sun is hot.</span>');
+    if(!/[.!?]$/.test(t))hints.push('⏺️ أنهِ الجملة بنقطة أو علامة مناسبة (. أو ! أو ?).');
+    if(/ {2,}/.test(s))hints.push('↔️ توجد مسافات زائدة بين الكلمات؛ اجعلها مسافة واحدة.');
+    if(/(^| )i( |$|[.,!?])/.test(t))hints.push('🙋 كلمة <b dir="ltr">I</b> (أنا) تُكتب دائمًا بحرف كبير.');
+    var m=t.match(/\b(he|she|it)\s+([a-z]+)\b/i);
+    if(m&&VERBS[m[2].toLowerCase()]&&m[2].toLowerCase()!==VERBS[m[2].toLowerCase()])
+      hints.push('⚙️ مع <b dir="ltr">he / she / it</b> نضيف <b dir="ltr">-s</b> أو <b dir="ltr">-es</b> للفعل: <span dir="ltr">he '+m[2].toLowerCase()+' → he '+VERBS[m[2].toLowerCase()]+'</span>. جرّب تعديلها بنفسك!');
+    var m2=t.match(/\b(they|we|you)\s+([a-z]+(?:s|es))\b/i);
+    if(m2&&Object.keys(VERBS).some(function(v){return VERBS[v]===m2[2].toLowerCase();}))
+      hints.push('⚙️ مع <b dir="ltr">they / we / you</b> يبقى الفعل بدون <b dir="ltr">-s</b>. راجع الفعل في جملتك وحاول إصلاحه.');
+    var pn=t.match(/\b(oman|muscat|salalah|nizwa|sohar|sur|duqm)\b/);
+    if(pn)hints.push('📍 أسماء الأماكن تبدأ بحرف كبير: <span dir="ltr">'+pn[1].charAt(0).toUpperCase()+pn[1].slice(1)+'</span>.');
+    if(/\b(\w+)\s+\1\b/i.test(t))hints.push('🔁 توجد كلمة مكررة مرتين متتاليتين؛ احذف واحدة.');
+    if(!hints.length)hints.push('✅ جملة سليمة من الأخطاء البسيطة التي أفحصها. أحسنت!');
+    hints.push('🌟 اقتراح تحسين: أضف كلمة وصف مثل <span dir="ltr">beautiful / big / happy</span>، أو سببًا بـ <span dir="ltr">because</span>، لتجعل جملتك أغنى — بصياغتك أنت.');
+    return hints;
   }
 
   function showWelcome(step) {
@@ -221,38 +283,105 @@
           '<p class="w-foot">Easy English with Yasser Hassan · تعليم أوضح… وتعلّم أمتع</p>' +
         '</section>' +
         '<section id="wStep2"' + (step === 2 ? '' : ' hidden') + '>' +
-          '<h2 class="w-title">اختر صفّك · Choose Your Grade</h2>' +
-          '<p class="w-title-sub">ثلاث محطات على الفلج، وكل محطة فيها صفوفها</p>' +
-          '<div class="w-groups">' + groups + '</div>' + panels +
-          (continueBtn ? '<div class="w-cta">' + continueBtn + '</div>' : '') +
-          '<button type="button" class="w-back" id="wBack">← عودة لصفحة الترحيب</button>' +
+          '<div class="w-nav" role="navigation" aria-label="التنقل بين الصفحات">' +
+            '<button type="button" id="wNavBack">→ رجوع</button>' +
+            '<button type="button" id="wNavHome">⌂ الرئيسية</button>' +
+            '<button type="button" id="wNavFwd">تقدّم ←</button>' +
+          '</div>' +
+          '<p class="w-crumb" id="wCrumb">الرئيسية</p>' +
+          '<div id="wPageHub">' +
+            '<h2 class="w-title">ماذا تريد أن تفعل اليوم؟</h2>' +
+            '<p class="w-title-sub">اضغط أي أيقونة لتفتح صفحتها</p>' +
+            '<div class="w-hub">' +
+              '<button type="button" class="w-group" data-page="grades" style="--gc:#0e7c86"><span class="ic">🎓</span><span class="range">Choose Your Grade</span><span class="ar" lang="ar">اختر صفك</span><span class="sub">الصفوف ١ – ١٢ · دروسك وفصولك</span></button>' +
+              '<button type="button" class="w-group" data-page="journey" style="--gc:#c8102e"><span class="ic">🧭</span><span class="range">My Journey</span><span class="ar" lang="ar">رحلتي</span><span class="sub">مساري ونقاطي ومراجعتي</span></button>' +
+              '<button type="button" class="w-group" data-page="map" style="--gc:#007a3d"><span class="ic">🗺️</span><span class="range">Oman Map</span><span class="ar" lang="ar">خريطة عمان</span><span class="sub">محافظات سلطنة عمان بالإنجليزية</span></button>' +
+              '<button type="button" class="w-group" data-page="writing" style="--gc:#805ad5"><span class="ic">✍️</span><span class="range">Writing Assistant</span><span class="ar" lang="ar">مساعد الكتابة</span><span class="sub">اكتب جملة وسننبهك لأخطائك</span></button>' +
+            '</div>' +
+            (continueBtn ? '<div class="w-cta">' + continueBtn + '</div>' : '') +
+          '</div>' +
+          '<div id="wPageGrades" hidden>' +
+            '<h2 class="w-title">اختر صفّك · Choose Your Grade</h2>' +
+            '<p class="w-title-sub">ثلاث محطات على الفلج، وكل محطة فيها صفوفها</p>' +
+            '<div class="w-groups">' + groups + '</div>' + panels +
+          '</div>' +
+          '<div id="wPageMap" class="w-page" hidden>' +
+            '<h2 class="w-title">🗺️ خريطة عمان التعليمية</h2>' +
+            '<p class="w-title-sub">اضغط على محافظة لتتعلم اسمها بالإنجليزية وكلمات وأماكن مشهورة، ثم أجب واكسب 10 نقاط</p>' +
+            '<div class="w-points">⭐ نقاطي: <span id="wOmanPts">0</span></div>' +
+            '<div class="w-govs" id="wGovs"></div>' +
+            '<div class="w-govcard" id="wGovCard" hidden></div>' +
+          '</div>' +
+          '<div id="wPageWriting" class="w-page" hidden>' +
+            '<h2 class="w-title">✍️ مساعد الكتابة</h2>' +
+            '<p class="w-title-sub">اكتب جملة إنجليزية، وسينبّهك المساعد لأخطاء بسيطة ويقترح تحسينًا — دون أن يكتب بدلًا منك</p>' +
+            '<div class="w-points">⭐ نقاطي: <span id="wWritePts">0</span></div>' +
+            '<div id="wExamples"></div>' +
+            '<textarea class="w-write" id="wWriteTxt" placeholder="Write your sentence here..." aria-label="اكتب جملتك بالإنجليزية"></textarea>' +
+            '<div class="w-cta"><button type="button" class="w-btn w-start" id="wWriteCheck">افحص جملتي 🔍</button></div>' +
+            '<div id="wWriteOut"></div>' +
+          '</div>' +
         '</section>' +
       '</div></div>' +
       '<button type="button" class="w-search" id="wSearch" aria-label="بحث شامل · Global search">🔍 بحث · Search</button>';
 
-    function goStep(n) {
-      root.getElementById('wStep1').hidden = n !== 1;
-      root.getElementById('wStep2').hidden = n !== 2;
-      root.getElementById('wWrap').classList.toggle('w-wrap1', n === 1);
+    var PAGES = {welcome:'الترحيب', hub:'الرئيسية', grades:'الرئيسية › اختر صفك',
+      journey:'الرئيسية › رحلتي', map:'الرئيسية › خريطة عمان', writing:'الرئيسية › مساعد الكتابة'};
+    var stack = [step === 2 ? 'hub' : 'welcome'], idx = 0;
+    function renderPage() {
+      var page = stack[idx];
+      root.getElementById('wStep1').hidden = page !== 'welcome';
+      root.getElementById('wStep2').hidden = page === 'welcome';
+      root.getElementById('wPageHub').hidden = page !== 'hub' && page !== 'journey';
+      root.getElementById('wPageGrades').hidden = page !== 'grades';
+      root.getElementById('wPageMap').hidden = page !== 'map';
+      root.getElementById('wPageWriting').hidden = page !== 'writing';
+      root.getElementById('wCrumb').textContent = PAGES[page] || 'الرئيسية';
+      root.getElementById('wNavBack').disabled = idx <= 0;
+      root.getElementById('wNavFwd').disabled = idx >= stack.length - 1;
+      var wrap = root.querySelector('.w-wrap');
+      if (wrap) wrap.classList.toggle('w-wrap1', page === 'welcome');
+      if (page === 'journey') { if (window.__eeOpenJourney) window.__eeOpenJourney(); }
+      else if (window.__eeCloseJourney) window.__eeCloseJourney();
       host.scrollTop = 0;
     }
+    function navigate(page) {
+      if (stack[idx] === page) { renderPage(); return; }
+      stack = stack.slice(0, idx + 1); stack.push(page); idx++;
+      renderPage();
+    }
+    function goNav(delta) {
+      var n = idx + delta;
+      if (n < 0 || n >= stack.length) return;
+      idx = n; renderPage();
+    }
+    window.__eeNav = {
+      back: function () { goNav(-1); },
+      forward: function () { goNav(1); },
+      home: function () { navigate('hub'); }
+    };
     root.getElementById('wSearch').addEventListener('click', function () {
       if (window.__eeOpenSearch) { window.__eeOpenSearch(); return; }
       var b = document.getElementById('ee-search-btn');
       if (b) b.click();
     });
-    root.getElementById('wStart').addEventListener('click', function () { goStep(2); });
-    root.getElementById('wBack').addEventListener('click', function () { goStep(1); });
+    root.getElementById('wStart').addEventListener('click', function () { navigate('hub'); });
+    root.getElementById('wNavBack').addEventListener('click', function () { goNav(-1); });
+    root.getElementById('wNavFwd').addEventListener('click', function () { goNav(1); });
+    root.getElementById('wNavHome').addEventListener('click', function () { navigate('hub'); });
+    root.querySelectorAll('[data-page]').forEach(function (btn) {
+      btn.addEventListener('click', function () { navigate(btn.dataset.page); });
+    });
     root.querySelectorAll('.w-continue').forEach(function (b) {
       b.addEventListener('click', function () { enterApp(last.hash); });
     });
-    root.querySelectorAll('.w-group').forEach(function (btn) {
+    root.querySelectorAll('.w-group[data-group]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var i = btn.dataset.group;
         var panel = root.getElementById('wGrades' + i);
         var open = panel.classList.contains('open');
         root.querySelectorAll('.w-grades').forEach(function (p) { p.classList.remove('open'); });
-        root.querySelectorAll('.w-group').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+        root.querySelectorAll('.w-group[data-group]').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
         if (!open) {
           panel.classList.add('open');
           btn.setAttribute('aria-expanded', 'true');
@@ -260,6 +389,74 @@
         }
       });
     });
+    // Oman map page
+    var ostate = omanState(); ostate.pts = ostate.pts || 0; ostate.done = ostate.done || {}; ostate.clean = ostate.clean || {};
+    function showOmanPts() {
+      root.getElementById('wOmanPts').textContent = ostate.pts;
+      root.getElementById('wWritePts').textContent = ostate.pts;
+    }
+    var govSel = -1;
+    function renderGovs() {
+      var el = root.getElementById('wGovs'); el.innerHTML = '';
+      GOVS.forEach(function (g, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-gov' + (i === govSel ? ' sel' : '') + (ostate.done[g[1]] ? ' done' : '');
+        b.textContent = g[0] + (ostate.done[g[1]] ? ' ✓' : '');
+        b.addEventListener('click', function () { govSel = i; renderGovs(); showGov(g); });
+        el.appendChild(b);
+      });
+    }
+    function showGov(g) {
+      var card = root.getElementById('wGovCard');
+      card.hidden = false;
+      card.innerHTML = '<h3>' + g[0] + ' — <span dir="ltr">' + g[1] + '</span></h3><div>' +
+        g[2].split('|').map(function (x) { return '<span class="w-chip2">' + x + '</span>'; }).join('') +
+        '</div><p dir="ltr" style="text-align:left;font-weight:700">📍 Famous places: ' + g[3] + '</p>' +
+        '<p dir="ltr" style="text-align:left;font-weight:800">❓ ' + g[4] + '</p><div>' +
+        g[5].split('|').map(function (o, i) {
+          return '<button type="button" class="w-opt" data-i="' + i + '" dir="ltr">' + o + '</button>';
+        }).join('') + '</div><div id="wGovFb" style="font-weight:800;margin-top:8px"></div>';
+      card.querySelectorAll('.w-opt').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var fb = root.getElementById('wGovFb');
+          if (+b.dataset.i === g[6]) {
+            b.classList.add('right');
+            if (!ostate.done[g[1]]) {
+              ostate.done[g[1]] = 1; ostate.pts += 10; omanSave(ostate); showOmanPts(); renderGovs();
+              fb.textContent = '🎉 أحسنت! +10 نقاط';
+            } else fb.textContent = '🎉 صحيح! (أخذت نقاط هذه المحافظة من قبل)';
+          } else {
+            b.classList.add('wrong');
+            fb.textContent = 'حاول مرة أخرى 💪 تلميح: اقرأ الكلمات والأماكن بالأعلى.';
+          }
+        });
+      });
+    }
+    renderGovs(); showOmanPts();
+    // Writing assistant page
+    var EXAMPLES = ['he go to the market','i like oman','she play football in muscat','They  goes to the wadi','The falaj is beautiful.'];
+    var exEl = root.getElementById('wExamples');
+    EXAMPLES.forEach(function (e) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'w-ex'; b.textContent = e;
+      b.addEventListener('click', function () { root.getElementById('wWriteTxt').value = e; });
+      exEl.appendChild(b);
+    });
+    root.getElementById('wWriteCheck').addEventListener('click', function () {
+      var s = root.getElementById('wWriteTxt').value;
+      var hints = checkSentence(s);
+      var out = root.getElementById('wWriteOut');
+      var clean = hints.length === 2 && hints[0].indexOf('✅') === 0;
+      out.innerHTML = hints.map(function (h) {
+        return '<div class="w-hint' + (h.indexOf('✅') === 0 ? ' good' : '') + '">' + h + '</div>';
+      }).join('');
+      if (clean && !ostate.clean[s.trim().toLowerCase()]) {
+        ostate.clean[s.trim().toLowerCase()] = 1; ostate.pts += 5; omanSave(ostate); showOmanPts();
+        out.innerHTML += '<div class="w-hint good">⭐ +5 نقاط لكتابة جملة سليمة!</div>';
+      }
+    });
+    renderPage();
     root.querySelectorAll('.w-grade').forEach(function (btn) {
       btn.addEventListener('click', function () { enterApp('#/g' + btn.dataset.grade); });
     });
