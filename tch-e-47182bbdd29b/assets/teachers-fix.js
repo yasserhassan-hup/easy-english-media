@@ -556,7 +556,11 @@
       if (coverage) coverage.style.display = 'none';
       if (prep) {
         prep.style.display = '';
-        if (prep.parentNode !== main || main.firstChild !== prep) {
+        /* v32: groups box owns the top inside Preparation; moving the
+           hidden prep card here too caused constant DOM churn that
+           cancelled clicks on the Grade 5 file link */
+        if (!document.getElementById('ee-prep-groups') &&
+            (prep.parentNode !== main || main.firstChild !== prep)) {
           main.insertBefore(prep, main.firstChild);
         }
       }
@@ -662,7 +666,8 @@
         if (lessons) lessons.style.setProperty('display', 'none', 'important');
         if (coverage) coverage.style.setProperty('display', 'none', 'important');
         prep.style.removeProperty('display');
-        if (prep.parentNode !== main || main.firstChild !== prep) {
+        if (!document.getElementById('ee-prep-groups') &&
+            (prep.parentNode !== main || main.firstChild !== prep)) {
           main.insertBefore(prep, main.firstChild);
         }
       } else {
@@ -702,7 +707,9 @@
   sync();
 })();
 
-/* v31 Preparation divided into three grade-group icons (inside only;
+/* v32: all three groups CLOSED on entering Preparation (no default
+   open); DOM churn removed so the Grade 5 link click activates.
+   v31 Preparation divided into three grade-group icons (inside only;
    gate/exam bank untouched): Grades 1-4 / 5-8 / 9-12, each opens its
    grades with Term 1 / Term 2. Grade 5 Term 1 protected file lives
    inside Grades 5-8; not-ready terms show in-preparation, no dead links.
@@ -734,7 +741,7 @@
     '.ee-pg-row:first-of-type{border-top:0}' +
     '.ee-pg-grade{font-weight:900;color:#12355b;min-width:86px;direction:ltr;text-align:left}' +
     '.ee-pg-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;min-height:40px}' +
-    'a.ee-pg-chip{background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff !important;text-decoration:none;border:2px solid #f2b705;direction:ltr}' +
+    'a.ee-pg-chip{background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff !important;text-decoration:none;border:2px solid #f2b705;direction:ltr;cursor:pointer;pointer-events:auto !important;position:relative;z-index:2}' +
     '.ee-pg-soon{background:#f4f6f7;color:#8a6d1a;border:1.5px dashed #d9c27a;cursor:not-allowed}';
   document.head.appendChild(css);
 
@@ -789,22 +796,32 @@
         if (p) p.hidden = false;
       }
     });
-    /* default: Grades 5-8 open so the ready Grade 5 file is visible */
-    var def = box.querySelector('[data-ee-pg="5-8"]');
-    if (def) def.click();
+    /* v32: all groups start closed; contents show only after a tap */
     return box;
   }
 
   var applying = false;
+  var wasInPrep = false;
+  function closeAll(box) {
+    box.querySelectorAll('.ee-pg-btn').forEach(function (b) {
+      b.setAttribute('aria-expanded', 'false');
+    });
+    box.querySelectorAll('.ee-pg-panel').forEach(function (p) { p.hidden = true; });
+  }
   function sync() {
     if (applying) return;
-    if (document.getElementById('gate') || !document.body.classList.contains('ee-inside')) return;
-    if (!document.body.classList.contains('ee-prep-view')) return;
+    if (document.getElementById('gate') || !document.body.classList.contains('ee-inside')) { wasInPrep = false; return; }
+    if (!document.body.classList.contains('ee-prep-view')) { wasInPrep = false; return; }
     applying = true;
     try {
       var main = document.querySelector('main') || document.body;
       var box = document.getElementById('ee-prep-groups') || build();
-      if (box.parentNode !== main || main.firstChild !== box) {
+      /* v32: entering Preparation always starts with all groups closed */
+      if (!wasInPrep) closeAll(box);
+      wasInPrep = true;
+      /* v32: insert once only; never re-insert for position, so a tap
+         on the Grade 5 link is never cancelled by DOM churn */
+      if (box.parentNode !== main) {
         main.insertBefore(box, main.firstChild);
       }
       var lessons = document.getElementById('ee-lessons');
