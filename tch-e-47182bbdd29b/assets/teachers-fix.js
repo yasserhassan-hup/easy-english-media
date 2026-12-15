@@ -701,3 +701,124 @@
   setInterval(sync, 700);
   sync();
 })();
+
+/* v31 Preparation divided into three grade-group icons (inside only;
+   gate/exam bank untouched): Grades 1-4 / 5-8 / 9-12, each opens its
+   grades with Term 1 / Term 2. Grade 5 Term 1 protected file lives
+   inside Grades 5-8; not-ready terms show in-preparation, no dead links.
+   Interactive Lessons stay hidden inside Preparation (v30 rule kept). */
+(function () {
+  'use strict';
+  var G5_URL = 'https://drive.google.com/file/d/1okadEXxFU5hm6rRcj-bseTlOYuDVFPPs/view?usp=drivesdk';
+  var css = document.createElement('style');
+  css.id = 'ee-prep-groups-css';
+  css.textContent =
+    '#ee-prep-groups{display:none}' +
+    'body.ee-prep-view #ee-prep-groups{display:block !important}' +
+    'body.ee-prep-view #ee-g5-prep{display:none !important}' +
+    '#ee-prep-groups{background:linear-gradient(120deg,#fff7ed,#ffffff);border:2px solid #e07b1f;border-radius:24px;padding:18px 20px;margin:16px 0;box-shadow:0 14px 32px rgba(18,53,91,.14);direction:rtl;text-align:right}' +
+    '#ee-prep-groups h3{margin:0 0 6px;color:#12355b;font-size:21px}' +
+    '#ee-prep-groups .ee-pg-note{margin:0 0 14px;color:#43586b;font-size:15px;line-height:1.7}' +
+    '.ee-pg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}' +
+    '@media(max-width:640px){.ee-pg-grid{grid-template-columns:1fr}}' +
+    '.ee-pg-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 10px;border-radius:20px;border:2px solid var(--ee-c,#0e7c86);background:#fff;color:#12355b;cursor:pointer;font-family:inherit;min-height:104px;box-shadow:0 8px 20px rgba(18,53,91,.10)}' +
+    '.ee-pg-btn .ee-pg-ic{font-size:34px;line-height:1}' +
+    '.ee-pg-btn b{font-size:18px;direction:ltr}' +
+    '.ee-pg-btn small{font-size:13px;color:#55707f;font-weight:700}' +
+    '.ee-pg-btn[aria-expanded="true"]{background:linear-gradient(160deg,#12355b,#0e4a63);color:#fff;border-color:#f2b705}' +
+    '.ee-pg-btn[aria-expanded="true"] small{color:#ffd84d}' +
+    '.ee-pg-panel{margin-top:14px;background:#fff;border:1px solid #eee3c2;border-radius:18px;padding:14px 16px}' +
+    '.ee-pg-panel[hidden]{display:none !important}' +
+    '.ee-pg-panel h4{margin:0 0 10px;color:#12355b;font-size:17px;direction:ltr;text-align:left}' +
+    '.ee-pg-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #eef3f5}' +
+    '.ee-pg-row:first-of-type{border-top:0}' +
+    '.ee-pg-grade{font-weight:900;color:#12355b;min-width:86px;direction:ltr;text-align:left}' +
+    '.ee-pg-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;min-height:40px}' +
+    'a.ee-pg-chip{background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff !important;text-decoration:none;border:2px solid #f2b705;direction:ltr}' +
+    '.ee-pg-soon{background:#f4f6f7;color:#8a6d1a;border:1.5px dashed #d9c27a;cursor:not-allowed}';
+  document.head.appendChild(css);
+
+  var GROUPS = [
+    { id: '1-4', icon: '🌱', color: '#2e9e5b', grades: [1, 2, 3, 4] },
+    { id: '5-8', icon: '⛵', color: '#e07b1f', grades: [5, 6, 7, 8] },
+    { id: '9-12', icon: '🏆', color: '#12355b', grades: [9, 10, 11, 12] }
+  ];
+
+  function chip(grade, term) {
+    if (grade === 5 && term === 1) {
+      return '<a class="ee-pg-chip" href="' + G5_URL + '" target="_blank" rel="noopener">' +
+        '📘 Grade 5 · Term 1 — 106 pages · Protected PDF ⬇</a>';
+    }
+    return '<span class="ee-pg-chip ee-pg-soon" aria-disabled="true">Term ' + term +
+      ' · الملف المحمي قيد الإعداد</span>';
+  }
+  function panel(g) {
+    var rows = g.grades.map(function (gr) {
+      return '<div class="ee-pg-row"><span class="ee-pg-grade">Grade ' + gr + '</span>' +
+        chip(gr, 1) + chip(gr, 2) + '</div>';
+    }).join('');
+    return '<div class="ee-pg-panel" id="ee-pg-panel-' + g.id + '" hidden>' +
+      '<h4>Grades ' + g.id.replace('-', '–') + ' · Lesson Preparation</h4>' + rows + '</div>';
+  }
+  function build() {
+    var box = document.createElement('section');
+    box.id = 'ee-prep-groups';
+    box.setAttribute('aria-label', 'Preparation grade groups');
+    box.innerHTML =
+      '<h3>✎ Preparation · التحضير</h3>' +
+      '<p class="ee-pg-note">اختر مجموعة الصفوف لعرض تحاضيرها. الملفات الجديدة محمية بغلاف موحد ولون لكل صف — فتح وطباعة فقط، وتحل محل التحاضير القديمة.</p>' +
+      '<div class="ee-pg-grid">' + GROUPS.map(function (g) {
+        return '<button type="button" class="ee-pg-btn" data-ee-pg="' + g.id + '" aria-expanded="false" ' +
+          'aria-controls="ee-pg-panel-' + g.id + '" style="--ee-c:' + g.color + '">' +
+          '<span class="ee-pg-ic">' + g.icon + '</span><b>Grades ' + g.id.replace('-', '–') + '</b>' +
+          '<small>الصفوف ' + g.grades[0] + '–' + g.grades[3] + '</small></button>';
+      }).join('') + '</div>' +
+      GROUPS.map(panel).join('');
+    box.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('.ee-pg-btn');
+      if (!btn) return;
+      var id = btn.getAttribute('data-ee-pg');
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      box.querySelectorAll('.ee-pg-btn').forEach(function (b) {
+        b.setAttribute('aria-expanded', 'false');
+      });
+      box.querySelectorAll('.ee-pg-panel').forEach(function (p) { p.hidden = true; });
+      if (!open) {
+        btn.setAttribute('aria-expanded', 'true');
+        var p = box.querySelector('#ee-pg-panel-' + id);
+        if (p) p.hidden = false;
+      }
+    });
+    /* default: Grades 5-8 open so the ready Grade 5 file is visible */
+    var def = box.querySelector('[data-ee-pg="5-8"]');
+    if (def) def.click();
+    return box;
+  }
+
+  var applying = false;
+  function sync() {
+    if (applying) return;
+    if (document.getElementById('gate') || !document.body.classList.contains('ee-inside')) return;
+    if (!document.body.classList.contains('ee-prep-view')) return;
+    applying = true;
+    try {
+      var main = document.querySelector('main') || document.body;
+      var box = document.getElementById('ee-prep-groups') || build();
+      if (box.parentNode !== main || main.firstChild !== box) {
+        main.insertBefore(box, main.firstChild);
+      }
+      var lessons = document.getElementById('ee-lessons');
+      if (lessons) lessons.style.setProperty('display', 'none', 'important');
+    } finally { applying = false; }
+  }
+  document.addEventListener('click', function () {
+    [0, 120, 350, 900].forEach(function (ms) { setTimeout(sync, ms); });
+  }, true);
+  var t = false;
+  new MutationObserver(function () {
+    if (t) return; t = true;
+    requestAnimationFrame(function () { t = false; sync(); });
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  setInterval(sync, 700);
+  sync();
+})();
