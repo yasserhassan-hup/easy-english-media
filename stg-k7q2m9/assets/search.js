@@ -1,4 +1,4 @@
-/* Easy English student platform — global search companion v4
+/* Easy English student platform — global search companion v5
    Lightweight index: sections, grades, terms, grammar topics.
    Does NOT search full lesson content; the panel says so honestly. */
 (function () {
@@ -66,9 +66,9 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '#ee-search-btn{position:fixed;bottom:14px;inset-inline-start:14px;z-index:2147483100;background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:2px solid #f2b705;border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 22px rgba(10,34,64,.35);font-family:inherit}' +
+    '#ee-search-btn{position:fixed!important;bottom:14px!important;left:14px!important;z-index:2147483646!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:2px solid #f2b705;border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 22px rgba(10,34,64,.35);font-family:inherit}' +
     '#ee-search-btn:hover{transform:translateY(-2px)}' +
-    '#ee-search-overlay{position:fixed;inset:0;z-index:2147483101;background:rgba(8,26,48,.62);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:6vh 14px 14px}' +
+    '#ee-search-overlay{position:fixed!important;inset:0!important;z-index:2147483647!important;background:rgba(8,26,48,.62);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:6vh 14px 14px}' +
     '#ee-search-overlay.open{display:flex}' +
     '#ee-search-panel{background:#fff;width:min(640px,100%);max-height:86vh;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4);font-family:inherit}' +
     '#ee-search-head{background:linear-gradient(90deg,#12355b,#0e7c86);color:#fff;padding:16px 18px}' +
@@ -163,6 +163,27 @@
   function close() { ov.classList.remove('open'); }
 
   btn.addEventListener('click', open);
+  window.__eeOpenSearch = open;
+  /* Welcome layer is recreated/reasserted above the app; keep the real
+     search controls as the last body children so no stacking context or
+     later overlay can bury them. The welcome shadow also carries its own
+     identical button as a belt-and-braces entry point. */
+  function ensureSearchOnTop() {
+    if (!document.body) return;
+    if (btn.parentNode !== document.body || document.body.lastElementChild !== btn) {
+      if (!ov.classList.contains('open')) document.body.appendChild(ov);
+      document.body.appendChild(btn);
+    }
+  }
+  ensureSearchOnTop();
+  if ('MutationObserver' in window) {
+    new MutationObserver(ensureSearchOnTop).observe(document.body, { childList: true });
+  }
+  var ensureTries = 0;
+  var ensureTimer = setInterval(function () {
+    ensureSearchOnTop();
+    if (++ensureTries >= 40) clearInterval(ensureTimer);
+  }, 250);
   ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
   input.addEventListener('input', search);
   document.addEventListener('keydown', function (e) {

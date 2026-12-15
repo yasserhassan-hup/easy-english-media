@@ -1,4 +1,4 @@
-// Easy English — student welcome page v4 (approved) as entry layer over the SPA.
+// Easy English — student welcome page v6 (approved) as entry layer over the SPA.
 // Step 1: welcome. Step 2: main page with three grade-group icons
 // (Grades 1-4 / 5-8 / 9-12); each expands to its grades, which enter the
 // existing app routes (#/g{n} term choice). Direct #/... links, search,
@@ -97,6 +97,10 @@
     '.w-grade .num{display:flex;align-items:center;justify-content:center;width:58px;height:58px;margin:0 auto;border-radius:50% 50% 50% 14px;background:var(--gc);color:#fff;font-size:27px;font-weight:900}',
     '.w-grade .g{display:block;font-weight:900;color:#12355b;margin-top:9px;font-size:16px;direction:ltr}',
     '.w-grade .a{display:block;font-weight:700;color:#55707f;font-size:14px;margin-top:1px}',
+    '.w-search{position:fixed;left:14px;bottom:14px;z-index:2147483647;background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:2px solid #f2b705;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 22px rgba(10,34,64,.35)}',
+    '.w-search:hover{transform:translateY(-2px)}',
+    '.w-search:focus-visible{outline:3px solid #f2b705;outline-offset:2px}',
+    '@media(max-width:640px){.w-search{padding:9px 14px;font-size:14px}}',
     '.w-back{display:block;margin:26px auto 0;background:none;border:0;cursor:pointer;font:inherit;font-weight:800;color:#0e7c86;padding:10px 16px;min-height:44px}',
     '@media(max-width:720px){.w-groups{grid-template-columns:1fr}.w-grades{grid-template-columns:repeat(2,1fr)}.w-hero{padding-top:28px}}',
     '@media(prefers-reduced-motion:reduce){.w-group,.w-grades.open,.w-flow{animation:none!important;transition:none!important}}'
@@ -207,13 +211,19 @@
           (continueBtn ? '<div class="w-cta">' + continueBtn + '</div>' : '') +
           '<button type="button" class="w-back" id="wBack">← عودة لصفحة الترحيب</button>' +
         '</section>' +
-      '</div></div>';
+      '</div></div>' +
+      '<button type="button" class="w-search" id="wSearch" aria-label="بحث شامل · Global search">🔍 بحث · Search</button>';
 
     function goStep(n) {
       root.getElementById('wStep1').hidden = n !== 1;
       root.getElementById('wStep2').hidden = n !== 2;
       host.scrollTop = 0;
     }
+    root.getElementById('wSearch').addEventListener('click', function () {
+      if (window.__eeOpenSearch) { window.__eeOpenSearch(); return; }
+      var b = document.getElementById('ee-search-btn');
+      if (b) b.click();
+    });
     root.getElementById('wStart').addEventListener('click', function () { goStep(2); });
     root.getElementById('wBack').addEventListener('click', function () { goStep(1); });
     root.querySelectorAll('.w-continue').forEach(function (b) {
