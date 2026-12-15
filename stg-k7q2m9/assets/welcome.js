@@ -1,4 +1,4 @@
-// Easy English — student welcome page v6 (approved) as entry layer over the SPA.
+// Easy English — student welcome page v7 (new approved design) (approved) as entry layer over the SPA.
 // Step 1: welcome. Step 2: main page with three grade-group icons
 // (Grades 1-4 / 5-8 / 9-12); each expands to its grades, which enter the
 // existing app routes (#/g{n} term choice). Direct #/... links, search,
@@ -77,6 +77,23 @@
     '.w-ghost{background:#fff;color:#12355b;border:2px solid #d5e3e8;box-shadow:0 8px 20px rgba(18,53,91,.1)}',
     '.w-ghost:hover{transform:translateY(-3px);border-color:#0e7c86}',
     '.w-note{text-align:center;color:#55707f;font-weight:600;margin:14px 0 0}',
+    '.w-wrap1{background:linear-gradient(180deg,#0b2748,#12355b 46%,#0e4a63);padding-top:26px}',
+    '.w-step1{position:relative;margin:14px calc(50% - 50vw) -88px;padding:8px 18px 34px;text-align:center;color:#fff;background:radial-gradient(900px 480px at 85% -10%,#1b6f7d 0,transparent 60%),radial-gradient(700px 420px at 8% 0,#274b7a 0,transparent 55%),linear-gradient(180deg,#0b2748,#12355b 46%,#0e4a63);overflow:hidden}',
+    '.w-stars{position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(2px 2px at 12% 18%,#ffe9a8,transparent),radial-gradient(1.6px 1.6px at 32% 8%,#fff,transparent),radial-gradient(2px 2px at 58% 14%,#ffe9a8,transparent),radial-gradient(1.6px 1.6px at 78% 10%,#fff,transparent),radial-gradient(2px 2px at 92% 24%,#ffe9a8,transparent),radial-gradient(1.4px 1.4px at 44% 26%,#fff,transparent)}',
+    '.w-step1>*{position:relative}',
+    '.w-step1 .w-kicker{margin-top:18px;border-color:rgba(242,183,5,.55);background:rgba(242,183,5,.08);color:#ffe9a8}',
+    '.w-step1 h1{font-size:clamp(34px,6vw,58px);line-height:1.25;margin:14px 0 6px;font-weight:900}',
+    '.w-step1 h1 .gold{color:#f2b705}',
+    '.w-step1 .w-sub{color:#d7e9f2;font-size:clamp(16px,2.4vw,20px);line-height:1.9;font-weight:600}',
+    '.w-arch{max-width:760px;margin:26px auto 0;padding:14px 14px 0;border:2px solid rgba(242,183,5,.65);border-bottom:none;border-radius:240px 240px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));box-shadow:0 -12px 44px rgba(242,183,5,.14) inset}',
+    '.w-arch .w-kids{width:100%;margin:0}',
+    '.w-step1 .w-cta{max-width:760px;margin:0 auto;background:linear-gradient(180deg,#0e4a63,#0b3a4f);border:2px solid rgba(242,183,5,.65);border-top:none;border-radius:0 0 28px 28px;padding:22px 18px 26px;display:block}',
+    '.w-step1 .w-start{display:block;width:min(440px,100%);margin:auto;padding:18px;border-radius:18px;background:linear-gradient(180deg,#ffd34d,#f2b705);color:#12355b;font-size:clamp(20px,3vw,24px);box-shadow:0 14px 30px rgba(242,183,5,.35)}',
+    '.w-step1 .w-ghost{display:block;margin:14px auto 0;background:none;border:none;box-shadow:none;color:#bfeef3;font-size:16px;text-decoration:underline;text-underline-offset:5px;padding:8px 14px;min-height:44px}',
+    '.w-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px auto 0;max-width:820px}',
+    '.w-chip{padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);font-weight:700;font-size:15px}',
+    '.w-foot{margin:26px 0 0;color:#9fc3d4;font-size:14px;font-weight:600}',
+    '@media(max-width:560px){.w-arch{border-radius:150px 150px 0 0;padding:10px 8px 0}.w-step1 .w-cta{padding:18px 14px 22px}}',
     '.w-title{text-align:center;color:#12355b;font-size:clamp(26px,4.6vw,40px);font-weight:900;margin:26px 0 4px}',
     '.w-title-sub{text-align:center;color:#55707f;font-weight:700;margin:0 0 20px}',
     '.w-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:980px;margin:0 auto}',
@@ -190,19 +207,18 @@
       '<style>' + CSS + '</style>' +
       '<div class="w-wrap" dir="rtl" lang="ar"><div class="w-card">' +
         '<img class="w-logo" src="./assets/logo-horizontal.svg" alt="Easy English with Yasser Hassan" width="340" height="136">' +
-        '<section id="wStep1"' + (step === 2 ? ' hidden' : '') + '>' +
-          '<div class="w-hero">' +
-            '<span class="w-kicker">🌊 أهلاً بكم في رحلة الفلج</span>' +
-            '<h1 dir="ltr"><span class="gold">Easy</span> <span class="aqua">English</span></h1>' +
-            '<p class="w-ar">مرحباً بكم في منصة اللغة الإنجليزية</p>' +
-            '<p class="w-sub">دروس صوتية وتدريبات واختبارات ونماذج امتحانات لجميع طلاب سلطنة عُمان، من الصف الأول إلى الثاني عشر.</p>' +
-            KIDS +
-          '</div>' +
+        '<section id="wStep1" class="w-step1"' + (step === 2 ? ' hidden' : '') + '>' +
+          '<div class="w-stars" aria-hidden="true"></div>' +
+          '<span class="w-kicker">🇴🇲 منصة الإنجليزية لطلاب سلطنة عمان · الصفوف 1 – 12</span>' +
+          '<h1>أهلاً بكم في <span class="gold">رحلة الفلج!</span></h1>' +
+          '<p class="w-sub">تعلّم الإنجليزية خطوة خطوة على ضفاف الفلج: شرح واضح، تدريبات ممتعة، ونقاط وشارات في رحلتك كل يوم.</p>' +
+          '<div class="w-arch">' + KIDS + '</div>' +
           '<div class="w-cta">' +
-            '<button type="button" class="w-btn w-start" id="wStart">ابدأ التعلّم الآن · Start Learning</button>' +
+            '<button type="button" class="w-btn w-start" id="wStart">ابدأ التعلّم الآن · Start Learning ←</button>' +
             continueBtn +
           '</div>' +
-          '<p class="w-note">اختر صفّك وابدأ رحلتك خطوة بخطوة 🎓</p>' +
+          '<div class="w-chips"><span class="w-chip">🎧 اسمع Listen</span><span class="w-chip">✏️ تدرّب Practise</span><span class="w-chip">🏆 اختبر نفسك Test</span><span class="w-chip">🧭 رحلتي My Journey</span></div>' +
+          '<p class="w-foot">Easy English with Yasser Hassan · تعليم أوضح… وتعلّم أمتع</p>' +
         '</section>' +
         '<section id="wStep2"' + (step === 2 ? '' : ' hidden') + '>' +
           '<h2 class="w-title">اختر صفّك · Choose Your Grade</h2>' +
@@ -217,6 +233,7 @@
     function goStep(n) {
       root.getElementById('wStep1').hidden = n !== 1;
       root.getElementById('wStep2').hidden = n !== 2;
+      root.getElementById('wWrap').classList.toggle('w-wrap1', n === 1);
       host.scrollTop = 0;
     }
     root.getElementById('wSearch').addEventListener('click', function () {
