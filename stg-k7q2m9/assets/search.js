@@ -1,4 +1,4 @@
-/* Easy English student platform — global search companion v1
+/* Easy English student platform — global search companion v3
    Lightweight index: sections, grades, terms, grammar topics.
    Does NOT search full lesson content; the panel says so honestly. */
 (function () {
@@ -31,6 +31,29 @@
   }
   GRAMMAR.forEach(function (t) {
     INDEX.push({icon:'📚',title:t + (GRAMMAR_AR[t] ? ' · ' + GRAMMAR_AR[t] : ''),sub:'في بنك القواعد',href:'#/grammar',keys:t.toLowerCase() + ' ' + (GRAMMAR_AR[t] || '') + ' grammar قواعد',cat:'قواعد · Grammar'});
+  });
+
+  /* Interactive Lessons (Grade 8 Units 4 & 5) — added in content review */
+  var IL = [
+    ['u4','l1',"Should / Shouldn't"],['u4','l2','Everyday Expressions'],
+    ['u4','l3','(not) as … as'],['u4','l4','Feelings & -ment'],
+    ['u4','l5','Feelings & Question Tags'],['u4','l6','Communicating without words'],
+    ['u4','l7','Opinions & Tag Questions'],['u4','l8','Opinion Essay — Reading'],
+    ['u4','l9','Opinion Essay — Writing'],['u4','l10','Unit Review'],
+    ['u4','gr1','Graded Reader 1 — The Puzzle Box'],
+    ['u5','l1','Great Inventions'],['u5','l2','Inventions: Team Talk'],
+    ['u5','l3','Relative Pronouns'],['u5','l4','An Important Discovery'],
+    ['u5','l5','Health, Medicine & Discoveries'],['u5','l6','Green Inventions'],
+    ['u5','l7','Sure or Not Sure? Great Inventors'],['u5','l8','The Time Capsule'],
+    ['u5','l9','Revision & Story Writing'],['u5','l10','Unit Review'],
+    ['u5','l11','Exam Practice'],['u5','gr1','Graded Reader 1 — At the Science Fair']
+  ];
+  IL.forEach(function (l) {
+    INDEX.push({icon:'🎬',title:l[2] + ' · Grade 8 ' + l[0].toUpperCase() + ' ' + l[1].toUpperCase(),
+      sub:'درس تفاعلي · Interactive Lesson · الصف الثامن',
+      href:'../tch-e-47182bbdd29b/lessons/g8b-' + l[0] + '-' + l[1] + '/',
+      keys:(l[2] + ' interactive lesson درس تفاعلي صف ثامن grade 8 ' + l[0] + ' ' + l[1]).toLowerCase(),
+      cat:'درس تفاعلي · Lesson'});
   });
 
   function norm(s) {
@@ -132,6 +155,7 @@
   function go(it) {
     if (!it) return;
     close();
+    if (it.href.charAt(0) !== '#') { location.href = it.href; return; }
     if (location.hash === it.href) { location.hash = '#/home'; setTimeout(function () { location.hash = it.href; }, 30); }
     else location.hash = it.href;
   }

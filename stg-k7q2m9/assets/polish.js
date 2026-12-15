@@ -1,4 +1,4 @@
-/* Easy English student platform — luxury falaj finish v1
+/* Easy English student platform — luxury falaj finish v2
    Display/accessibility only: no routes, content or logic changed.
    Distinctive identity: a flowing falaj line (navy -> teal -> gold),
    soft lifted cards, gold focus rings. Reversible: remove this file
@@ -46,5 +46,23 @@
   new MutationObserver(function () {
     if (tick) return; tick = true;
     requestAnimationFrame(function () { tick = false; lazy(); });
+  }).observe(document.body, { childList: true, subtree: true });
+
+  /* content-review fixes: visible typo + missing image alt text */
+  function fixText(root) {
+    var w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT);
+    var n; while ((n = w.nextNode())) {
+      if (n.nodeValue && n.nodeValue.indexOf('hoppies') !== -1)
+        n.nodeValue = n.nodeValue.replace(/hoppies/g, 'hobbies');
+    }
+    (root || document).querySelectorAll('img:not([alt])').forEach(function (img) {
+      img.alt = 'Easy English lesson image';
+    });
+  }
+  fixText();
+  var tick2 = false;
+  new MutationObserver(function () {
+    if (tick2) return; tick2 = true;
+    requestAnimationFrame(function () { tick2 = false; fixText(); });
   }).observe(document.body, { childList: true, subtree: true });
 })();
