@@ -58,6 +58,15 @@
     (root || document).querySelectorAll('img:not([alt])').forEach(function (img) {
       img.alt = 'Easy English lesson image';
     });
+    /* our own-text note under a passage: small and grey, not body text */
+    (root || document).querySelectorAll('.read p').forEach(function (p) {
+      if (p.textContent && p.textContent.indexOf('Written for this book in the shape of the paper') === 0) {
+        p.style.fontSize = '13px';
+        p.style.color = 'var(--sub)';
+        p.style.margin = '6px 0 0';
+        p.style.lineHeight = '1.45';
+      }
+    });
   }
   fixText();
   var tick2 = false;
