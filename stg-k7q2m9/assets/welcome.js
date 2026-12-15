@@ -1,4 +1,4 @@
-// Easy English — student welcome page v7 (new approved design) (approved) as entry layer over the SPA.
+// Easy English — student welcome page v8 (new approved design) (approved) as entry layer over the SPA.
 // Step 1: welcome. Step 2: main page with three grade-group icons
 // (Grades 1-4 / 5-8 / 9-12); each expands to its grades, which enter the
 // existing app routes (#/g{n} term choice). Direct #/... links, search,
@@ -79,7 +79,7 @@
     '.w-note{text-align:center;color:#55707f;font-weight:600;margin:14px 0 0}',
     '.w-wrap1{background:linear-gradient(180deg,#0b2748,#12355b 46%,#0e4a63);padding-top:26px}',
     '.w-step1{position:relative;margin:14px calc(50% - 50vw) -88px;padding:8px 18px 34px;text-align:center;color:#fff;background:radial-gradient(900px 480px at 85% -10%,#1b6f7d 0,transparent 60%),radial-gradient(700px 420px at 8% 0,#274b7a 0,transparent 55%),linear-gradient(180deg,#0b2748,#12355b 46%,#0e4a63);overflow:hidden}',
-    '.w-stars{position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(2px 2px at 12% 18%,#ffe9a8,transparent),radial-gradient(1.6px 1.6px at 32% 8%,#fff,transparent),radial-gradient(2px 2px at 58% 14%,#ffe9a8,transparent),radial-gradient(1.6px 1.6px at 78% 10%,#fff,transparent),radial-gradient(2px 2px at 92% 24%,#ffe9a8,transparent),radial-gradient(1.4px 1.4px at 44% 26%,#fff,transparent)}',
+    '.w-stars{position:absolute;inset:0;pointer-events:none;opacity:.98;filter:drop-shadow(0 0 7px rgba(255,216,77,.95));background-image:radial-gradient(3.6px 3.6px at 12% 18%,#ffd84d,transparent),radial-gradient(3px 3px at 32% 8%,#fff3c4,transparent),radial-gradient(3.6px 3.6px at 58% 14%,#ffd84d,transparent),radial-gradient(3px 3px at 78% 10%,#fff3c4,transparent),radial-gradient(3.6px 3.6px at 92% 24%,#ffd84d,transparent),radial-gradient(2.8px 2.8px at 44% 26%,#fff3c4,transparent)}',
     '.w-step1>*{position:relative}',
     '.w-step1 .w-kicker{margin-top:18px;border-color:rgba(242,183,5,.55);background:rgba(242,183,5,.08);color:#ffe9a8}',
     '.w-step1 h1{font-size:clamp(34px,6vw,58px);line-height:1.25;margin:14px 0 6px;font-weight:900}',
