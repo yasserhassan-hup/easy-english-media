@@ -501,3 +501,34 @@
   }).observe(document.body, { childList: true, subtree: true });
   coverage();
 })();
+
+/* v28 Grade 5 Term 1 protected lesson preparation (inside only).
+   New unified-cover file replaces any older Grade 5 Term 1 preparation.
+   Gate and exam bank untouched; platform stays closed as before. */
+(function () {
+  var URL = 'https://drive.google.com/file/d/1okadEXxFU5hm6rRcj-bseTlOYuDVFPPs/view?usp=drivesdk';
+  function card() {
+    if (document.getElementById('gate')) return;
+    if (!document.body.classList.contains('ee-inside')) return;
+    if (document.getElementById('ee-g5-prep')) return;
+    var anchor = document.getElementById('ee-coverage') ||
+                 document.getElementById('ee-lessons') ||
+                 document.querySelector('.ee-welcome');
+    if (!anchor || !anchor.parentNode) return;
+    var box = document.createElement('section');
+    box.id = 'ee-g5-prep';
+    box.setAttribute('aria-label', 'Grade 5 Term 1 Lesson Preparation');
+    box.style.cssText = 'background:linear-gradient(120deg,#fff7ed,#ffffff);border:2px solid #e07b1f;border-radius:24px;padding:18px 20px;margin:16px 0;box-shadow:0 14px 32px rgba(18,53,91,.14);direction:rtl;text-align:right';
+    box.innerHTML =
+      '<h3 style="margin:0 0 6px;color:#12355b;font-size:21px">✎ Preparation · التحضير</h3>' +
+      '<p style="margin:0 0 12px;color:#43586b;font-size:15px;line-height:1.7">ملف التحضير الجديد المحمي بغلاف موحد ولون الصف البرتقالي — يحل محل أي تحضير قديم لصف خامس فصل أول. فتح وطباعة فقط.</p>' +
+      '<a href="' + URL + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff;font-weight:900;font-size:17px;padding:14px 22px;border-radius:18px;text-decoration:none;border:2px solid #f2b705;min-height:54px;direction:ltr">📘 Grade 5 · Term 1 Lesson Preparation <span style="font-size:13px;font-weight:700">106 pages · Protected PDF ⬇</span></a>';
+    anchor.parentNode.insertBefore(box, anchor.nextSibling);
+  }
+  var t = false;
+  new MutationObserver(function () {
+    if (t) return; t = true;
+    requestAnimationFrame(function () { t = false; card(); });
+  }).observe(document.body, { childList: true, subtree: true });
+  card();
+})();
