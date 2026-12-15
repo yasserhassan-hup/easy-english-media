@@ -1,5 +1,6 @@
-// Easy English — My Journey v1: smart path, falaj challenge, exam review,
-// speak & record (on-device only), deep search, parent page. Lightweight,
+// Easy English — My Journey v2: smart path, falaj challenge, exam review,
+// speak & record (on-device only), deep search, parent page, word of the
+// day, friends challenge, smart mistakes, story, certificate, offline.
 // progress saved on the student's device (localStorage). No school mention.
 (function () {
   'use strict';
@@ -46,7 +47,7 @@
     ['🔥','سلسلة 3 أيام'],['🏆','بطل الفلج']];
 
   function fresh(){return{grade:0,term:1,qi:-1,answers:[],score:-1,level:'',weak:[],
-    done:{},streak:0,lastDay:'',bonus:0,skills:{},last:''};}
+    done:{},streak:0,lastDay:'',bonus:0,skills:{},last:'',mistakes:[],wordDay:'',storyWeek:'',certName:''};}
   var S = fresh();
   try { var p = JSON.parse(localStorage.getItem(KEY)); if (p) S = Object.assign(fresh(), p); } catch (e) {}
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -135,6 +136,9 @@
     '.j-bar{height:14px;background:#e8f4f5;border-radius:999px;overflow:hidden;margin:6px 0 12px}',
     '.j-bar i{display:block;height:100%;background:linear-gradient(90deg,#0e7c86,#f2b705)}',
     '.j-close{display:block;margin:24px auto 0}',
+    '.j-word-big{font-size:40px;font-weight:900;color:#12355b;text-align:center;margin-top:8px}',
+    '.j-feed{font-weight:800;margin-top:10px;min-height:26px}',
+    '.j-code{text-align:center;font-size:26px;font-weight:900;letter-spacing:2px;background:#e8f4f5;border:2px dashed #0e7c86;border-radius:14px;padding:12px;margin:12px 0;color:#12355b}',
     '.j-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#12355b;color:#fff;font-weight:800;border-radius:999px;padding:13px 24px;z-index:2147483600;transition:transform .3s;max-width:92vw;text-align:center}',
     '.j-toast.show{transform:translateX(-50%)}',
     '@media(max-width:640px){.j-grades{grid-template-columns:repeat(4,1fr)}}',
@@ -220,6 +224,7 @@
     box.querySelectorAll('.j-opt').forEach(function(b){
       b.onclick = function(){
         S.answers[S.qi] = +b.dataset.i;
+        if (+b.dataset.i !== q[3]) rememberMistake([q[1], q[2], q[3], '']);
         record(q[0], +b.dataset.i === q[3]);
         save(); renderAll();
       };
@@ -275,6 +280,7 @@
       b.onclick = function(){
         var q = r.q[+b.dataset.q], ok = +b.dataset.i === q[2];
         b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) rememberMistake([q[0], q[1], q[2], '']);
         record('قواعد', ok); touch('مراجعة الامتحان'); save();
         toast(ok ? 'صحيحة — أحسنت!' : 'حاول مرة أخرى');
         renderStats();
@@ -376,13 +382,362 @@
     };
   }
 
+
+  // --- New ideas: word of the day, friends challenge, smart mistakes,
+  // story of the week, certificate, offline mode. All on-device.
+  var BANK = [
+    ['She ___ to school every day.',['go','goes','going'],1,'مع he/she/it نضيف s للفعل'],
+    ['I have lived here ___ 2020.',['for','since','from'],1,'since مع نقطة بداية محددة'],
+    ['The falaj carries ___ to the farms.',['water','sand','books'],0,'الفلج يحمل الماء إلى المزارع'],
+    ['Which word means «سريع»?',['slow','fast','quiet'],1,'fast = سريع'],
+    ['They ___ playing football now.',['is','am','are'],2,'مع they نستخدم are'],
+    ['Yesterday we ___ a nice story.',['read','reads','reading'],0,'read في الماضي تُنطق red'],
+    ['My bag is ___ than yours.',['big','bigger','biggest'],1,'المقارنة بين اثنين: bigger than'],
+    ['___ you help me, please?',['Can','Does','Is'],0,'Can you…? لطلب المساعدة'],
+    ['The opposite of «hot» is…',['warm','cold','dry'],1,'cold عكس hot'],
+    ['He gets up ___ six o\u2019clock.',['in','on','at'],2,'at مع الساعات'],
+    ['There are three ___ on the table.',['book','books','bookes'],1,'الجمع بإضافة s'],
+    ['I ___ never been to Salalah.',['have','has','am'],0,'I have never been…']
+  ];
+  var WORDS = [
+    ['brave','/breɪv/','شجاع','The brave boy helped his friend.','الولد الشجاع ساعد صديقه.',['خائف','سريع']],
+    ['harvest','/ˈhɑːvɪst/','حصاد','Farmers collect the harvest in summer.','يجمع المزارعون الحصاد في الصيف.',['مطر','بذرة']],
+    ['journey','/ˈdʒɜːni/','رحلة','Our journey to the mountains was fun.','كانت رحلتنا إلى الجبال ممتعة.',['بيت','درس']],
+    ['clever','/ˈklevə/','ذكي','The clever girl solved the puzzle.','حلّت البنت الذكية اللغز.',['بطيء','متعب']],
+    ['stream','/striːm/','جدول ماء','A small stream runs through the village.','جدول صغير يجري في القرية.',['جبل','طريق']],
+    ['whisper','/ˈwɪspə/','يهمس','Please whisper in the library.','من فضلك اهمس في المكتبة.',['يصرخ','يضحك']],
+    ['ancient','/ˈeɪnʃənt/','قديم جداً','We visited an ancient fort.','زرنا حصناً قديماً جداً.',['جديد','صغير']],
+    ['generous','/ˈdʒenərəs/','كريم','My generous neighbour shares his dates.','جاري الكريم يشارك تمره.',['بخيل','غاضب']],
+    ['shadow','/ˈʃædəʊ/','ظل','The palm tree gives us shadow.','النخلة تعطينا الظل.',['ضوء','صوت']],
+    ['promise','/ˈprɒmɪs/','وعد','I promise to study every day.','أعد أن أذاكر كل يوم.',['سؤال','هدية']],
+    ['gentle','/ˈdʒentl/','لطيف / رقيق','Be gentle with the little cat.','كن لطيفاً مع القطة الصغيرة.',['قاسٍ','سريع']],
+    ['treasure','/ˈtreʒə/','كنز','Books are a real treasure.','الكتب كنز حقيقي.',['حجر','ورقة']],
+    ['curious','/ˈkjʊəriəs/','محب للمعرفة','Curious students ask many questions.','الطلاب المحبون للمعرفة يسألون كثيراً.',['كسول','نعسان']],
+    ['meadow','/ˈmedəʊ/','مرج أخضر','Goats eat grass in the meadow.','الماعز يأكل العشب في المرج.',['صحراء','بحر']]
+  ];
+  var STORY = { title:'The Little Falaj Keeper',
+    paras:['Salim was ten years old. Every morning, he walked with his grandfather to the falaj. The water ran clear and cool between the palm trees.',
+      'One hot day, Salim saw leaves and stones blocking the water. The farms at the end of the falaj were dry. "We must clean the channel," said his grandfather.',
+      'Salim worked all morning. He moved the stones and cleared the leaves. Slowly, the water began to flow again, shining in the sun.',
+      'That evening, the farmers smiled. "Thank you, little keeper," they said. Salim felt proud. He learned that small hands can do big work.'],
+    qs:[['Where did Salim walk every morning?',['To the market','To the falaj','To school'],1,''],
+      ['What blocked the water?',['Leaves and stones','A big fish','Sand only'],0,''],
+      ['How did Salim feel at the end?',['Sad','Angry','Proud'],2,'']] };
+
+  function rememberMistake(q){
+    if (!S.mistakes) S.mistakes = [];
+    var found = null;
+    S.mistakes.forEach(function(m){ if (m.q === q[0]) found = m; });
+    if (found) { found.right = 0; found.due = Date.now() + 864e5; }
+    else S.mistakes.push({q:q[0], opts:q[1], ans:q[2], ar:q[3] || '', right:0, due:Date.now() + 864e5});
+    save();
+  }
+  function shuffle(a, rnd){
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor((rnd ? rnd() : Math.random()) * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function mulberry(seed){
+    return function(){
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  // Generic quiz runner: qs = [[question, [opts], answerIndex, arabicNote], ...]
+  function runQuiz(el, qs, onDone, recordMistakes, onAnswer){
+    var i = 0, score = 0;
+    function show(){
+      if (i >= qs.length) { el.innerHTML = ''; onDone(score, qs.length); return; }
+      var q = qs[i];
+      el.innerHTML = '<p><b>سؤال ' + (i + 1) + ' من ' + qs.length + '</b></p>' +
+        '<p class="j-q">' + esc(q[0]) + '</p><div class="j-quiz-opts"></div>' +
+        '<p class="j-feed" aria-live="polite"></p>';
+      var box = el.querySelector('.j-quiz-opts'), feed = el.querySelector('.j-feed');
+      q[1].forEach(function(o, idx){
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'j-opt'; b.textContent = o;
+        b.onclick = function(){
+          box.querySelectorAll('.j-opt').forEach(function(x){ x.disabled = true; });
+          var right = idx === q[2];
+          if (right) { b.classList.add('right'); score++; feed.textContent = 'أحسنت! إجابة صحيحة ✓'; }
+          else {
+            b.classList.add('wrong'); box.children[q[2]].classList.add('right');
+            feed.textContent = 'ليست الإجابة الصحيحة. ' + (q[3] || '');
+            if (recordMistakes) rememberMistake(q);
+          }
+          if (onAnswer) onAnswer(q, right);
+          var nx = document.createElement('button');
+          nx.type = 'button'; nx.className = 'j-btn';
+          nx.textContent = i + 1 < qs.length ? 'السؤال التالي' : 'النتيجة';
+          nx.onclick = function(){ i++; show(); };
+          var r = document.createElement('div'); r.className = 'j-row'; r.appendChild(nx);
+          el.appendChild(r); nx.focus();
+        };
+        box.appendChild(b);
+      });
+    }
+    show();
+  }
+  function addBonus(n, label){
+    S.bonus = (S.bonus || 0) + n;
+    touch(label); save(); renderStats();
+  }
+
+  function renderWord(box){
+    var w = WORDS[Math.floor(Date.now() / 864e5) % WORDS.length];
+    var done = S.wordDay === today();
+    var opts = shuffle([w[2]].concat(w[5]));
+    box.innerHTML = '<div class="j-word-big" dir="ltr">' + esc(w[0]) + '</div>' +
+      '<p style="text-align:center;color:#5b7387" dir="ltr">' + esc(w[1]) + '</p>' +
+      '<p style="text-align:center;font-size:20px;font-weight:900;color:#0e7c86">' + esc(w[2]) + '</p>' +
+      '<div class="j-phrase" style="font-size:18px">' + esc(w[3]) +
+      '<div dir="rtl" style="font-size:15px;color:#5b7387;font-weight:700">' + esc(w[4]) + '</div></div>' +
+      '<div class="j-row"><button type="button" class="j-btn" id="jSayWord">🔊 اسمع النطق</button>' +
+      '<button type="button" class="j-btn ghost" id="jSayEx">اسمع المثال</button></div>' +
+      '<p><b>اختبر نفسك: ما معنى <span dir="ltr">' + esc(w[0]) + '</span>؟</b> <span class="j-chip">+10 نقاط</span></p>' +
+      '<div id="jWordOpts"></div><p class="j-feed" aria-live="polite"></p>' +
+      (done ? '<div class="j-note">أنجزت كلمة اليوم ✓ عد غداً لكلمة جديدة.</div>' : '');
+    box.querySelector('#jSayWord').onclick = function(){ speak(w[0]); };
+    box.querySelector('#jSayEx').onclick = function(){ speak(w[3]); };
+    var obox = box.querySelector('#jWordOpts'), feed = box.querySelector('.j-feed');
+    opts.forEach(function(o){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'j-opt'; b.style.direction = 'rtl'; b.style.textAlign = 'right';
+      b.textContent = o;
+      b.onclick = function(){
+        obox.querySelectorAll('.j-opt').forEach(function(x){ x.disabled = true; });
+        if (o === w[2]) {
+          b.classList.add('right');
+          if (!done) { S.wordDay = today(); done = true; addBonus(10, 'كلمة اليوم'); feed.textContent = 'صحيح! حصلت على 10 نقاط ✓'; }
+          else feed.textContent = 'صحيح! (نقاط اليوم أخذتها من قبل)';
+        } else { b.classList.add('wrong'); feed.textContent = 'المعنى الصحيح: ' + w[2] + ' — جرّب كلمة الغد.'; }
+      };
+      obox.appendChild(b);
+    });
+  }
+
+  function renderFriends(box){
+    box.innerHTML = '<p>العب ٥ أسئلة، ثم انسخ <b>كود التحدي</b> وأرسله لصديقك. سيلعب نفس الأسئلة بالضبط ويقارن نتيجته بنتيجتك — دون حسابات.</p>' +
+      '<div class="j-row"><button type="button" class="j-btn" id="jNewCh">ابدأ تحدياً جديداً</button></div>' +
+      '<p><b>عندك كود من صديق؟ الصقه هنا</b></p>' +
+      '<input class="j-search" id="jCodeIn" dir="ltr" placeholder="EE-XXXXXX" autocomplete="off" aria-label="كود التحدي">' +
+      '<div class="j-row"><button type="button" class="j-btn gold" id="jJoinCh">العب تحدي صديقي</button></div>' +
+      '<div id="jChArea"></div>';
+    var area = box.querySelector('#jChArea');
+    function pickQs(seed){ return shuffle(BANK, mulberry(seed)).slice(0, 5); }
+    function encode(seed, score){ return 'EE-' + (seed * 10 + score).toString(36).toUpperCase(); }
+    function decode(code){
+      var m = /^EE-([0-9A-Z]+)$/i.exec(String(code).trim());
+      if (!m) return null;
+      var n = parseInt(m[1], 36);
+      return {seed: Math.floor(n / 10), score: n % 10};
+    }
+    box.querySelector('#jNewCh').onclick = function(){
+      var seed = Math.floor(Math.random() * 90000) + 1000;
+      runQuiz(area, pickQs(seed), function(score, total){
+        addBonus(score * 5, 'تحدي الأصدقاء');
+        var code = encode(seed, score);
+        area.innerHTML = '<p><b>نتيجتك: ' + score + ' من ' + total + '</b> <span class="j-chip">+' + (score * 5) + ' نقطة</span></p>' +
+          '<p>أرسل هذا الكود لصديقك ليلعب نفس الأسئلة:</p>' +
+          '<div class="j-code" dir="ltr">' + code + '</div>' +
+          '<div class="j-row"><button type="button" class="j-btn" id="jCopyCode">انسخ الكود</button></div>' +
+          '<p class="j-feed" aria-live="polite"></p>';
+        area.querySelector('#jCopyCode').onclick = function(){
+          var f = area.querySelector('.j-feed');
+          function ok(){ f.textContent = 'تم النسخ ✓ الصقه في رسالة لصديقك.'; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(ok, function(){ f.textContent = 'انسخ الكود يدوياً: ' + code; });
+          } else f.textContent = 'انسخ الكود يدوياً: ' + code;
+        };
+      }, true);
+    };
+    box.querySelector('#jJoinCh').onclick = function(){
+      var d = decode(box.querySelector('#jCodeIn').value);
+      if (!d || d.score > 5) { area.innerHTML = '<div class="j-note">الكود غير صحيح — تأكد أنه يبدأ بـ EE-</div>'; return; }
+      runQuiz(area, pickQs(d.seed), function(score, total){
+        addBonus(score * 5, 'تحدي الأصدقاء');
+        var msg = score > d.score ? 'فزت على صديقك! 🏆'
+          : score === d.score ? 'تعادل! العبوا تحدياً جديداً لحسم النتيجة.'
+          : 'صديقك فاز هذه المرة — حاول في تحدي جديد!';
+        area.innerHTML = '<p><b>نتيجتك: ' + score + ' من ' + total + ' — نتيجة صديقك: ' + d.score + ' من ' + total + '</b></p>' +
+          '<div class="j-note">' + msg + '</div>';
+      }, true);
+    };
+  }
+
+  function renderMistakes(box){
+    var list = S.mistakes || [];
+    var due = list.filter(function(m){ return m.due <= Date.now(); }).length;
+    box.innerHTML = '<p>كل سؤال تخطئ فيه في رحلتي يُحفظ هنا على جهازك، ويرجع إليك للمراجعة. إذا أجبته صحيحاً مرتين يخرج من القائمة — هكذا تتقنه.</p>' +
+      '<p><b>أخطاء محفوظة: ' + list.length + (due ? ' — منها ' + due + ' جاهزة للمراجعة الآن' : '') + '</b></p>' +
+      '<div class="j-row"><button type="button" class="j-btn" id="jTrain">تدرّب (٥ أسئلة)</button>' +
+      '<button type="button" class="j-btn gold" id="jReviewMist"' + (list.length ? '' : ' disabled') + '>راجع أخطائي</button></div>' +
+      '<div id="jMistArea"></div>';
+    var area = box.querySelector('#jMistArea');
+    box.querySelector('#jTrain').onclick = function(){
+      runQuiz(area, shuffle(BANK).slice(0, 5), function(score, total){
+        addBonus(score * 5, 'أخطائي الذكية');
+        area.innerHTML = '<p><b>نتيجتك: ' + score + ' من ' + total + '</b></p><p>الأخطاء حُفظت هنا لترجع إليها.</p>';
+      }, true);
+    };
+    var rv = box.querySelector('#jReviewMist');
+    if (rv) rv.onclick = function(){
+      var qs = (S.mistakes || []).map(function(m){ return [m.q, m.opts, m.ans, m.ar]; });
+      runQuiz(area, qs, function(score, total){
+        area.innerHTML = '<p><b>راجعت ' + total + ' سؤالاً وأصبت ' + score + '.</b></p>' +
+          '<p>الأسئلة التي أتقنتها مرتين خرجت من قائمتك.</p>';
+        renderStats();
+      }, false, function(q, right){
+        if (right) {
+          S.mistakes = (S.mistakes || []).filter(function(m){
+            if (m.q !== q[0]) return true;
+            m.right = (m.right || 0) + 1; m.due = Date.now() + 2 * 864e5;
+            return m.right < 2;
+          });
+        } else {
+          (S.mistakes || []).forEach(function(m){ if (m.q === q[0]) { m.right = 0; m.due = Date.now() + 864e5; } });
+        }
+        save();
+      });
+    };
+  }
+
+  function renderStory(box){
+    var weekKey = today().slice(0, 4) + '-' + Math.floor(Date.now() / (7 * 864e5));
+    var done = S.storyWeek === weekKey;
+    box.innerHTML = '<p class="j-q">' + esc(STORY.title) + '</p>' +
+      '<div dir="ltr" style="text-align:left;font-size:17px;line-height:1.9">' +
+      STORY.paras.map(function(p){ return '<p style="margin:10px 0">' + esc(p) + '</p>'; }).join('') + '</div>' +
+      '<div class="j-row"><button type="button" class="j-btn" id="jListenStory">🔊 اسمع القصة بصوت الجهاز</button>' +
+      '<button type="button" class="j-btn ghost" id="jStopStory">إيقاف</button></div>' +
+      '<p><b>أسئلة الفهم</b> <span class="j-chip">+5 لكل إجابة صحيحة</span></p>' +
+      '<div id="jStoryQs"><button type="button" class="j-btn gold" id="jStartStory">ابدأ أسئلة الفهم</button></div>' +
+      (done ? '<div class="j-note">أنجزت قصة هذا الأسبوع ✓ قصة جديدة كل أسبوع.</div>' : '');
+    box.querySelector('#jListenStory').onclick = function(){ speak(STORY.title + '. ' + STORY.paras.join(' '), 0.9); };
+    box.querySelector('#jStopStory').onclick = function(){
+      try { speechSynthesis.cancel(); } catch (e) {}
+    };
+    box.querySelector('#jStartStory').onclick = function(){
+      var area = box.querySelector('#jStoryQs');
+      runQuiz(area, STORY.qs, function(score, total){
+        if (!done) { S.storyWeek = weekKey; done = true; addBonus(score * 5, 'قصة الأسبوع'); }
+        area.innerHTML = '<p><b>أصبت ' + score + ' من ' + total + ' في قصة الأسبوع ✓</b></p>' +
+          '<p>قصة جديدة كل أسبوع، بصوت الجهاز دون أي ملفات صوت.</p>';
+      }, true);
+    };
+  }
+
+  function renderCert(box){
+    box.innerHTML = '<p>اكتب اسمك واختر إنجازك، وستُرسَم الشهادة على جهازك وتُحفظ صورةً عندك — دون رفع أي شيء.</p>' +
+      '<p><b>اسم الطالب</b></p>' +
+      '<input class="j-search" id="jCertName" placeholder="مثال: سالم بن محمد" maxlength="40" value="' + esc(S.certName || '') + '">' +
+      '<p><b>الإنجاز</b></p>' +
+      '<select class="j-search" id="jCertWhat">' +
+      '<option>إكمال تحدي الفلج لهذا الأسبوع</option><option>إتقان كلمات اليوم لسبعة أيام</option>' +
+      '<option>إنهاء قصة الأسبوع وأسئلتها</option><option>تصفية قائمة أخطائي الذكية</option></select>' +
+      '<div class="j-row"><button type="button" class="j-btn gold" id="jMakeCert">اصنع شهادتي</button>' +
+      '<button type="button" class="j-btn" id="jDlCert" disabled>احفظها على جهازي</button></div>' +
+      '<canvas id="jCertCanvas" width="1000" height="700" aria-label="معاينة الشهادة" ' +
+      'style="width:100%;height:auto;border:2px solid #e1edf0;border-radius:16px;margin-top:12px;background:#fff"></canvas>';
+    var cv = box.querySelector('#jCertCanvas'), ctx = cv.getContext('2d');
+    function draw(){
+      var name = box.querySelector('#jCertName').value.trim() || 'طالبنا المجتهد';
+      S.certName = name; save();
+      var what = box.querySelector('#jCertWhat').value;
+      ctx.fillStyle = '#fdfbf4'; ctx.fillRect(0, 0, 1000, 700);
+      ctx.strokeStyle = '#12355b'; ctx.lineWidth = 10; ctx.strokeRect(24, 24, 952, 652);
+      ctx.strokeStyle = '#f2b705'; ctx.lineWidth = 3; ctx.strokeRect(46, 46, 908, 608);
+      ctx.beginPath(); ctx.moveTo(46, 600);
+      for (var x = 46; x <= 954; x += 8) ctx.lineTo(x, 600 + Math.sin(x / 55) * 16);
+      ctx.lineTo(954, 654); ctx.lineTo(46, 654); ctx.closePath();
+      ctx.fillStyle = 'rgba(14,124,134,.3)'; ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#0e7c86'; ctx.font = 'bold 30px Tahoma,Arial';
+      ctx.fillText('Easy English with Yasser Hassan', 500, 118);
+      ctx.fillStyle = '#12355b'; ctx.font = 'bold 58px Tahoma,Arial';
+      ctx.fillText('شهادة إنجاز', 500, 196);
+      ctx.fillStyle = '#5b7387'; ctx.font = '26px Tahoma,Arial';
+      ctx.fillText('تُمنح هذه الشهادة إلى', 500, 258);
+      ctx.fillStyle = '#b8860b'; ctx.font = 'bold 52px Tahoma,Arial';
+      ctx.fillText(name, 500, 340);
+      ctx.fillStyle = '#16324a'; ctx.font = '28px Tahoma,Arial';
+      ctx.fillText('تقديراً لـ: ' + what, 500, 412);
+      ctx.fillStyle = '#5b7387'; ctx.font = '24px Tahoma,Arial';
+      ctx.fillText('نقاطي حتى اليوم: ' + points() + ' نقطة', 500, 468);
+      ctx.fillText(new Date().toLocaleDateString('ar-EG'), 500, 516);
+      ctx.beginPath(); ctx.arc(838, 512, 56, 0, 7); ctx.fillStyle = '#f2b705'; ctx.fill();
+      ctx.beginPath(); ctx.arc(838, 512, 46, 0, 7); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#3a2a00'; ctx.font = 'bold 22px Tahoma,Arial'; ctx.fillText('أحسنت', 838, 520);
+      box.querySelector('#jDlCert').disabled = false;
+    }
+    box.querySelector('#jMakeCert').onclick = draw;
+    box.querySelector('#jDlCert').onclick = function(){
+      var a = document.createElement('a');
+      a.download = 'easy-english-certificate.png';
+      a.href = cv.toDataURL('image/png');
+      document.body.appendChild(a); a.click(); a.remove();
+      touch('شهادة إنجاز'); save();
+    };
+    draw();
+  }
+
+  function renderOffline(box){
+    var supported = 'serviceWorker' in navigator && 'caches' in window;
+    box.innerHTML = '<p>آخر دروس وصفحات فتحتها وأنت متصل تُحفظ تلقائياً على جهازك، فتفتح دون إنترنت إذا انقطع. الملفات الثقيلة (PDF والصوت والفيديو) لا تُحفظ، حتى لا تمتلئ مساحة جهازك.</p>' +
+      '<div class="j-note" id="jOffStatus">' + (supported
+        ? (navigator.onLine ? 'أنت متصل الآن — الصفحات التي تفتحها تُحفظ لوقت انقطاع الإنترنت.'
+                             : 'أنت دون إنترنت الآن — المحفوظ على جهازك ما زال يعمل.')
+        : 'هذا المتصفح لا يدعم الحفظ دون إنترنت.') + '</div>' +
+      '<div class="j-row"><button type="button" class="j-btn" id="jOffCheck">تحقق مما حُفظ على جهازي</button></div>' +
+      '<p class="j-feed" aria-live="polite"></p>';
+    box.querySelector('#jOffCheck').onclick = function(){
+      var feed = box.querySelector('.j-feed');
+      if (!supported) { feed.textContent = 'غير مدعوم على هذا المتصفح.'; return; }
+      caches.keys().then(function(keys){
+        var ours = keys.filter(function(k){ return k.indexOf('ee-student-') === 0; });
+        if (!ours.length) { feed.textContent = 'لم يُحفظ شيء بعد — افتح دروسك وأنت متصل ثم عد.'; return null; }
+        return Promise.all(ours.map(function(k){
+          return caches.open(k).then(function(c){ return c.keys(); });
+        })).then(function(lists){
+          var n = lists.reduce(function(a, l){ return a + l.length; }, 0);
+          feed.textContent = 'محفوظ على جهازك الآن: ' + n + ' صفحة وملفاً خفيفاً تعمل دون إنترنت ✓';
+        });
+      }).catch(function(){ feed.textContent = 'تعذر التحقق على هذا الجهاز.'; });
+    };
+  }
+
+  // Register the lightweight offline worker (network-first, so platform
+  // updates always win while online). Same folder as the student platform.
+  function registerOffline(){
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+    try {
+      var base = location.pathname.replace(/[^/]*$/, '');
+      navigator.serviceWorker.register(base + 'sw.js').catch(function(){});
+    } catch (e) {}
+  }
+  if (document.readyState === 'complete') registerOffline();
+  else window.addEventListener('load', registerOffline);
+
+
   var SECTIONS = [
     ['🧭','مساري الذكي','path', renderPath],
     ['🌊','تحدي الفلج','challenge', renderChallenge],
     ['🏆','مراجعة الامتحان','review', renderReview],
     ['🎙️','انطق وسجل','speak', renderSpeak],
     ['🔍','ابحث','search', renderSearch],
-    ['👨‍👩‍👧','صفحة ولي الأمر','parent', renderParent]
+    ['👨‍👩‍👧','صفحة ولي الأمر','parent', renderParent],
+    ['📖','كلمة اليوم','word', renderWord],
+    ['👥','تحدي الأصدقاء','friends', renderFriends],
+    ['🎯','أخطائي الذكية','mistakes', renderMistakes],
+    ['🌴','قصة الأسبوع','story', renderStory],
+    ['🏅','شهادة إنجاز','cert', renderCert],
+    ['📴','بدون إنترنت','offline', renderOffline]
   ];
   function renderStats(){
     if (!root) return;
