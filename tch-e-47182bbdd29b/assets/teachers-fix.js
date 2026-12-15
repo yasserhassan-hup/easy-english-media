@@ -532,3 +532,45 @@
   }).observe(document.body, { childList: true, subtree: true });
   card();
 })();
+
+/* v29 preparation file lives INSIDE drawer 3 (Preparation) itself:
+   - In Preparation view: Grade 5 Term 1 card is first in main;
+     Interactive Lessons + coverage cards are hidden there.
+   - Elsewhere: lessons/coverage show as before; prep card only on home. */
+(function () {
+  function activeDrawer() {
+    var d = document.querySelector('.ee-drawer.ee-active');
+    if (d && d.dataset.eeNum) return d.dataset.eeNum;
+    try { return sessionStorage.getItem('ee:drawer') || ''; } catch (e) { return ''; }
+  }
+  function sync() {
+    if (document.getElementById('gate')) return;
+    if (!document.body.classList.contains('ee-inside')) return;
+    var main = document.querySelector('main') || document.body;
+    var prep = document.getElementById('ee-g5-prep');
+    var lessons = document.getElementById('ee-lessons');
+    var coverage = document.getElementById('ee-coverage');
+    var a = activeDrawer();
+    if (a === '3') {
+      if (lessons) lessons.style.display = 'none';
+      if (coverage) coverage.style.display = 'none';
+      if (prep) {
+        prep.style.display = '';
+        if (prep.parentNode !== main || main.firstChild !== prep) {
+          main.insertBefore(prep, main.firstChild);
+        }
+      }
+    } else {
+      if (lessons) lessons.style.display = '';
+      if (coverage) coverage.style.display = '';
+      if (prep) prep.style.display = (a === '' ? '' : 'none');
+    }
+  }
+  var t = false;
+  new MutationObserver(function () {
+    if (t) return; t = true;
+    requestAnimationFrame(function () { t = false; sync(); });
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('click', function () { setTimeout(sync, 60); setTimeout(sync, 350); }, true);
+  sync();
+})();
