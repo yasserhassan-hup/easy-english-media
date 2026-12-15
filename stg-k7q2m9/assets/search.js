@@ -1,4 +1,4 @@
-/* Easy English student platform — global search companion v3
+/* Easy English student platform — global search companion v4
    Lightweight index: sections, grades, terms, grammar topics.
    Does NOT search full lesson content; the panel says so honestly. */
 (function () {
@@ -66,9 +66,9 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '#ee-search-btn{position:fixed;bottom:14px;inset-inline-start:14px;z-index:10001;background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:2px solid #f2b705;border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 22px rgba(10,34,64,.35);font-family:inherit}' +
+    '#ee-search-btn{position:fixed;bottom:14px;inset-inline-start:14px;z-index:2147483100;background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:2px solid #f2b705;border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 22px rgba(10,34,64,.35);font-family:inherit}' +
     '#ee-search-btn:hover{transform:translateY(-2px)}' +
-    '#ee-search-overlay{position:fixed;inset:0;z-index:10002;background:rgba(8,26,48,.62);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:6vh 14px 14px}' +
+    '#ee-search-overlay{position:fixed;inset:0;z-index:2147483101;background:rgba(8,26,48,.62);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:6vh 14px 14px}' +
     '#ee-search-overlay.open{display:flex}' +
     '#ee-search-panel{background:#fff;width:min(640px,100%);max-height:86vh;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4);font-family:inherit}' +
     '#ee-search-head{background:linear-gradient(90deg,#12355b,#0e7c86);color:#fff;padding:16px 18px}' +

@@ -57,7 +57,7 @@
   var CSS = [
     ':host{display:block;font-family:Rubik,system-ui,sans-serif;color:#16324a}',
     '*{box-sizing:border-box}',
-    '.w-wrap{min-height:100%;background:linear-gradient(180deg,#e8f4f5,#f7fbfb 420px,#fff);padding:18px 16px 40px}',
+    '.w-wrap{min-height:100%;background:linear-gradient(180deg,#e8f4f5,#f7fbfb 420px,#fff);padding:18px 16px 88px}',
     '.w-card{max-width:980px;margin:0 auto}',
     '.w-logo{display:block;width:min(340px,78vw);height:auto;margin:6px auto 4px;background:#fff;border-radius:18px;padding:8px 14px;box-shadow:0 10px 26px rgba(18,53,91,.12);direction:ltr}',
     '.w-hero{position:relative;border-radius:28px;overflow:hidden;margin:14px 0 0;background:linear-gradient(150deg,#081a30,#12355b 52%,#0d4a63 82%,#0e7c86 135%);color:#fff;box-shadow:0 20px 44px rgba(10,34,64,.28);text-align:center;padding:34px 20px 0}',
