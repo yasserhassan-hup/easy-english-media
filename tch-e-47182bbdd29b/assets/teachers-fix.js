@@ -574,3 +574,130 @@
   document.addEventListener('click', function () { setTimeout(sync, 60); setTimeout(sync, 350); }, true);
   sync();
 })();
+
+/* v30 robust Preparation-view fix (inside only; gate/exam bank untouched).
+   Root cause of v29 failure: view detection relied only on an .ee-active
+   drawer / sessionStorage, so entering Preparation via a home card or the
+   sequence tiles (or a re-rendered nav) was not detected, while the
+   Interactive Lessons card is re-created at the top of EVERY view.
+   v30 detects the view from several signals (section heading, drawer,
+   click intent, hash), hides lessons/coverage with !important CSS that
+   survives re-creation, and guarantees the Grade 5 card exists and is
+   first inside Preparation. */
+(function () {
+  'use strict';
+  var URL = 'https://drive.google.com/file/d/1okadEXxFU5hm6rRcj-bseTlOYuDVFPPs/view?usp=drivesdk';
+  var css = document.createElement('style');
+  css.id = 'ee-prep-view-css';
+  css.textContent =
+    'body.ee-prep-view #ee-lessons,body.ee-prep-view #ee-coverage{display:none !important}' +
+    'body.ee-prep-view #ee-g5-prep{display:block !important}';
+  document.head.appendChild(css);
+
+  var intent = ''; /* 'prep' | 'other' | 'home' from last navigation click */
+  function norm(x){return (x||'').replace(/\s+/g,' ').trim().toLowerCase();}
+  var PREP_RE = /preparation|مكتبة التحاضير|التحاضير|التحضير/;
+  var OTHER_RE = /guides|أدلة المعلم|noor|منصة نور|records|رصد الدرجات|record files|ملفات رصد|writing|أنواع الكتابة|students|منصة الطالب|listening|الاستماع|planner|مخطط الوحدة|exam|بنك الامتحانات/;
+  var HOME_RE = /أهلاً بك|welcome|teacher library|مكتبة المعلم|sources and tools|المصادر والأدوات/;
+
+  function headingView() {
+    var heads = document.querySelectorAll('main h1, main h2');
+    for (var i = 0; i < heads.length; i++) {
+      var h = heads[i];
+      if (h.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,#ee-seq,.ee-search-ov')) continue;
+      var t = norm(h.textContent);
+      if (!t) continue;
+      if (PREP_RE.test(t)) return 'prep';
+      if (HOME_RE.test(t)) return 'home';
+      if (OTHER_RE.test(t)) return 'other';
+      return ''; /* first real heading is something else: not definitive */
+    }
+    return '';
+  }
+  function drawerView() {
+    var d = document.querySelector('.ee-drawer.ee-active');
+    if (d && d.dataset.eeNum) return d.dataset.eeNum === '3' ? 'prep' : 'other';
+    return '';
+  }
+  function hashView() {
+    var h = norm(location.hash);
+    if (/prep|تحضير/.test(h)) return 'prep';
+    return '';
+  }
+  function resolveView() {
+    return headingView() || hashView() || intent || drawerView() || '';
+  }
+
+  function ensurePrepCard(main) {
+    var box = document.getElementById('ee-g5-prep');
+    if (box) return box;
+    box = document.createElement('section');
+    box.id = 'ee-g5-prep';
+    box.setAttribute('aria-label', 'Grade 5 Term 1 Lesson Preparation');
+    box.style.cssText = 'background:linear-gradient(120deg,#fff7ed,#ffffff);border:2px solid #e07b1f;border-radius:24px;padding:18px 20px;margin:16px 0;box-shadow:0 14px 32px rgba(18,53,91,.14);direction:rtl;text-align:right';
+    box.innerHTML =
+      '<h3 style="margin:0 0 6px;color:#12355b;font-size:21px">✎ Preparation · التحضير</h3>' +
+      '<p style="margin:0 0 12px;color:#43586b;font-size:15px;line-height:1.7">ملف التحضير الجديد المحمي بغلاف موحد ولون الصف البرتقالي — يحل محل أي تحضير قديم لصف خامس فصل أول. فتح وطباعة فقط.</p>' +
+      '<a href="' + URL + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff;font-weight:900;font-size:17px;padding:14px 22px;border-radius:18px;text-decoration:none;border:2px solid #f2b705;min-height:54px;direction:ltr">📘 Grade 5 · Term 1 Lesson Preparation <span style="font-size:13px;font-weight:700">106 pages · Protected PDF ⬇</span></a>';
+    main.insertBefore(box, main.firstChild);
+    return box;
+  }
+
+  var applying = false;
+  function sync() {
+    if (applying) return;
+    if (document.getElementById('gate') || !document.body.classList.contains('ee-inside')) {
+      document.body.classList.remove('ee-prep-view');
+      return;
+    }
+    applying = true;
+    try {
+      var main = document.querySelector('main') || document.body;
+      var view = resolveView();
+      var prep = ensurePrepCard(main);
+      var lessons = document.getElementById('ee-lessons');
+      var coverage = document.getElementById('ee-coverage');
+      if (view === 'prep') {
+        document.body.classList.add('ee-prep-view');
+        if (lessons) lessons.style.setProperty('display', 'none', 'important');
+        if (coverage) coverage.style.setProperty('display', 'none', 'important');
+        prep.style.removeProperty('display');
+        if (prep.parentNode !== main || main.firstChild !== prep) {
+          main.insertBefore(prep, main.firstChild);
+        }
+      } else {
+        document.body.classList.remove('ee-prep-view');
+        if (lessons) lessons.style.removeProperty('display');
+        if (coverage) coverage.style.removeProperty('display');
+        /* prep card: visible on home/unknown, hidden in other sections */
+        prep.style.display = (view === 'other') ? 'none' : '';
+      }
+    } finally { applying = false; }
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('button,a,[data-ee-go]');
+    if (el && !el.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,.ee-search-ov')) {
+      var go = el.getAttribute && el.getAttribute('data-ee-go');
+      if (go) intent = (go === '3') ? 'prep' : 'other';
+      else if (el.classList && el.classList.contains('ee-drawer') && el.dataset.eeNum) {
+        intent = (el.dataset.eeNum === '3') ? 'prep' : 'other';
+      } else {
+        var t = norm(el.textContent);
+        if (t.length <= 140 && PREP_RE.test(t)) intent = 'prep';
+        else if (t.length <= 140 && OTHER_RE.test(t)) intent = 'other';
+        else if (t.length <= 140 && HOME_RE.test(t)) intent = 'home';
+      }
+    }
+    [0, 80, 300, 800].forEach(function (ms) { setTimeout(sync, ms); });
+  }, true);
+  window.addEventListener('hashchange', function () { setTimeout(sync, 60); setTimeout(sync, 350); });
+
+  var t = false;
+  new MutationObserver(function () {
+    if (t) return; t = true;
+    requestAnimationFrame(function () { t = false; sync(); });
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  setInterval(sync, 700);
+  sync();
+})();
