@@ -1109,7 +1109,9 @@
   sync();
 })();
 
-/* v39 navigation simplification — honest paths only.
+/* v50 layout: top bar sits BELOW the platform header (measured),
+   content gets top/bottom room so title and numbers 1-7 are never
+   covered or clipped. v39 navigation simplification — honest paths only.
    The grouped homepage tiles kept landing somewhere other than their
    natural path on the real decrypted page, and DOM simulations did
    not reproduce it. So: no synthetic clicks anywhere, no grouped
@@ -1146,7 +1148,7 @@
     'border-radius:20px;background:#eef3f7;box-shadow:0 12px 28px rgba(18,53,91,.13)}' +
     '#ee-frame .ee-frame-back{background:#fff;border:2px solid #0e7c86;color:#12355b;' +
     'border-radius:999px;padding:10px 22px;font-weight:900;font-size:16px;cursor:pointer;min-height:48px}' +
-    '#ee-frame-bar{position:fixed;top:8px;left:8px;right:8px;z-index:10006;display:flex;gap:6px;' +
+    '#ee-frame-bar{position:fixed;top:var(--ee-bar-top,96px);left:8px;right:8px;z-index:10006;display:flex;gap:6px;' +
     'direction:rtl;flex-wrap:wrap;justify-content:center;pointer-events:none}' +
     '#ee-frame-bar>*{pointer-events:auto}' +
     '.ee-frame-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;' +
@@ -1155,7 +1157,14 @@
     'cursor:pointer;box-shadow:0 8px 20px rgba(18,53,91,.28);min-height:44px;flex:0 1 auto}' +
     '.ee-frame-btn svg{flex:none}' +
     '@media(max-width:640px){.ee-frame-btn{flex:1 1 30%;padding:8px 4px;font-size:13px;min-height:42px}}' +
-    'body.ee-framebar{padding-top:64px}@media(max-width:640px){body.ee-framebar{padding-top:112px}}';
+    'body.ee-framebar{padding-top:var(--ee-content-pad-top,170px) !important;padding-bottom:160px}' +
+    'html{scroll-padding-top:calc(var(--ee-bar-bottom,170px) + 12px);scroll-padding-bottom:180px}' +
+    'body.ee-inside main{padding-bottom:180px !important;scroll-margin-top:calc(var(--ee-bar-bottom,170px) + 12px)}' +
+    '#ee-seq{align-items:flex-start !important;box-sizing:border-box;' +
+    'padding-top:calc(var(--ee-bar-bottom,170px) + 18px) !important;padding-bottom:160px !important}' +
+    '#ee-seq>div{margin:auto}' +
+    '@media(max-width:640px){body.ee-framebar{padding-bottom:170px}' +
+    '#ee-seq{padding-bottom:170px !important}}';
   document.head.appendChild(css);
 
   function closeFrame(){ var o=document.getElementById('ee-frame'); if(o)o.remove();
@@ -1262,8 +1271,38 @@
       else if(g){ acted=true; guide(g); }
     }
   }
+  var lastVars='';
+  function measure(){
+    var bar=document.getElementById('ee-frame-bar'); if(!bar)return;
+    var headerBottom=0, headerFixed=false;
+    document.querySelectorAll('header,[role="banner"],body>div,body>nav,'+
+      'body>div>div,body>div>header,body>div>nav')
+    .forEach(function(el){
+      if(el.id==='ee-frame-bar'||el.id==='ee-seq'||el.id==='ee-frame'||
+         el.id==='ee-numbar')return;
+      if(el.closest&&el.closest('#ee-seq,#ee-frame'))return;
+      var r=el.getBoundingClientRect();
+      if(!r.width||!r.height)return;
+      if(r.width<innerWidth*0.7||r.height<36||r.height>220)return;
+      if(r.top>12||r.bottom<36||r.bottom>280)return;
+      var pos=''; try{pos=getComputedStyle(el).position;}catch(e){}
+      if(pos==='fixed'||pos==='sticky'){
+        if(r.bottom>headerBottom){headerBottom=r.bottom;headerFixed=true;}
+      }
+    });
+    var barTop=headerFixed?Math.round(headerBottom)+8:8;
+    var barH=Math.ceil(bar.getBoundingClientRect().height)||52;
+    var padTop=barTop+barH+16;
+    var key=barTop+'/'+padTop;
+    if(key===lastVars)return; lastVars=key;
+    var root=document.documentElement.style;
+    root.setProperty('--ee-bar-top',barTop+'px');
+    root.setProperty('--ee-bar-bottom',(barTop+barH)+'px');
+    root.setProperty('--ee-content-pad-top',padTop+'px');
+  }
   function heal(){
     sync();
+    measure();
     var bar=document.getElementById('ee-frame-bar');
     if(bar){
       bar.style.setProperty('display','flex','important');
@@ -1281,6 +1320,7 @@
   }).observe(document.documentElement,{childList:true,subtree:true,
     attributes:true,attributeFilter:['class','style','hidden']});
   document.addEventListener('click',function(){setTimeout(heal,120);},true);
+  addEventListener('resize',function(){lastVars='';heal();});
   heal();
 })();
 
@@ -1323,7 +1363,7 @@
     'color:#fff;border-color:#f2b705;outline:3px solid #f2b705;outline-offset:1px}' +
     '@media(max-width:640px){#ee-numbar button{min-width:44px;min-height:54px}' +
     '#ee-numbar button .ee-nb-lab{font-size:9px}}' +
-    'body.ee-numbar-on{padding-bottom:96px}';
+    'body.ee-numbar-on{padding-bottom:150px}';
   document.head.appendChild(css);
 
   function visible(el){
