@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v51 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v52 — restored original icons and small circular numbers, fast entry, no added top/bottom bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -101,8 +101,7 @@
       /* v46: a set we already labelled on the home page stays the
          original set even when a section view hides it */
       var labelled = members.every(function (m) {
-        return m.el.classList.contains('ee-drawer') &&
-               m.el.dataset.eeNum === m.n;
+        return m.el.dataset.eeNavReal === '1' && m.el.dataset.eeNum === m.n;
       });
       var r = parent.getBoundingClientRect();
       if (!labelled && !(r.height > 0 && r.width > 0)) return;
@@ -130,38 +129,23 @@
     return best || [];
   }
   function labelNav() {
+    /* v52 restore: identify the platform's own numbered icons only.
+       Never add spans, classes or styling to them: the original small
+       circular numbers stay exactly as the platform renders them and
+       keep working with the teacher's own tap. */
     var set = realNavSet();
-    var chosen = new Set(set.map(function (m) { return m.el; }));
-    /* v44: strip our drawer labelling from anything NOT in the chosen
-       original set, so a previously mislabelled Noor cannot survive */
-    document.querySelectorAll('.ee-drawer').forEach(function (el) {
-      /* v46: no set found (numbers hidden/absent in this section):
-         keep existing labels so the original set stays identifiable */
-      if (set.length && !chosen.has(el)) {
-        el.classList.remove('ee-drawer', 'ee-active');
-        el.querySelectorAll('.ee-nav-icon,.ee-nav-label').forEach(function (x) { x.remove(); });
-        delete el.dataset.ee; delete el.dataset.eeNum; delete el.dataset.eeNavReal;
-      }
+    document.querySelectorAll('[data-ee-nav-real]').forEach(function (el) {
+      el.classList.remove('ee-drawer', 'ee-active');
+      el.querySelectorAll('.ee-nav-icon,.ee-nav-label').forEach(function (x) { x.remove(); });
     });
     set.forEach(function (m) {
       var el = m.el, t = m.n;
       el.dataset.eeNavReal = '1'; el.dataset.eeNum = t;
-      el.classList.add('ee-drawer');
-      el.style.setProperty('--ee-c', DRAWER_COLORS[+t - 1] || '#0e7c86');
-      var ic = el.querySelector('.ee-nav-icon');
-      if (!ic) { ic = document.createElement('span'); ic.className = 'ee-nav-icon';
-                 el.insertBefore(ic, el.firstChild); }
-      ic.textContent = DRAWER_ICONS[+t - 1] || '•';
-      var lab = el.querySelector('.ee-nav-label');
-      if (!lab) { lab = document.createElement('span'); lab.className = 'ee-nav-label';
-                  el.appendChild(lab); }
-      lab.textContent = LABELS[+t - 1] || '';
-      el.setAttribute('aria-label', t + ' ' + lab.textContent);
+      el.setAttribute('aria-label', t + ' ' + (LABELS[+t - 1] || ''));
       if (!el.dataset.ee) {
         el.dataset.ee = '1';
         el.addEventListener('click', function () { markActive(t); });
       }
-      try { if (sessionStorage.getItem('ee:drawer') === t) el.classList.add('ee-active'); } catch (e) {}
     });
   }
 
@@ -286,7 +270,7 @@
       }
     }
     document.querySelectorAll('a.card, .tool, .tile, article a, main a').forEach(function (el) {
-      if (el.dataset.eeIcon || el.classList.contains('ee-drawer')) return;
+      if (el.dataset.eeIcon || el.dataset.eeNavReal==='1') return;
       if (el.closest('[data-ee-icon]')) return; /* one icon per card, no nesting */
       var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (!t || t.length > 90) return;
@@ -303,7 +287,7 @@
 
   /* 7) v7: active drawer, in-platform search, back-to-top (inside only) */
   function markActive(n){try{sessionStorage.setItem('ee:drawer',n);}catch(e){}
-    document.querySelectorAll('.ee-drawer').forEach(function(d){d.classList.toggle('ee-active',d.dataset.eeNum===String(n));});}
+    document.querySelectorAll('[data-ee-nav-real]').forEach(function(d){d.classList.toggle('ee-active',d.dataset.eeNum===String(n));});}
   var SECTIONS=[
     {n:'1',t:'Guides · أدلة المعلم',k:'guides teacher guide أدلة دليل المعلم مكتبة',c:'#12355b'},
     {n:'2',t:'Noor · منصة نور',k:'noor نور منصة نور دخول',c:'#0e7c86'},
@@ -328,14 +312,14 @@
     var old=document.getElementById('ee-guide-note');if(old)old.remove();
     var note=document.createElement('div');note.id='ee-guide-note';note.setAttribute('role','status');
     note.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
-    note.innerHTML='اضغط أيقونة <b dir="ltr">'+n+(sec?' · '+sec.t.split('·')[0].trim():'')+'</b> في شريط الأرقام أسفل الشاشة لفتح القسم في مكانه الطبيعي <button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
+    note.innerHTML='اضغط أيقونة <b dir="ltr">'+n+(sec?' · '+sec.t.split('·')[0].trim():'')+'</b> من الأرقام الدائرية الأصلية لفتح القسم في مكانه الطبيعي <button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
     note.querySelector('button').onclick=function(){note.remove();};
     document.body.appendChild(note);
     setTimeout(function(){if(note.parentNode)note.remove();},25000);
     document.addEventListener('click',function h(e){
-      if(e.target.closest&&e.target.closest('.ee-drawer')){note.remove();document.removeEventListener('click',h);}
+      if(e.target.closest&&e.target.closest('[data-ee-nav-real]')){note.remove();document.removeEventListener('click',h);}
     },true);
-    var d=document.querySelector('.ee-drawer[data-ee-num="'+n+'"]');
+    var d=document.querySelector('[data-ee-nav-real][data-ee-num="'+n+'"]');
     if(d){d.scrollIntoView({behavior:'smooth',block:'nearest'});
       var oldOutline=d.style.outline;d.style.outline='4px solid #f2b705';
       setTimeout(function(){d.style.outline=oldOutline;},3500);}
@@ -354,7 +338,7 @@
     function pageItems(){
       var seen={},out=[];
       document.querySelectorAll('main a,main button,main h1,main h2,main h3').forEach(function(el){
-        if(el.closest('.ee-search-ov')||el.classList.contains('ee-drawer'))return;
+        if(el.closest('.ee-search-ov')||el.dataset.eeNavReal==='1')return;
         var t=(el.textContent||'').replace(/\s+/g,' ').trim();
         if(!t||t.length<3||t.length>90||seen[t])return;seen[t]=1;
         out.push({t:t,k:t,c:'#0e7c86',el:el,sub:'في هذه الصفحة · On this page'});
@@ -392,7 +376,7 @@
       top.onclick=function(){window.scrollTo({top:0,behavior:'smooth'});};
       document.body.appendChild(top);
       window.addEventListener('scroll',function(){var t=document.querySelector('.ee-top');if(t)t.style.display=window.scrollY>600?'block':'none';},{passive:true});}
-    document.querySelectorAll('.ee-drawer').forEach(function(d){
+    document.querySelectorAll('[data-ee-nav-real]').forEach(function(d){
       if(d.getAttribute('aria-current')||d.classList.contains('active'))markActive(d.dataset.eeNum);});
   }
   document.addEventListener('keydown',function(e){
@@ -604,7 +588,7 @@
   document.head.appendChild(css);
   /* navigation: keep active drawer in view, announce current section */
   function navPolish(){
-    document.querySelectorAll('.ee-drawer').forEach(function(d){
+    document.querySelectorAll('[data-ee-nav-real]').forEach(function(d){
       var on=d.classList.contains('ee-active');
       if(on)d.setAttribute('aria-current','page');else d.removeAttribute('aria-current');
     });
@@ -703,7 +687,7 @@
    - Elsewhere: lessons/coverage show as before; prep card only on home. */
 (function () {
   function activeDrawer() {
-    var d = document.querySelector('.ee-drawer.ee-active');
+    var d = document.querySelector('[data-ee-nav-real].ee-active');
     if (d && d.dataset.eeNum) return d.dataset.eeNum;
     try { return sessionStorage.getItem('ee:drawer') || ''; } catch (e) { return ''; }
   }
@@ -859,11 +843,11 @@
     if (!box) { box = document.createElement('section'); box.id = 'ee-chosen-note'; }
     box.innerHTML = '<h3>' + (SECTION_NAMES[chosen] || chosen) + '</h3>' +
       '<p>اضغط أيقونة <b dir="ltr">' + (SECTION_NAMES[chosen] || chosen) +
-      '</b> في شريط الأرقام أسفل الشاشة لفتح القسم في مكانه الطبيعي.</p>';
+      '</b> من الأرقام الدائرية الأصلية لفتح القسم في مكانه الطبيعي.</p>';
     if (box.parentNode !== main) main.insertBefore(box, main.firstChild);
   }
   function drawerView() {
-    var d = document.querySelector('.ee-drawer.ee-active');
+    var d = document.querySelector('[data-ee-nav-real].ee-active');
     if (d && d.dataset.eeNum) return d.dataset.eeNum === '3' ? 'prep' : 'other';
     return '';
   }
@@ -952,10 +936,10 @@
       var grp = el.getAttribute && el.getAttribute('data-ee-group');
       if (grp && /^[1-7]$/.test(grp)) window.__eeChosen = grp;
       if (el.id === 'ee-back-btn') window.__eeChosen = '';
-      if (el.classList && el.classList.contains('ee-drawer') && el.dataset.eeNum)
+      if (el.classList && el.dataset.eeNavReal==='1' && el.dataset.eeNum)
         window.__eeChosen = el.dataset.eeNum;
       if (go) intent = (go === '3') ? 'prep' : 'other';
-      else if (el.classList && el.classList.contains('ee-drawer') && el.dataset.eeNum) {
+      else if (el.classList && el.dataset.eeNavReal==='1' && el.dataset.eeNum) {
         intent = (el.dataset.eeNum === '3') ? 'prep' : 'other';
       } else {
         var t = norm(el.textContent);
@@ -1109,474 +1093,115 @@
   sync();
 })();
 
-/* v50 layout: top bar sits BELOW the platform header (measured),
-   content gets top/bottom room so title and numbers 1-7 are never
-   covered or clipped. v39 navigation simplification — honest paths only.
-   The grouped homepage tiles kept landing somewhere other than their
-   natural path on the real decrypted page, and DOM simulations did
-   not reproduce it. So: no synthetic clicks anywhere, no grouped
-   overlay. The seven original section icons stay exactly as the
-   platform has them and open by the teacher's own tap. Only
-   Activity Store and Today Board (our own ./hub/ pages, known
-   destinations) get buttons here, opening their frame on tap.
-   Fast entry from v38 is untouched; gate and exam bank untouched. */
+/* v52 restore: Activity Store / Today Board in one simple in-flow
+   card on the home page (plus their tiles in the entry sequence).
+   No fixed top bar, no added bottom number bar: the platform's own
+   icons and small circular numbers are left exactly as they were. */
 (function () {
   'use strict';
-  var HUB = (function(){
-    try{
-      var sc=document.querySelector('script[src*="teachers-fix.js"]');
-      if(sc&&sc.src) return new URL('../hub/',sc.src).href;
-    }catch(e){}
-    var path=location.pathname; if(!/\/$/.test(path)) path=path.replace(/[^/]*$/,'');
-    return location.origin+path+'hub/';
-  })();
-  var FRAMES = { store:['Activity Store',HUB+'?view=store'],
-                 today:['لوحة اليوم',HUB+'?view=today'] };
-  var FICONS = {
-    store:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>',
-    today:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="#f2b705" stroke="none"/></svg>' };
-  var LABELS = { '1':'Guides','2':'Noor','3':'Preparation','4':'Records',
-                 '5':'Record Files','6':'Writing','7':'Students' };
-  var css = document.createElement('style');
-  css.id = 'ee-frame-css';
-  css.textContent =
-    '#ee-frame{position:fixed;inset:0;z-index:10004;overflow:auto;direction:rtl;' +
-    'background:linear-gradient(160deg,#fdf6e7,#eef5f6);padding:14px;font-family:inherit}' +
-    '#ee-frame .ee-frame-in{max-width:980px;margin:0 auto}' +
-    '#ee-frame h1{color:#12355b !important;text-align:center;margin:10px 0 14px;font-size:clamp(24px,5vw,36px)}' +
-    '#ee-frame iframe{width:100%;height:calc(100vh - 170px);min-height:560px;border:0;' +
-    'border-radius:20px;background:#eef3f7;box-shadow:0 12px 28px rgba(18,53,91,.13)}' +
-    '#ee-frame .ee-frame-back{background:#fff;border:2px solid #0e7c86;color:#12355b;' +
-    'border-radius:999px;padding:10px 22px;font-weight:900;font-size:16px;cursor:pointer;min-height:48px}' +
-    '#ee-frame-bar{position:fixed;top:var(--ee-bar-top,96px);left:8px;right:8px;z-index:10006;display:flex;gap:6px;' +
-    'direction:rtl;flex-wrap:wrap;justify-content:center;pointer-events:none}' +
-    '#ee-frame-bar>*{pointer-events:auto !important;position:relative;z-index:1}' +
-    '.ee-frame-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;' +
-    'background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff !important;text-decoration:none;' +
-    'border:2px solid #f2b705;border-radius:999px;padding:8px 14px;font-weight:900;font-size:14px;' +
-    'cursor:pointer;box-shadow:0 8px 20px rgba(18,53,91,.28);min-height:44px;flex:0 1 auto}' +
-    '.ee-frame-btn svg{flex:none}' +
-    '@media(max-width:640px){.ee-frame-btn{flex:1 1 30%;padding:8px 4px;font-size:13px;min-height:42px}}' +
-    'body.ee-framebar{padding-bottom:160px}' +
-    'body.ee-framebar #root{padding-top:calc(var(--ee-bar-bottom,170px) + 14px) !important;box-sizing:border-box}' +
-    'html{scroll-padding-top:calc(var(--ee-bar-bottom,170px) + 12px);scroll-padding-bottom:180px}' +
-    'body.ee-inside main{padding-bottom:180px !important;scroll-margin-top:calc(var(--ee-bar-bottom,170px) + 12px)}' +
-    '#ee-seq{align-items:flex-start !important;box-sizing:border-box;' +
-    'padding-top:calc(var(--ee-bar-bottom,170px) + 18px) !important;padding-bottom:160px !important}' +
-    '#ee-seq>div{margin:auto}' +
-    '@media(max-width:640px){body.ee-framebar{padding-bottom:170px}' +
-    '#ee-seq{padding-bottom:170px !important}}';
-  document.head.appendChild(css);
-
-  function closeFrame(){ var o=document.getElementById('ee-frame'); if(o)o.remove();
-    document.body.style.removeProperty('overflow');
-    document.removeEventListener('keydown',frameEsc); }
-  function frameEsc(e){ if(e.key==='Escape')closeFrame(); }
-  function openFrame(id){
-    var f=FRAMES[id]; if(!f)return;
+  function hubUrl(view) {
+    var path = location.pathname, base;
+    if (/\/$/.test(path)) base = path;
+    else if (/\.[^\/]+$/.test(path)) base = path.replace(/[^\/]*$/, '');
+    else base = path + '/';
+    return location.origin + base + 'hub/?view=' + view;
+  }
+  var FRAMES = {
+    store: ['Activity Store · متجر الأنشطة', hubUrl('store')],
+    today: ['لوحة اليوم · Today Board', hubUrl('today')]
+  };
+  function closeFrame() {
+    var o = document.getElementById('ee-frame');
+    if (o) o.remove();
+    document.removeEventListener('keydown', onKey);
+  }
+  function onKey(e) { if (e.key === 'Escape') closeFrame(); }
+  function openFrame(id) {
+    var f = FRAMES[id]; if (!f) return;
     closeFrame();
-    var o=document.createElement('div'); o.id='ee-frame';
-    o.setAttribute('role','dialog'); o.setAttribute('aria-label',f[0]);
-    o.innerHTML='<div class="ee-frame-in">' +
+    var o = document.createElement('div');
+    o.id = 'ee-frame';
+    o.setAttribute('dir', 'rtl');
+    o.style.cssText = 'position:fixed;inset:0;z-index:10004;overflow:auto;' +
+      'background:linear-gradient(160deg,#fdf6e7,#eef5f6);padding:18px;font-family:inherit';
+    o.innerHTML = '<div style="max-width:980px;margin:0 auto">' +
       '<button type="button" class="ee-frame-back">→ رجوع للمنصة</button> ' +
-      '<a class="ee-frame-back" style="text-decoration:none;display:inline-block" href="'+f[1]+'" target="_blank" rel="noopener">فتح في صفحة كاملة ↗</a>' +
-      '<h1>'+f[0]+'</h1>' +
-      '<iframe loading="lazy" title="'+f[0]+'" src="'+f[1]+'"></iframe></div>';
-    o.querySelector('.ee-frame-back').onclick=closeFrame;
+      '<a class="ee-frame-back" style="text-decoration:none;display:inline-block" href="' + f[1] +
+      '" target="_blank" rel="noopener">فتح في صفحة كاملة ↗</a>' +
+      '<h1 style="color:#12355b;text-align:center;margin:10px 0 14px">' + f[0] + '</h1>' +
+      '<iframe title="' + f[0] + '" src="' + f[1] + '" loading="lazy" ' +
+      'style="width:100%;height:calc(100vh - 170px);min-height:560px;border:0;' +
+      'border-radius:24px;background:#fff;box-shadow:0 18px 44px rgba(18,53,91,.18)"></iframe></div>';
+    var css = document.createElement('style');
+    css.textContent = '#ee-frame .ee-frame-back{background:#fff;border:2px solid #0e7c86;' +
+      'color:#12355b;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer}';
+    o.appendChild(css);
     document.body.appendChild(o);
-    document.body.style.overflow='hidden';
-    document.addEventListener('keydown',frameEsc);
+    o.querySelector('.ee-frame-back').onclick = closeFrame;
+    document.addEventListener('keydown', onKey);
     o.querySelector('.ee-frame-back').focus();
   }
-  function guide(n){
-    window.__eeChosen=String(n);
-    var old=document.getElementById('ee-guide-note'); if(old)old.remove();
-    var note=document.createElement('div'); note.id='ee-guide-note';
-    note.setAttribute('role','status');
-    note.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;'+
-      'background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;'+
-      'font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
-    note.innerHTML='اضغط أيقونة <b dir="ltr">'+n+' · '+(LABELS[n]||'')+'</b> في شريط الأرقام أسفل الشاشة لفتح القسم في مكانه الطبيعي ' +
-      '<button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
-    note.querySelector('button').onclick=function(){note.remove();};
-    document.body.appendChild(note);
-    setTimeout(function(){if(note.parentNode)note.remove();},25000);
-    document.addEventListener('click',function h(e){
-      if(e.target.closest&&e.target.closest('.ee-drawer')){note.remove();document.removeEventListener('click',h);}
-    },true);
-    var d=document.querySelector('.ee-drawer[data-ee-num="'+n+'"]');
-    if(d){d.scrollIntoView({behavior:'smooth',block:'nearest'});
-      var oo=d.style.outline;d.style.outline='4px solid #f2b705';
-      setTimeout(function(){d.style.outline=oo;},3500);}
-    else window.scrollTo({top:0});
-  }
-  var acted=false;
-  window.addEventListener('ee:open-frame',function(e){ openFrame(e.detail); });
-  window.eeOpenFrame=openFrame; window.eeCloseFrame=closeFrame; window.eeGuide=guide;
-  function sync(){
-    /* v40 audit: keep the two fixed buttons out of the entry sequence */
-    /* v47: Yasser — new icons on EVERY page. After login (gate gone)
-       the bar stays, whatever section/view is showing. */
-    var inside=!document.getElementById('gate');
-    var bar=document.getElementById('ee-frame-bar');
-    document.body.classList.toggle('ee-framebar',inside);
-    if(!inside){ if(bar)bar.remove(); }
-    else if(!bar){
-      bar=document.createElement('div'); bar.id='ee-frame-bar';
-      bar.setAttribute('role','navigation'); bar.setAttribute('aria-label','رجوع وأمام والأقسام وActivity Store ولوحة اليوم');
-      var navBack=document.createElement('button'); navBack.type='button';
-      navBack.id='ee-nav-back'; navBack.className='ee-frame-btn';
-      navBack.setAttribute('aria-label','رجوع للصفحة السابقة');
-      navBack.innerHTML='<span>→ رجوع</span>';
-      navBack.onclick=function(){ window.dispatchEvent(new CustomEvent('ee:nav-back')); };
-      bar.appendChild(navBack);
-      var navFwd=document.createElement('button'); navFwd.type='button';
-      navFwd.id='ee-nav-fwd'; navFwd.className='ee-frame-btn';
-      navFwd.setAttribute('aria-label','تقدّم للصفحة التالية');
-      navFwd.innerHTML='<span>أمام ←</span>';
-      navFwd.onclick=function(){ window.dispatchEvent(new CustomEvent('ee:nav-fwd')); };
-      bar.appendChild(navFwd);
-      var back=document.createElement('button'); back.type='button';
-      back.id='ee-back-btn'; back.className='ee-frame-btn';
-      back.setAttribute('aria-label','رجوع إلى أقسام المنصة');
-      back.innerHTML='<span>الأقسام</span>';
-      back.onclick=function(){ if(window.eeShowSections)window.eeShowSections(); };
-      bar.appendChild(back);
-      ['store','today'].forEach(function(id){
-        var b=document.createElement('a');
-        b.id='ee-btn-'+id; b.className='ee-frame-btn';
-        b.href=FRAMES[id][1];
-        b.setAttribute('aria-label','فتح '+FRAMES[id][0]);
-        b.innerHTML=FICONS[id]+'<span>'+FRAMES[id][0]+'</span>';
-        b.onclick=function(e){
-          if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
-          e.preventDefault(); openFrame(id);
-        };
-        bar.appendChild(b);
+  window.eeOpenFrame = openFrame;
+  window.eeCloseFrame = closeFrame;
+  window.addEventListener('ee:open-frame', function (e) { openFrame(e.detail); });
+
+  function homeCard() {
+    if (document.getElementById('gate') || document.getElementById('ee-seq')) return;
+    if (!document.body.classList.contains('ee-inside')) return;
+    if (document.body.classList.contains('ee-other-view') ||
+        document.body.classList.contains('ee-prep-view') ||
+        document.body.classList.contains('ee-mismatch')) return;
+    var main = document.querySelector('main');
+    if (!main) return;
+    var card = document.getElementById('ee-store-links');
+    if (card && card.parentNode === main) return;
+    if (!card) {
+      card = document.createElement('section');
+      card.id = 'ee-store-links';
+      card.setAttribute('dir', 'rtl');
+      card.style.cssText = 'background:#fff;border:1px solid #e3ebef;border-top:6px solid #f2b705;' +
+        'border-radius:24px;padding:18px;margin:16px 0;text-align:center;' +
+        'box-shadow:0 12px 30px rgba(18,53,91,.12)';
+      card.innerHTML =
+        '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">' +
+        '<a href="' + FRAMES.store[1] + '" data-ee-open="store" style="background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;text-decoration:none;border:2px solid #f2b705;border-radius:999px;padding:13px 24px;font-weight:900">🛍️ Activity Store</a>' +
+        '<a href="' + FRAMES.today[1] + '" data-ee-open="today" style="background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;text-decoration:none;border:2px solid #f2b705;border-radius:999px;padding:13px 24px;font-weight:900">🗓️ لوحة اليوم</a>' +
+        '</div>';
+      card.querySelectorAll('[data-ee-open]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault(); openFrame(a.getAttribute('data-ee-open'));
+        });
       });
-      document.body.appendChild(bar);
     }
-    if(!inside){ closeFrame(); acted=false; return; }
-    /* after the welcome/mission/icons sequence, honour the choice:
-       store/today open their own frame; a numbered section guides
-       the teacher to its original icon — never pressed for him. */
-    if(!acted && !document.getElementById('ee-seq')){
-      var frame='',g='';
-      try{
-        frame=sessionStorage.getItem('ee:openFrame')||'';
-        g=sessionStorage.getItem('ee:guide')||'';
-        if(frame)sessionStorage.removeItem('ee:openFrame');
-        if(g)sessionStorage.removeItem('ee:guide');
-      }catch(e){}
-      if(frame){ acted=true; openFrame(frame); }
-      else if(g){ acted=true; guide(g); }
-    }
+    var welcome = main.querySelector('.ee-welcome');
+    if (welcome && welcome.parentNode === main) main.insertBefore(card, welcome.nextSibling);
+    else main.insertBefore(card, main.firstChild);
   }
-  var lastVars='';
-  function measure(){
-    var bar=document.getElementById('ee-frame-bar'); if(!bar)return;
-    var headerBottom=0, headerFixed=false;
-    document.querySelectorAll('header,[role="banner"],body>div,body>nav,'+
-      'body>div>div,body>div>header,body>div>nav')
-    .forEach(function(el){
-      if(el.id==='ee-frame-bar'||el.id==='ee-seq'||el.id==='ee-frame'||
-         el.id==='ee-numbar')return;
-      if(el.closest&&el.closest('#ee-seq,#ee-frame'))return;
-      var r=el.getBoundingClientRect();
-      if(!r.width||!r.height)return;
-      if(r.width<innerWidth*0.7||r.height<36||r.height>220)return;
-      if(r.top>12||r.bottom<36||r.bottom>280)return;
-      var pos=''; try{pos=getComputedStyle(el).position;}catch(e){}
-      if(pos==='fixed'||pos==='sticky'){
-        if(r.bottom>headerBottom){headerBottom=r.bottom;headerFixed=true;}
+  function honourChoice() {
+    if (document.getElementById('ee-seq')) return;
+    var frame = '', guide = '';
+    try {
+      frame = sessionStorage.getItem('ee:openFrame') || '';
+      guide = sessionStorage.getItem('ee:guide') || '';
+      if (frame) sessionStorage.removeItem('ee:openFrame');
+      if (guide) sessionStorage.removeItem('ee:guide');
+    } catch (e) {}
+    if (frame) { openFrame(frame); return; }
+    if (guide) {
+      var d = document.querySelector('[data-ee-nav-real][data-ee-num="' + guide + '"]');
+      if (d) {
+        d.style.outline = '4px solid #f2b705';
+        d.style.outlineOffset = '3px';
+        if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' });
+        setTimeout(function () { d.style.outline = ''; d.style.outlineOffset = ''; }, 4000);
       }
-    });
-    var barTop=headerFixed?Math.round(headerBottom)+8:8;
-    var barH=Math.ceil(bar.getBoundingClientRect().height)||52;
-    var padTop=barTop+barH+16;
-    var key=barTop+'/'+padTop;
-    if(key===lastVars)return; lastVars=key;
-    var root=document.documentElement.style;
-    root.setProperty('--ee-bar-top',barTop+'px');
-    root.setProperty('--ee-bar-bottom',(barTop+barH)+'px');
-    root.setProperty('--ee-content-pad-top',padTop+'px');
-  }
-  function heal(){
-    sync();
-    measure();
-    var bar=document.getElementById('ee-frame-bar');
-    if(bar){
-      if(bar.style.display!=='flex')bar.style.setProperty('display','flex','important');
-      if(bar.style.visibility!=='visible')bar.style.setProperty('visibility','visible','important');
-      if(bar.style.opacity!=='1')bar.style.setProperty('opacity','1','important');
-      /* v51: never move the bar once it is in body — the frame bar and
-         number bar fighting for lastElementChild moved both every frame
-         and cancelled the teacher's clicks. */
-      if(document.body && bar.parentNode!==document.body) document.body.appendChild(bar);
     }
   }
-  var t=false;
-  new MutationObserver(function(){
-    if(t)return; t=true;
-    requestAnimationFrame(function(){t=false;heal();});
-  }).observe(document.documentElement,{childList:true,subtree:true,
-    attributes:true,attributeFilter:['class','style','hidden']});
-  document.addEventListener('click',function(){setTimeout(heal,120);},true);
-  addEventListener('resize',function(){lastVars='';heal();});
-  heal();
-})();
-
-/* v48 rollback + honest number bar.
-   v46 force-showed the original numbered nav (fixed positioning and
-   display:contents ancestors); on Yasser's real page the numbers
-   disappeared and the layout broke. Rolled back: the original nav
-   is never moved, restyled or force-shown again.
-   Instead: if a numbered set 1-7 is actually VISIBLE, do nothing
-   (numbers work as they always did). Only when no numbered set is
-   visible do we show our own slim bottom bar with the same order
-   and names; tapping it presses only the known labelled original
-   drawer if one exists in the DOM, otherwise it opens the
-   sections page / guides him. No unknown element is ever pressed.
-   Back/forward walk the views actually visited (sections page,
-   Activity Store, Today Board) plus browser history as fallback. */
-(function () {
-  'use strict';
-  var LABELS = ['Guides','Noor','Preparation','Records','Record Files','Writing','Students'];
-  var ICONS = ['📘','🌙','✎','☰','🗂️','✒️','🎓'];
-  var COLORS = ['#12355b','#0e7c86','#e07b1f','#7b4fa6','#2e9e5b','#2696dc','#c9930a'];
-  var css = document.createElement('style');
-  css.id = 'ee-numbar-css';
-  css.textContent =
-    '#ee-numbar{position:fixed;left:0;right:0;bottom:0;z-index:10005;display:flex;' +
-    'justify-content:center;align-items:stretch;gap:6px;direction:ltr;' +
-    'padding:8px 8px calc(8px + env(safe-area-inset-bottom));' +
-    'background:rgba(255,251,240,.97);border-top:3px solid #f2b705;' +
-    'box-shadow:0 -10px 28px rgba(18,53,91,.22);overflow-x:auto}' +
-    /* v51: coloured circles like the working mission-page numbers */
-    '#ee-numbar button{flex:1 1 0;min-width:52px;max-width:110px;min-height:74px;' +
-    'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;' +
-    'background:transparent;color:#12355b;border:0;' +
-    'font-family:inherit;font-weight:900;cursor:pointer;padding:4px 2px}' +
-    '#ee-numbar button .ee-nb-num{width:52px;height:52px;border-radius:50%;' +
-    'display:flex;align-items:center;justify-content:center;' +
-    'background:var(--ee-c,#0e7c86);color:#fff;font-size:21px;line-height:1;' +
-    'box-shadow:0 8px 18px rgba(18,53,91,.28);border:3px solid #fff}' +
-    '#ee-numbar button .ee-nb-lab{font-size:10px;line-height:1.2;font-weight:700}' +
-    '#ee-numbar button.ee-active .ee-nb-num{outline:4px solid #f2b705;outline-offset:2px;' +
-    'transform:translateY(-3px)}' +
-    '@media(max-width:640px){#ee-numbar button{min-width:44px;min-height:54px}' +
-    '#ee-numbar button .ee-nb-lab{font-size:9px}}' +
-    'body.ee-numbar-on{padding-bottom:150px}';
-  document.head.appendChild(css);
-
-  function visible(el){
-    if(!el || !el.getClientRects || !el.getClientRects().length) return false;
-    var cs; try{ cs=getComputedStyle(el); }catch(e){ return false; }
-    if(cs.display==='none' || cs.visibility==='hidden' || cs.opacity==='0') return false;
-    var r=el.getBoundingClientRect();
-    return r.width>0 && r.height>0 && r.bottom>0 && r.right>0 &&
-           r.top<innerHeight && r.left<innerWidth;
-  }
-  /* Is a real numbered set 1-7 visible right now (original nav)? */
-  function originalVisible(){
-    var els=document.querySelectorAll('button,a,[role="button"]');
-    var byParent=new Map();
-    els.forEach(function(el){
-      if(el.closest && el.closest('#ee-numbar,#ee-seq,.ee-search-ov,#ee-hub,'+
-          '#ee-prep-groups,#ee-lessons,#ee-coverage,#ee-frame,#ee-frame-bar')) return;
-      var t=(el.dataset && el.dataset.eeNum) || (el.textContent||'').trim();
-      if(!/^[1-7]$/.test(t)) return;
-      var kids=[].filter.call(el.children,function(c){
-        return !c.classList.contains('ee-nav-icon') &&
-               !c.classList.contains('ee-nav-label');
-      });
-      if(kids.length) return;
-      if(!visible(el)) return;
-      var parent=el.parentElement; if(!parent) return;
-      if(parent.closest && parent.closest('[role="dialog"],[aria-modal="true"],'+
-          '[class*="eval"],[id*="eval"],[class*="rating"],[id*="rating"]')) return;
-      if(!byParent.has(parent)) byParent.set(parent,[]);
-      byParent.get(parent).push(t);
-    });
-    var ok=false;
-    byParent.forEach(function(ns){ if(ns.join('')==='1234567') ok=true; });
-    return ok;
-  }
-  /* v51: the coloured circles on the mission page are the working
-     originals. Learn each number's real route from them (anchor href
-     when present, otherwise the hash after the teacher taps one) and
-     persist it, so the bottom circles navigate exactly like them.
-     Route 1 is verified from Yasser's own screenshot (#/tbooks). */
-  function routes(){
-    var r={'1':'#/tbooks'};
-    try{ var saved=JSON.parse(localStorage.getItem('ee:routes')||'{}');
-      Object.keys(saved).forEach(function(k){ if(/^#\//.test(saved[k])) r[k]=saved[k]; });
-    }catch(e){}
-    return r;
-  }
-  function saveRoute(n,hash){
-    if(!/^[1-7]$/.test(String(n)) || !/^#\//.test(hash||'')) return;
-    try{ var r=JSON.parse(localStorage.getItem('ee:routes')||'{}');
-      if(r[n]!==hash){ r[n]=hash; localStorage.setItem('ee:routes',JSON.stringify(r)); }
-    }catch(e){}
-  }
-  function scanRoutes(){
-    document.querySelectorAll('a[href^="#/"]').forEach(function(a){
-      if(a.closest && a.closest('#ee-numbar,#ee-seq,#ee-frame-bar,#ee-frame')) return;
-      var t=(a.dataset && a.dataset.eeNum) || (a.textContent||'').trim();
-      if(/^[1-7]$/.test(t)) saveRoute(t,a.getAttribute('href'));
-    });
-  }
-  document.addEventListener('click',function(e){
-    var el=e.target.closest && e.target.closest('button,a,[role="button"]');
-    if(!el || (el.closest && el.closest('#ee-numbar,#ee-seq,#ee-frame-bar,#ee-frame'))) return;
-    var t=(el.dataset && el.dataset.eeNum) || (el.textContent||'').trim();
-    if(!/^[1-7]$/.test(t)) return;
-    var before=location.hash;
-    setTimeout(function(){ if(location.hash!==before) saveRoute(t,location.hash); },350);
-    setTimeout(function(){ if(location.hash!==before) saveRoute(t,location.hash); },900);
-  },true);
-  function tapNumber(n){
-    window.__eeChosen=String(n);
-    try{ sessionStorage.setItem('ee:drawer',String(n)); }catch(e){}
-    scanRoutes();
-    var route=routes()[n];
-    if(route){ location.hash=route; setTimeout(sync,150); setTimeout(sync,600); return; }
-    var d=document.querySelector('.ee-drawer[data-ee-num="'+n+'"]');
-    if(d && !d.closest('#ee-numbar')){
-      var href=d.getAttribute && d.getAttribute('href');
-      if(href && /^#\//.test(href)){ location.hash=href; }
-      else d.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
-      setTimeout(sync,150); setTimeout(sync,600);
-      return;
-    }
-    if(window.eeShowSections) window.eeShowSections();
-    if(window.eeGuide) setTimeout(function(){window.eeGuide(n);},60);
-  }
-  function fallbackBar(){
-    var bar=document.getElementById('ee-numbar');
-    if(bar) return bar;
-    bar=document.createElement('nav');
-    bar.id='ee-numbar';
-    bar.setAttribute('aria-label','أقسام المنصة 1 إلى 7 · Platform sections 1 to 7');
-    for(var i=1;i<=7;i++){
-      (function(n){
-        var b=document.createElement('button');
-        b.type='button'; b.dataset.eeNum=String(n);
-        b.style.setProperty('--ee-c',COLORS[n-1]);
-        b.setAttribute('aria-label',n+' '+LABELS[n-1]);
-        b.innerHTML='<span class="ee-nb-num">'+n+'</span>'+
-          '<span class="ee-nb-lab">'+LABELS[n-1]+'</span>';
-        b.onclick=function(){
-          bar.querySelectorAll('button').forEach(function(x){
-            x.classList.toggle('ee-active',x===b);
-          });
-          tapNumber(n);
-        };
-        bar.appendChild(b);
-      })(i);
-    }
-    document.body.appendChild(bar);
-    return bar;
-  }
-  function sync(){
-    scanRoutes();
-    var inside=!document.getElementById('gate');
-    var bar=document.getElementById('ee-numbar');
-    if(!inside || document.getElementById('ee-frame')){
-      if(bar) bar.style.display='none';
-      document.body.classList.remove('ee-numbar-on');
-      return;
-    }
-    if(originalVisible()){
-      if(bar) bar.style.display='none';
-      document.body.classList.remove('ee-numbar-on');
-    }else{
-      bar=fallbackBar();
-      if(bar.style.display!=='flex')bar.style.setProperty('display','flex','important');
-      if(bar.style.visibility!=='visible')bar.style.setProperty('visibility','visible','important');
-      if(bar.parentNode!==document.body) document.body.appendChild(bar); /* v51 no churn */
-      var active='';
-      try{ active=sessionStorage.getItem('ee:drawer')||''; }catch(e){}
-      bar.querySelectorAll('button').forEach(function(x){
-        x.classList.toggle('ee-active',x.dataset.eeNum===active);
-      });
-      document.body.classList.add('ee-numbar-on');
-    }
-  }
-  var t=false;
-  function queue(){
-    if(t) return; t=true;
-    requestAnimationFrame(function(){t=false;sync();});
-  }
-  new MutationObserver(queue).observe(document.documentElement,
-    {childList:true,subtree:true,attributes:true,
-     attributeFilter:['class','style','hidden']});
-  document.addEventListener('click',function(){
-    setTimeout(sync,120); setTimeout(sync,500);
-  },true);
-  addEventListener('resize',queue);
-  sync();
-
-  /* Back / forward over the views actually visited here:
-     sections page, Activity Store, Today Board. Browser history
-     is the fallback; no unknown element is ever pressed. */
-  var stack=[], idx=-1, navigating=false;
-  function currentView(){
-    if(document.getElementById('gate')) return null;
-    var frame=document.getElementById('ee-frame');
-    if(frame){
-      var ifr=frame.querySelector('iframe');
-      var src=ifr?(ifr.getAttribute('src')||''):'';
-      var id=/view=today/.test(src)?'today':'store';
-      return {type:'frame',id:id,key:'frame:'+id};
-    }
-    var seq=document.getElementById('ee-seq');
-    if(seq && /أقسام المنصة/.test(seq.textContent||''))
-      return {type:'sections',key:'sections'};
-    if(seq) return {type:'seq',key:'seq'};
-    return {type:'page',key:'page'};
-  }
-  function updateButtons(){
-    var b=document.getElementById('ee-nav-back');
-    var f=document.getElementById('ee-nav-fwd');
-    if(b){ b.disabled=idx<=0; b.style.opacity=idx<=0?'.45':'1'; }
-    if(f){ f.disabled=idx>=stack.length-1;
-           f.style.opacity=idx>=stack.length-1?'.45':'1'; }
-  }
-  function record(){
-    var v=currentView();
-    if(!v){ updateButtons(); return; }
-    if(idx>=0 && stack[idx].key===v.key){ updateButtons(); return; }
-    if(navigating){ updateButtons(); return; }
-    stack=stack.slice(0,idx+1); stack.push(v); idx=stack.length-1;
-    updateButtons();
-  }
-  function restore(v){
-    navigating=true;
-    setTimeout(function(){ navigating=false; record(); },700);
-    if(v.type==='frame'){ if(window.eeOpenFrame) window.eeOpenFrame(v.id); return; }
-    if(window.eeCloseFrame) window.eeCloseFrame();
-    if(v.type==='sections'){ if(window.eeShowSections) window.eeShowSections(); return; }
-    if(v.type==='seq') return; /* back to welcome/mission as it was */
-    var seq=document.getElementById('ee-seq'); if(seq) seq.remove();
-  }
-  window.addEventListener('ee:nav-back',function(){
-    if(idx>0){ idx--; updateButtons(); restore(stack[idx]); }
-    else if(document.getElementById('ee-frame') && window.eeCloseFrame) window.eeCloseFrame();
-    else history.back();
-  });
-  window.addEventListener('ee:nav-fwd',function(){
-    if(idx<stack.length-1){ idx++; updateButtons(); restore(stack[idx]); }
-    else history.forward();
-  });
-  var t2=false;
-  new MutationObserver(function(){
-    if(t2) return; t2=true;
-    requestAnimationFrame(function(){t2=false;record();});
-  }).observe(document.documentElement,{childList:true,subtree:true});
-  document.addEventListener('click',function(){
-    setTimeout(record,150); setTimeout(record,550);
-  },true);
-  record();
+  var tick = false;
+  function run() { homeCard(); honourChoice(); }
+  new MutationObserver(function () {
+    if (tick) return; tick = true;
+    requestAnimationFrame(function () { tick = false; run(); });
+  }).observe(document.body, { childList: true, subtree: true });
+  run();
 })();
