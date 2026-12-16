@@ -59,29 +59,95 @@
 
   /* 3) Label numbered bottom-nav buttons 1..7 (mapping to verify inside) */
   function labelNav() {
+    /* v36 root fix: v35 still labelled numbered buttons that merely sat
+       outside <main> — e.g. a platform-evaluation popup appended to
+       <body> — so hub tiles for Preparation/Records/Students could
+       click the evaluation instead of the real drawer. Now ONLY one
+       complete set counts as the nav: a single container holding
+       exactly the seven values 1..7, each once. Among such sets the
+       best-scoring wins (semantic nav/footer, fixed/sticky, near the
+       bottom of the screen); sets inside main/article/form/dialog or
+       mentioning evaluation/rating are penalised. Every other numbered
+       button is never labelled, and any stale label is stripped. */
+    var numbered = [];
     document.querySelectorAll('button,a').forEach(function (el) {
       var t = (el.textContent || '').trim();
-      /* v35: only the real 1-7 bottom nav (seven numbered siblings, or
-         inside nav/footer/header) becomes drawers. Numbered buttons in
-         page content (e.g. platform-evaluation ratings 1-5) must never
-         be labelled, or a Records tap would click the evaluation. */
-      var sibNums = el.parentElement ? Array.prototype.filter.call(el.parentElement.children, function (c) {
-        return /^[1-7]$/.test((c.textContent || '').trim());
-      }).length : 0;
-      var inNav = !!(el.closest && el.closest('nav,footer,header'));
-      if (/^[1-7]$/.test(t) && !el.dataset.ee && (inNav || sibNums >= 7 || !(el.closest && el.closest('main')))) {
-        el.dataset.ee = '1';
-        el.classList.add('ee-drawer');
-        el.style.setProperty('--ee-c', DRAWER_COLORS[+t - 1] || '#0e7c86');
-        var ic = document.createElement('span');
-        ic.className = 'ee-nav-icon'; ic.textContent = DRAWER_ICONS[+t - 1] || '•';
-        el.insertBefore(ic, el.firstChild);
-        var s = document.createElement('span');
-        s.className = 'ee-nav-label';
-        s.textContent = LABELS[+t - 1] || '';
-        el.appendChild(s);
-        el.setAttribute('aria-label', s.textContent); el.dataset.eeNum=t; el.addEventListener('click',function(){markActive(t);}); if(sessionStorage.getItem('ee:drawer')===t)el.classList.add('ee-active');
+      /* already-labelled drawers carry icon+label text; recover digit */
+      if (el.dataset.eeNum && /^[1-7]$/.test(el.dataset.eeNum)) t = el.dataset.eeNum;
+      if (!/^[1-7]$/.test(t)) return;
+      if (el.closest && el.closest('#ee-hub,#ee-seq,.ee-search-ov,#ee-prep-groups,#ee-g5-prep')) return;
+      numbered.push({ el: el, n: t });
+    });
+    var containers = [];
+    numbered.forEach(function (x) {
+      var a = x.el.parentElement, depth = 0;
+      while (a && a !== document.body && depth < 6) {
+        if (containers.indexOf(a) === -1) containers.push(a);
+        a = a.parentElement; depth++;
       }
+    });
+    var best = null, bestScore = -Infinity;
+    containers.forEach(function (c, ci) {
+      var members = numbered.filter(function (x) { return c.contains(x.el); });
+      if (members.length !== 7) return;
+      var seen = {};
+      for (var i = 0; i < members.length; i++) {
+        if (seen[members[i].n]) return;
+        seen[members[i].n] = 1;
+      }
+      var score = ci / 1000;
+      if (c.closest && c.closest('nav,footer,header')) score += 50;
+      var node = c, fixed = false;
+      while (node && node !== document.body) {
+        try {
+          var p = getComputedStyle(node).position;
+          if (p === 'fixed' || p === 'sticky') { fixed = true; break; }
+        } catch (e) {}
+        node = node.parentElement;
+      }
+      if (fixed) score += 40;
+      try {
+        var r = c.getBoundingClientRect();
+        if (r.height > 0 && r.top > innerHeight * 0.5 &&
+            Math.abs(r.bottom - innerHeight) < 160) score += 30;
+      } catch (e) {}
+      if (!(c.closest && c.closest('main'))) score += 20;
+      if (c.closest && c.closest('main,article,section,form,dialog,[role="dialog"]')) score -= 60;
+      if (/تقييم|قيّم|evaluation|rating/i.test(c.textContent || '')) score -= 80;
+      /* prefer the smallest (deepest) exact container */
+      var d = 0, up = c;
+      while (up && up !== document.body) { d++; up = up.parentElement; }
+      score += d;
+      if (score > bestScore) { bestScore = score; best = members; }
+    });
+    var real = best || [];
+    numbered.forEach(function (x) {
+      var el = x.el, t = x.n;
+      var isReal = real.some(function (y) { return y.el === el; });
+      if (!isReal) {
+        if (el.classList.contains('ee-drawer')) {
+          el.classList.remove('ee-drawer', 'ee-active');
+          delete el.dataset.eeNum; delete el.dataset.eeNavReal; delete el.dataset.ee;
+          el.querySelectorAll('.ee-nav-icon,.ee-nav-label').forEach(function (s) { s.remove(); });
+          el.removeAttribute('aria-label');
+        }
+        return;
+      }
+      el.dataset.eeNavReal = '1';
+      if (el.dataset.ee) return;
+      el.dataset.ee = '1';
+      el.classList.add('ee-drawer');
+      el.style.setProperty('--ee-c', DRAWER_COLORS[+t - 1] || '#0e7c86');
+      var ic = document.createElement('span');
+      ic.className = 'ee-nav-icon'; ic.textContent = DRAWER_ICONS[+t - 1] || '•';
+      el.insertBefore(ic, el.firstChild);
+      var s = document.createElement('span');
+      s.className = 'ee-nav-label';
+      s.textContent = LABELS[+t - 1] || '';
+      el.appendChild(s);
+      el.setAttribute('aria-label', s.textContent); el.dataset.eeNum = t;
+      el.addEventListener('click', function () { markActive(t); });
+      try { if (sessionStorage.getItem('ee:drawer') === t) el.classList.add('ee-active'); } catch (e) {}
     });
   }
 
@@ -206,7 +272,7 @@
     {n:'',t:'Planner · مخطط الوحدة',k:'planner مخطط وحدة توزيع أسابيع',c:'#12355b'}
   ];
   function norm(x){return (x||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
-  function clickDrawer(n){var all=document.querySelectorAll('.ee-drawer[data-ee-num="'+n+'"]');var d=null;all.forEach(function(x){if(x.closest&&x.closest('nav,footer,header'))d=x;});if(!d&&all.length)d=all[all.length-1];if(d){markActive(n);d.click();return true;}return false;}
+  function clickDrawer(n){/* v36: only the validated real nav set, never a fallback */var d=document.querySelector('.ee-drawer[data-ee-nav-real="1"][data-ee-num="'+n+'"]');if(d){markActive(n);d.click();return true;}return false;}
   function openSearch(){
     if(document.querySelector('.ee-search-ov'))return;
     var ov=document.createElement('div');ov.className='ee-search-ov';
@@ -958,10 +1024,9 @@
         var t = b.getAttribute('data-ee-hub-tile');
         if (t === 'lessons') { go('lessons'); return; }
         close();
-        var all = document.querySelectorAll('.ee-drawer[data-ee-num="' + t + '"]');
-        var d = null;
-        all.forEach(function (x) { if (x.closest && x.closest('nav,footer,header')) d = x; });
-        if (!d && all.length) d = all[all.length - 1];
+        /* v36: only the validated real nav set; no last-match fallback,
+           which used to land on evaluation buttons. */
+        var d = document.querySelector('.ee-drawer[data-ee-nav-real="1"][data-ee-num="' + t + '"]');
         if (d) d.click();
       };
     });
