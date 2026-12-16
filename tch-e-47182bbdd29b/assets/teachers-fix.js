@@ -1116,8 +1116,16 @@
    Fast entry from v38 is untouched; gate and exam bank untouched. */
 (function () {
   'use strict';
-  var FRAMES = { store:['Activity Store · متجر الأنشطة','./hub/?view=store'],
-                 today:['لوحة اليوم · Today Board','./hub/?view=today'] };
+  var HUB = (function(){
+    try{
+      var sc=document.querySelector('script[src*="teachers-fix.js"]');
+      if(sc&&sc.src) return new URL('../hub/',sc.src).href;
+    }catch(e){}
+    var path=location.pathname; if(!/\/$/.test(path)) path=path.replace(/[^/]*$/,'');
+    return location.origin+path+'hub/';
+  })();
+  var FRAMES = { store:['Activity Store',HUB+'?view=store'],
+                 today:['لوحة اليوم',HUB+'?view=today'] };
   var FICONS = {
     store:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>',
     today:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="#f2b705" stroke="none"/></svg>' };
@@ -1134,15 +1142,16 @@
     'border-radius:20px;background:#eef3f7;box-shadow:0 12px 28px rgba(18,53,91,.13)}' +
     '#ee-frame .ee-frame-back{background:#fff;border:2px solid #0e7c86;color:#12355b;' +
     'border-radius:999px;padding:10px 22px;font-weight:900;font-size:16px;cursor:pointer;min-height:48px}' +
-    '#ee-frame-bar{position:fixed;top:10px;inset-inline-start:10px;z-index:10001;display:flex;gap:8px;' +
-    'direction:rtl;max-width:calc(100vw - 20px)}' +
-    '.ee-frame-btn{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;' +
-    'background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:2px solid #f2b705;' +
-    'border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px;cursor:pointer;' +
-    'box-shadow:0 8px 20px rgba(18,53,91,.28);min-height:44px}' +
+    '#ee-frame-bar{position:fixed;top:8px;left:8px;right:8px;z-index:10006;display:flex;gap:6px;' +
+    'direction:rtl;flex-wrap:wrap;justify-content:center;pointer-events:none}' +
+    '#ee-frame-bar>*{pointer-events:auto}' +
+    '.ee-frame-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;' +
+    'background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff !important;text-decoration:none;' +
+    'border:2px solid #f2b705;border-radius:999px;padding:8px 14px;font-weight:900;font-size:14px;' +
+    'cursor:pointer;box-shadow:0 8px 20px rgba(18,53,91,.28);min-height:44px;flex:0 1 auto}' +
     '.ee-frame-btn svg{flex:none}' +
-    '@media(max-width:640px){#ee-frame-bar{inset-inline:8px;flex-wrap:wrap}.ee-frame-btn{flex:1 1 auto;justify-content:center;padding:8px 6px;font-size:12px;min-height:40px}}' +
-    'body.ee-framebar{padding-top:64px}';
+    '@media(max-width:640px){.ee-frame-btn{flex:1 1 30%;padding:8px 4px;font-size:13px;min-height:42px}}' +
+    'body.ee-framebar{padding-top:64px}@media(max-width:640px){body.ee-framebar{padding-top:112px}}';
   document.head.appendChild(css);
 
   function closeFrame(){ var o=document.getElementById('ee-frame'); if(o)o.remove();
@@ -1155,7 +1164,8 @@
     var o=document.createElement('div'); o.id='ee-frame';
     o.setAttribute('role','dialog'); o.setAttribute('aria-label',f[0]);
     o.innerHTML='<div class="ee-frame-in">' +
-      '<button type="button" class="ee-frame-back">→ رجوع للمنصة</button>' +
+      '<button type="button" class="ee-frame-back">→ رجوع للمنصة</button> ' +
+      '<a class="ee-frame-back" style="text-decoration:none;display:inline-block" href="'+f[1]+'" target="_blank" rel="noopener">فتح في صفحة كاملة ↗</a>' +
       '<h1>'+f[0]+'</h1>' +
       '<iframe loading="lazy" title="'+f[0]+'" src="'+f[1]+'"></iframe></div>';
     o.querySelector('.ee-frame-back').onclick=closeFrame;
@@ -1219,10 +1229,15 @@
       back.onclick=function(){ if(window.eeShowSections)window.eeShowSections(); };
       bar.appendChild(back);
       ['store','today'].forEach(function(id){
-        var b=document.createElement('button'); b.type='button';
+        var b=document.createElement('a');
         b.id='ee-btn-'+id; b.className='ee-frame-btn';
+        b.href=FRAMES[id][1];
+        b.setAttribute('aria-label','فتح '+FRAMES[id][0]);
         b.innerHTML=FICONS[id]+'<span>'+FRAMES[id][0]+'</span>';
-        b.onclick=function(){openFrame(id);};
+        b.onclick=function(e){
+          if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+          e.preventDefault(); openFrame(id);
+        };
         bar.appendChild(b);
       });
       document.body.appendChild(bar);
@@ -1243,26 +1258,41 @@
       else if(g){ acted=true; guide(g); }
     }
   }
+  function heal(){
+    sync();
+    var bar=document.getElementById('ee-frame-bar');
+    if(bar){
+      bar.style.setProperty('display','flex','important');
+      bar.style.setProperty('visibility','visible','important');
+      bar.style.setProperty('opacity','1','important');
+      if(document.body && bar.parentNode!==document.body) document.body.appendChild(bar);
+      else if(document.body && document.body.lastElementChild!==bar &&
+              !document.getElementById('ee-frame')) document.body.appendChild(bar);
+    }
+  }
   var t=false;
   new MutationObserver(function(){
     if(t)return; t=true;
-    requestAnimationFrame(function(){t=false;sync();});
-  }).observe(document.body,{childList:true,subtree:true});
-  sync();
+    requestAnimationFrame(function(){t=false;heal();});
+  }).observe(document.documentElement,{childList:true,subtree:true,
+    attributes:true,attributeFilter:['class','style','hidden']});
+  document.addEventListener('click',function(){setTimeout(heal,120);},true);
+  heal();
 })();
 
-/* v46 persistent number bar — Yasser: the icons point to the right
-   number, but "الرقم غير موجود الا في صفحة الرئيسية" (the number
-   exists only on the home page). So the 1-7 bar must be present in
-   every section:
-   1) If the original numbered set is in the DOM (even hidden by a
-      section view), force-show it in place as a fixed bottom bar.
-      The teacher taps the original button himself — no synthetic
-      clicks, nothing moved, handlers untouched.
-   2) If it is absent from the section DOM, show our own clear
-      1-7 bar (same order and names) so the numbers are always
-      there; tapping one marks the chosen section and guides him.
-   Home cards stay hidden inside sections; back button unchanged. */
+/* v48 rollback + honest number bar.
+   v46 force-showed the original numbered nav (fixed positioning and
+   display:contents ancestors); on Yasser's real page the numbers
+   disappeared and the layout broke. Rolled back: the original nav
+   is never moved, restyled or force-shown again.
+   Instead: if a numbered set 1-7 is actually VISIBLE, do nothing
+   (numbers work as they always did). Only when no numbered set is
+   visible do we show our own slim bottom bar with the same order
+   and names; tapping it presses only the known labelled original
+   drawer if one exists in the DOM, otherwise it opens the
+   sections page / guides him. No unknown element is ever pressed.
+   Back/forward walk the views actually visited (sections page,
+   Activity Store, Today Board) plus browser history as fallback. */
 (function () {
   'use strict';
   var LABELS = ['Guides','Noor','Preparation','Records','Record Files','Writing','Students'];
@@ -1271,16 +1301,7 @@
   var css = document.createElement('style');
   css.id = 'ee-numbar-css';
   css.textContent =
-    '.ee-orig-nav{position:fixed !important;left:0 !important;right:0 !important;' +
-    'bottom:0 !important;top:auto !important;z-index:10000 !important;' +
-    'display:flex !important;visibility:visible !important;opacity:1 !important;' +
-    'justify-content:center;align-items:stretch;gap:6px;flex-wrap:nowrap;' +
-    'direction:ltr;padding:8px 8px calc(8px + env(safe-area-inset-bottom));' +
-    'background:rgba(255,251,240,.97);border-top:3px solid #f2b705;' +
-    'box-shadow:0 -10px 28px rgba(18,53,91,.22);overflow-x:auto}' +
-    '.ee-orig-nav>*{visibility:visible !important;opacity:1 !important}' +
-    '.ee-nav-ancestor{display:contents !important}' +
-    '#ee-numbar{position:fixed;left:0;right:0;bottom:0;z-index:10000;display:flex;' +
+    '#ee-numbar{position:fixed;left:0;right:0;bottom:0;z-index:10005;display:flex;' +
     'justify-content:center;align-items:stretch;gap:6px;direction:ltr;' +
     'padding:8px 8px calc(8px + env(safe-area-inset-bottom));' +
     'background:rgba(255,251,240,.97);border-top:3px solid #f2b705;' +
@@ -1298,131 +1319,75 @@
     'color:#fff;border-color:#f2b705;outline:3px solid #f2b705;outline-offset:1px}' +
     '@media(max-width:640px){#ee-numbar button{min-width:44px;min-height:54px}' +
     '#ee-numbar button .ee-nb-lab{font-size:9px}}' +
-    'body.ee-numbar-on main{padding-bottom:132px}' +
-    'body.ee-numbar-on .ee-fab{bottom:100px}' +
-    'body.ee-numbar-on .ee-top{bottom:100px}';
+    'body.ee-numbar-on{padding-bottom:96px}';
   document.head.appendChild(css);
 
-  /* Strict finder: sibling set 1..7 in order, real buttons/links or
-     our labelled drawers, never evaluation/rating/dialog content. */
-  function findOriginal() {
-    var els = document.querySelectorAll('button,a,[role="button"]');
-    var byParent = new Map();
-    els.forEach(function (el) {
-      if (el.closest && el.closest('#ee-numbar,#ee-seq,.ee-search-ov,#ee-hub,' +
+  function visible(el){
+    if(!el || !el.getClientRects || !el.getClientRects().length) return false;
+    var cs; try{ cs=getComputedStyle(el); }catch(e){ return false; }
+    if(cs.display==='none' || cs.visibility==='hidden' || cs.opacity==='0') return false;
+    var r=el.getBoundingClientRect();
+    return r.width>0 && r.height>0 && r.bottom>0 && r.right>0 &&
+           r.top<innerHeight && r.left<innerWidth;
+  }
+  /* Is a real numbered set 1-7 visible right now (original nav)? */
+  function originalVisible(){
+    var els=document.querySelectorAll('button,a,[role="button"]');
+    var byParent=new Map();
+    els.forEach(function(el){
+      if(el.closest && el.closest('#ee-numbar,#ee-seq,.ee-search-ov,#ee-hub,'+
           '#ee-prep-groups,#ee-lessons,#ee-coverage,#ee-frame,#ee-frame-bar')) return;
-      var t = (el.dataset && el.dataset.eeNum) || (el.textContent || '').trim();
-      if (!/^[1-7]$/.test(t)) return;
-      var kids = [].filter.call(el.children, function (c) {
+      var t=(el.dataset && el.dataset.eeNum) || (el.textContent||'').trim();
+      if(!/^[1-7]$/.test(t)) return;
+      var kids=[].filter.call(el.children,function(c){
         return !c.classList.contains('ee-nav-icon') &&
                !c.classList.contains('ee-nav-label');
       });
-      if (kids.length) return;
-      var parent = el.parentElement;
-      if (!parent) return;
-      if (!byParent.has(parent)) byParent.set(parent, []);
-      byParent.get(parent).push({ el: el, n: t });
-    });
-    var best = null, bestScore = -1;
-    byParent.forEach(function (members, parent) {
-      if (members.length !== 7) return;
-      if (members.map(function (m) { return m.n; }).join('') !== '1234567') return;
-      if (parent.closest && parent.closest('[role="dialog"],[aria-modal="true"],' +
+      if(kids.length) return;
+      if(!visible(el)) return;
+      var parent=el.parentElement; if(!parent) return;
+      if(parent.closest && parent.closest('[role="dialog"],[aria-modal="true"],'+
           '[class*="eval"],[id*="eval"],[class*="rating"],[id*="rating"]')) return;
-      var ctx = parent.parentElement;
-      if (ctx) {
-        var ctxText = (ctx.textContent || '').replace(/\s+/g, ' ').trim();
-        if (ctxText.length < 300 &&
-            /تقييم|evaluation|rating|قيّم|قيم المنصة/i.test(ctxText)) return;
-      }
-      var score = 0;
-      if (members.every(function (m) {
-        return m.el.classList.contains('ee-drawer') &&
-               m.el.dataset.eeNum === m.n;
-      })) score += 100;
-      var node = parent;
-      while (node && node !== document.body) {
-        var pos = '';
-        try { pos = getComputedStyle(node).position; } catch (e) {}
-        if (pos === 'fixed' || pos === 'sticky') { score += 50; break; }
-        node = node.parentElement;
-      }
-      if (parent.closest && parent.closest('nav,footer,[role="navigation"]')) score += 30;
-      if (!parent.closest || !parent.closest('main')) score += 20;
-      if (score > bestScore) { bestScore = score; best = { parent: parent, members: members }; }
+      if(!byParent.has(parent)) byParent.set(parent,[]);
+      byParent.get(parent).push(t);
     });
-    return best;
+    var ok=false;
+    byParent.forEach(function(ns){ if(ns.join('')==='1234567') ok=true; });
+    return ok;
   }
-
-  function forceShow(found) {
-    var parent = found.parent;
-    if (!parent.classList.contains('ee-orig-nav'))
-      parent.classList.add('ee-orig-nav');
-    parent.removeAttribute('hidden');
-    parent.style.setProperty('display', 'flex', 'important');
-    parent.style.setProperty('visibility', 'visible', 'important');
-    found.members.forEach(function (m) {
-      m.el.removeAttribute('hidden');
-      m.el.style.setProperty('visibility', 'visible', 'important');
-      m.el.style.setProperty('opacity', '1', 'important');
-    });
-    /* reveal hidden ancestors without disturbing layout */
-    var node = parent.parentElement;
-    while (node && node !== document.body) {
-      var cs = null;
-      try { cs = getComputedStyle(node); } catch (e) {}
-      if (cs && (cs.display === 'none' || cs.visibility === 'hidden') &&
-          !node.classList.contains('ee-nav-ancestor'))
-        node.classList.add('ee-nav-ancestor');
-      node = node.parentElement;
+  function tapNumber(n){
+    window.__eeChosen=String(n);
+    try{ sessionStorage.setItem('ee:drawer',String(n)); }catch(e){}
+    var d=document.querySelector('.ee-drawer[data-ee-num="'+n+'"]');
+    if(d && !d.closest('#ee-numbar')){
+      /* known, labelled original number button only */
+      d.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
+      setTimeout(sync,150); setTimeout(sync,600);
+      return;
     }
+    if(window.eeShowSections) window.eeShowSections();
+    if(window.eeGuide) setTimeout(function(){window.eeGuide(n);},60);
   }
-
-  function guide(n) {
-    window.__eeChosen = String(n);
-    try { sessionStorage.setItem('ee:drawer', String(n)); } catch (e) {}
-    var old = document.getElementById('ee-guide-note');
-    if (old) old.remove();
-    var note = document.createElement('div');
-    note.id = 'ee-guide-note';
-    note.setAttribute('role', 'status');
-    note.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);' +
-      'z-index:10005;background:#12355b;color:#fff;border:2px solid #f2b705;' +
-      'border-radius:16px;padding:14px 18px;font-weight:800;font-size:16px;' +
-      'box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);' +
-      'text-align:center;direction:rtl';
-    note.innerHTML = 'اخترت قسم <b dir="ltr">' + n + ' · ' + LABELS[n - 1] +
-      '</b> — اضغط «رجوع للأقسام» أعلى الصفحة ثم أيقونة القسم، ' +
-      'أو الرقم نفسه في شريط الأرقام أسفل الشاشة عند ظهوره ' +
-      '<button type="button" style="margin-inline-start:10px;background:#f2b705;' +
-      'border:0;border-radius:999px;padding:6px 16px;font-weight:900;' +
-      'cursor:pointer">حاضر</button>';
-    note.querySelector('button').onclick = function () { note.remove(); };
-    document.body.appendChild(note);
-    setTimeout(function () { if (note.parentNode) note.remove(); }, 25000);
-  }
-
-  function fallbackBar() {
-    var bar = document.getElementById('ee-numbar');
-    if (bar) return bar;
-    bar = document.createElement('nav');
-    bar.id = 'ee-numbar';
-    bar.setAttribute('aria-label', 'أقسام المنصة 1 إلى 7 · Platform sections 1 to 7');
-    for (var i = 1; i <= 7; i++) {
-      (function (n) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.dataset.eeNum = String(n);
-        b.style.setProperty('--ee-c', COLORS[n - 1]);
-        b.setAttribute('aria-label', n + ' ' + LABELS[n - 1]);
-        b.innerHTML = '<span class="ee-nb-ic" aria-hidden="true">' + ICONS[n - 1] +
-          '</span><span class="ee-nb-num">' + n + '</span>' +
-          '<span class="ee-nb-lab">' + LABELS[n - 1] + '</span>';
-        b.onclick = function () {
-          bar.querySelectorAll('button').forEach(function (x) {
-            x.classList.toggle('ee-active', x === b);
+  function fallbackBar(){
+    var bar=document.getElementById('ee-numbar');
+    if(bar) return bar;
+    bar=document.createElement('nav');
+    bar.id='ee-numbar';
+    bar.setAttribute('aria-label','أقسام المنصة 1 إلى 7 · Platform sections 1 to 7');
+    for(var i=1;i<=7;i++){
+      (function(n){
+        var b=document.createElement('button');
+        b.type='button'; b.dataset.eeNum=String(n);
+        b.style.setProperty('--ee-c',COLORS[n-1]);
+        b.setAttribute('aria-label',n+' '+LABELS[n-1]);
+        b.innerHTML='<span class="ee-nb-ic" aria-hidden="true">'+ICONS[n-1]+
+          '</span><span class="ee-nb-num">'+n+'</span>'+
+          '<span class="ee-nb-lab">'+LABELS[n-1]+'</span>';
+        b.onclick=function(){
+          bar.querySelectorAll('button').forEach(function(x){
+            x.classList.toggle('ee-active',x===b);
           });
-          guide(n);
+          tapNumber(n);
         };
         bar.appendChild(b);
       })(i);
@@ -1430,170 +1395,103 @@
     document.body.appendChild(bar);
     return bar;
   }
-
-  function sync() {
-    var inside = !document.getElementById('gate') &&
-      document.body.classList.contains('ee-inside') &&
-      !document.getElementById('ee-seq') &&
-      !document.getElementById('ee-frame');
-    var bar = document.getElementById('ee-numbar');
-    if (!inside) {
-      if (bar) bar.style.display = 'none';
+  function sync(){
+    var inside=!document.getElementById('gate');
+    var bar=document.getElementById('ee-numbar');
+    if(!inside || document.getElementById('ee-frame')){
+      if(bar) bar.style.display='none';
       document.body.classList.remove('ee-numbar-on');
       return;
     }
-    var found = findOriginal();
-    if (found) {
-      forceShow(found);
-      if (bar) bar.style.display = 'none';
-    } else {
-      bar = fallbackBar();
-      bar.style.display = 'flex';
-      var active = '';
-      try { active = sessionStorage.getItem('ee:drawer') || ''; } catch (e) {}
-      bar.querySelectorAll('button').forEach(function (x) {
-        x.classList.toggle('ee-active', x.dataset.eeNum === active);
+    if(originalVisible()){
+      if(bar) bar.style.display='none';
+      document.body.classList.remove('ee-numbar-on');
+    }else{
+      bar=fallbackBar();
+      bar.style.setProperty('display','flex','important');
+      bar.style.setProperty('visibility','visible','important');
+      if(document.body.lastElementChild!==bar) document.body.appendChild(bar);
+      var active='';
+      try{ active=sessionStorage.getItem('ee:drawer')||''; }catch(e){}
+      bar.querySelectorAll('button').forEach(function(x){
+        x.classList.toggle('ee-active',x.dataset.eeNum===active);
       });
+      document.body.classList.add('ee-numbar-on');
     }
-    document.body.classList.add('ee-numbar-on');
   }
-
-  var t = false;
-  function queue() {
-    if (t) return; t = true;
-    requestAnimationFrame(function () { t = false; sync(); });
+  var t=false;
+  function queue(){
+    if(t) return; t=true;
+    requestAnimationFrame(function(){t=false;sync();});
   }
-  new MutationObserver(queue).observe(document.body,
-    { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  document.addEventListener('click', function () {
-    setTimeout(sync, 80); setTimeout(sync, 400);
-  }, true);
+  new MutationObserver(queue).observe(document.documentElement,
+    {childList:true,subtree:true,attributes:true,
+     attributeFilter:['class','style','hidden']});
+  document.addEventListener('click',function(){
+    setTimeout(sync,120); setTimeout(sync,500);
+  },true);
+  addEventListener('resize',queue);
   sync();
-})();
 
-/* v47 back / forward — Yasser: «خلي التنقل بالارقام و فعل زر رجوع
-   و امام - ايقوناتك الجديدة تكون في كل صفحة موجودة».
-   Numbers 1-7 stay on every page (v46 bar), Activity Store and
-   Today Board buttons stay on every page (top bar), and رجوع/أمام
-   walk a real history of the views the teacher actually visited:
-   numbered sections, Activity Store, Today Board, sections page.
-   Restoring a numbered section presses only the known, labelled
-   original number button (never an unknown element); if that
-   button is absent, it guides him to the number instead. */
-(function () {
-  'use strict';
-  var SECTION_RE = [
-    ['5', /record files|ملفات رصد|ملفات الرصد/],
-    ['2', /\bnoor\b|منصة نور|نور/],
-    ['3', /preparation|مكتبة التحاضير|التحاضير|التحضير/],
-    ['4', /records|رصد الدرجات|الرصد|رصد/],
-    ['6', /writing|أنواع الكتابة|الكتابة/],
-    ['7', /students|student platform|منصة الطالب|الطلاب/],
-    ['1', /guides|teacher guide|أدلة المعلم|الأدلة|teacher library|مكتبة المعلم|library|مكتبة/]
-  ];
-  var stack = [], idx = -1, navigating = false, navToken = 0;
-
-  function headingSection() {
-    var heads = document.querySelectorAll('main h1, main h2');
-    for (var i = 0; i < heads.length; i++) {
-      var h = heads[i];
-      if (h.closest && h.closest('#ee-lessons,#ee-coverage,#ee-seq,#ee-prep-groups,#ee-chosen-note')) continue;
-      var t = (h.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-      if (!t) continue;
-      for (var j = 0; j < SECTION_RE.length; j++)
-        if (SECTION_RE[j][1].test(t)) return SECTION_RE[j][0];
-      if (h.tagName === 'H1') return '';
+  /* Back / forward over the views actually visited here:
+     sections page, Activity Store, Today Board. Browser history
+     is the fallback; no unknown element is ever pressed. */
+  var stack=[], idx=-1, navigating=false;
+  function currentView(){
+    if(document.getElementById('gate')) return null;
+    var frame=document.getElementById('ee-frame');
+    if(frame){
+      var ifr=frame.querySelector('iframe');
+      var src=ifr?(ifr.getAttribute('src')||''):'';
+      var id=/view=today/.test(src)?'today':'store';
+      return {type:'frame',id:id,key:'frame:'+id};
     }
-    return '';
+    var seq=document.getElementById('ee-seq');
+    if(seq && /أقسام المنصة/.test(seq.textContent||''))
+      return {type:'sections',key:'sections'};
+    if(seq) return {type:'seq',key:'seq'};
+    return {type:'page',key:'page'};
   }
-  function currentView() {
-    if (document.getElementById('gate')) return null;
-    var frame = document.getElementById('ee-frame');
-    if (frame) {
-      var ifr = frame.querySelector('iframe');
-      var src = ifr ? (ifr.getAttribute('src') || '') : '';
-      if (/view=today/.test(src)) return { type: 'frame', id: 'today', key: 'frame:today' };
-      return { type: 'frame', id: 'store', key: 'frame:store' };
-    }
-    var seq = document.getElementById('ee-seq');
-    if (seq && /أقسام المنصة/.test(seq.textContent || ''))
-      return { type: 'sections', key: 'sections' };
-    if (seq) return null; /* welcome/mission: not a history stop */
-    var sec = headingSection();
-    if (sec) return { type: 'section', n: sec, key: 'section:' + sec };
-    return { type: 'home', key: 'home' };
+  function updateButtons(){
+    var b=document.getElementById('ee-nav-back');
+    var f=document.getElementById('ee-nav-fwd');
+    if(b){ b.disabled=idx<=0; b.style.opacity=idx<=0?'.45':'1'; }
+    if(f){ f.disabled=idx>=stack.length-1;
+           f.style.opacity=idx>=stack.length-1?'.45':'1'; }
   }
-  function updateButtons() {
-    var b = document.getElementById('ee-nav-back');
-    var f = document.getElementById('ee-nav-fwd');
-    if (b) { b.disabled = idx <= 0; b.style.opacity = idx <= 0 ? '.45' : '1'; }
-    if (f) { f.disabled = idx >= stack.length - 1;
-             f.style.opacity = idx >= stack.length - 1 ? '.45' : '1'; }
-  }
-  function record() {
-    var v = currentView();
-    if (!v) { updateButtons(); return; }
-    if (idx >= 0 && stack[idx].key === v.key) { updateButtons(); return; }
-    /* opening Store/Today/sections is a deliberate new stop even
-       while a back/forward restore is still settling */
-    if (navigating && v.type === 'section') { updateButtons(); return; }
-    if (navigating && v.type === 'home') { updateButtons(); return; }
-    stack = stack.slice(0, idx + 1);
-    stack.push(v); idx = stack.length - 1;
+  function record(){
+    var v=currentView();
+    if(!v){ updateButtons(); return; }
+    if(idx>=0 && stack[idx].key===v.key){ updateButtons(); return; }
+    if(navigating){ updateButtons(); return; }
+    stack=stack.slice(0,idx+1); stack.push(v); idx=stack.length-1;
     updateButtons();
   }
-  function restore(v) {
-    navigating = true;
-    var token = ++navToken;
-    setTimeout(function () {
-      if (token === navToken) { navigating = false; record(); }
-    }, 900);
-    if (v.type === 'frame') {
-      if (window.eeOpenFrame) window.eeOpenFrame(v.id);
-      return;
-    }
-    if (window.eeCloseFrame) window.eeCloseFrame();
-    if (v.type === 'sections') {
-      if (window.eeShowSections) window.eeShowSections();
-      return;
-    }
-    var seq = document.getElementById('ee-seq');
-    if (seq) seq.remove();
-    if (v.type === 'section') {
-      window.__eeChosen = v.n;
-      var d = document.querySelector(
-        '.ee-drawer[data-ee-num="' + v.n + '"]:not(#ee-numbar *)');
-      if (d) {
-        /* known, labelled original number button only */
-        d.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-        setTimeout(function () {
-          if (headingSection() !== v.n && window.eeGuide) window.eeGuide(v.n);
-        }, 700);
-      } else if (window.eeGuide) {
-        window.eeGuide(v.n);
-      }
-      return;
-    }
-    /* home: close overlays; the number bar stays for the next tap */
+  function restore(v){
+    navigating=true;
+    setTimeout(function(){ navigating=false; record(); },700);
+    if(v.type==='frame'){ if(window.eeOpenFrame) window.eeOpenFrame(v.id); return; }
+    if(window.eeCloseFrame) window.eeCloseFrame();
+    if(v.type==='sections'){ if(window.eeShowSections) window.eeShowSections(); return; }
+    if(v.type==='seq') return; /* back to welcome/mission as it was */
+    var seq=document.getElementById('ee-seq'); if(seq) seq.remove();
   }
-  window.addEventListener('ee:nav-back', function () {
-    if (idx <= 0) return;
-    idx--; updateButtons(); restore(stack[idx]);
+  window.addEventListener('ee:nav-back',function(){
+    if(idx>0){ idx--; updateButtons(); restore(stack[idx]); }
+    else if(document.getElementById('ee-frame') && window.eeCloseFrame) window.eeCloseFrame();
+    else history.back();
   });
-  window.addEventListener('ee:nav-fwd', function () {
-    if (idx >= stack.length - 1) return;
-    idx++; updateButtons(); restore(stack[idx]);
+  window.addEventListener('ee:nav-fwd',function(){
+    if(idx<stack.length-1){ idx++; updateButtons(); restore(stack[idx]); }
+    else history.forward();
   });
-
-  var t = false;
-  function queue() {
-    if (t) return; t = true;
-    requestAnimationFrame(function () { t = false; record(); });
-  }
-  new MutationObserver(queue).observe(document.body,
-    { childList: true, subtree: true });
-  document.addEventListener('click', function () {
-    setTimeout(record, 120); setTimeout(record, 500);
-  }, true);
+  var t2=false;
+  new MutationObserver(function(){
+    if(t2) return; t2=true;
+    requestAnimationFrame(function(){t2=false;record();});
+  }).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('click',function(){
+    setTimeout(record,150); setTimeout(record,550);
+  },true);
   record();
 })();
