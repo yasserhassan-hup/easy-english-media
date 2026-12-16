@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v43 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v44 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -80,15 +80,17 @@
       if (!byParent.has(parent)) byParent.set(parent, []);
       byParent.get(parent).push({ el: el, n: t });
     });
-    var found = null;
+    /* v44: score EVERY candidate 1-7 set and keep the best, instead
+       of the first found. A decoy numbered set elsewhere on the page
+       (levels, ratings, cards) could win before, so our Noor label
+       sat on an element that opened Guides while the original
+       numbers themselves were correct. The original bar is the
+       fixed/sticky one near the bottom, in nav/footer, made of
+       real buttons/links. */
+    var best = null, bestScore = -1;
     byParent.forEach(function (members, parent) {
-      if (found || members.length !== 7) return;
+      if (members.length !== 7) return;
       if (members.map(function (m) { return m.n; }).join('') !== '1234567') return;
-      /* v40 audit: the original bar may sit top/side/bottom, fixed or
-         in flow; v39 only accepted a fixed bottom bar, so on the real
-         page the seven icons could stay unlabelled. Accept a 1-7 set
-         anywhere EXCEPT page content (main), a dialog, or an
-         evaluation/rating container — those are never the nav. */
       if (parent.closest && parent.closest('main,[role="dialog"],[aria-modal="true"],' +
           '[class*="eval"],[id*="eval"],[class*="rating"],[id*="rating"]')) return;
       var ctx = parent.parentElement;
@@ -102,26 +104,55 @@
         var b = m.el.getBoundingClientRect();
         return b.width >= 24 && b.height >= 24;
       });
-      if (visible) found = members;
+      if (!visible) return;
+      var score = 0, node = parent;
+      while (node && node !== document.body) {
+        var pos = '';
+        try { pos = getComputedStyle(node).position; } catch (e) {}
+        if (pos === 'fixed' || pos === 'sticky') { score += 50; break; }
+        node = node.parentElement;
+      }
+      if (r.bottom > window.innerHeight * 0.6) score += 40;
+      if (parent.closest && parent.closest('nav,footer,[role="navigation"]')) score += 30;
+      if (members.every(function (m) {
+        return m.el.tagName === 'BUTTON' || m.el.tagName === 'A' ||
+               m.el.getAttribute('role') === 'button';
+      })) score += 20;
+      if (r.height <= 140) score += 10;
+      if (score > bestScore) { bestScore = score; best = members; }
     });
-    return found || [];
+    return best || [];
   }
   function labelNav() {
-    realNavSet().forEach(function (m) {
+    var set = realNavSet();
+    var chosen = new Set(set.map(function (m) { return m.el; }));
+    /* v44: strip our drawer labelling from anything NOT in the chosen
+       original set, so a previously mislabelled Noor cannot survive */
+    document.querySelectorAll('.ee-drawer').forEach(function (el) {
+      if (!chosen.has(el)) {
+        el.classList.remove('ee-drawer', 'ee-active');
+        el.querySelectorAll('.ee-nav-icon,.ee-nav-label').forEach(function (x) { x.remove(); });
+        delete el.dataset.ee; delete el.dataset.eeNum; delete el.dataset.eeNavReal;
+      }
+    });
+    set.forEach(function (m) {
       var el = m.el, t = m.n;
       el.dataset.eeNavReal = '1'; el.dataset.eeNum = t;
-      if (el.dataset.ee) return;
-      el.dataset.ee = '1';
       el.classList.add('ee-drawer');
       el.style.setProperty('--ee-c', DRAWER_COLORS[+t - 1] || '#0e7c86');
-      var ic = document.createElement('span');
-      ic.className = 'ee-nav-icon'; ic.textContent = DRAWER_ICONS[+t - 1] || '•';
-      el.insertBefore(ic, el.firstChild);
-      var lab = document.createElement('span');
-      lab.className = 'ee-nav-label'; lab.textContent = LABELS[+t - 1] || '';
-      el.appendChild(lab);
-      el.setAttribute('aria-label', lab.textContent);
-      el.addEventListener('click', function () { markActive(t); });
+      var ic = el.querySelector('.ee-nav-icon');
+      if (!ic) { ic = document.createElement('span'); ic.className = 'ee-nav-icon';
+                 el.insertBefore(ic, el.firstChild); }
+      ic.textContent = DRAWER_ICONS[+t - 1] || '•';
+      var lab = el.querySelector('.ee-nav-label');
+      if (!lab) { lab = document.createElement('span'); lab.className = 'ee-nav-label';
+                  el.appendChild(lab); }
+      lab.textContent = LABELS[+t - 1] || '';
+      el.setAttribute('aria-label', t + ' ' + lab.textContent);
+      if (!el.dataset.ee) {
+        el.dataset.ee = '1';
+        el.addEventListener('click', function () { markActive(t); });
+      }
       try { if (sessionStorage.getItem('ee:drawer') === t) el.classList.add('ee-active'); } catch (e) {}
     });
   }
@@ -734,21 +765,48 @@
 
   var intent = ''; /* 'prep' | 'other' | 'home' from last navigation click */
   function norm(x){return (x||'').replace(/\s+/g,' ').trim().toLowerCase();}
-  var PREP_RE = /preparation|مكتبة التحاضير|التحاضير|التحضير/;
+  /* v44: one explicit classifier for the seven sections, ordered so
+     sections never overlap: Record Files before Records, Noor before
+     Guides/Library, Preparation (مكتبة التحاضير) before generic
+     مكتبة, and Guides/Teacher Library only for section 1. */
+  var SECTION_RE = [
+    ['5', /record files|ملفات رصد|ملفات الرصد|سجلات جاهزة/],
+    ['2', /\bnoor\b|منصة نور|نور/],
+    ['3', /preparation|مكتبة التحاضير|التحاضير|التحضير/],
+    ['4', /records|رصد الدرجات|الرصد|رصد/],
+    ['6', /writing|أنواع الكتابة|الكتابة/],
+    ['7', /students|student platform|منصة الطالب|الطلاب|طالب/],
+    ['1', /guides|teacher guide|أدلة المعلم|الأدلة|أدلة|teacher library|مكتبة المعلم|library|مكتبة|sources and tools|المصادر والأدوات|مصادر/]
+  ];
+  function sectionOf(t) {
+    t = norm(t);
+    if (!t) return '';
+    for (var i = 0; i < SECTION_RE.length; i++)
+      if (SECTION_RE[i][1].test(t)) return SECTION_RE[i][0];
+    if (/listening|الاستماع|planner|مخطط الوحدة|exam|بنك الامتحانات/.test(t)) return 'x';
+    return '';
+  }
+  var PREP_RE = SECTION_RE[2][1];
   var OTHER_RE = /guides|أدلة|teacher library|مكتبة المعلم|library|مكتبة|sources and tools|المصادر والأدوات|noor|منصة نور|records|رصد الدرجات|record files|ملفات رصد|writing|أنواع الكتابة|students|منصة الطالب|listening|الاستماع|planner|مخطط الوحدة|exam|بنك الامتحانات/;
   var HOME_RE = /أهلاً بك|welcome, mr|easy english teachers|منصة المعلمين الرئيسية/;
 
   function headingView() {
-    var heads = document.querySelectorAll('main h1, main h2');
-    for (var i = 0; i < heads.length; i++) {
-      var h = heads[i];
-      if (h.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,#ee-seq,.ee-search-ov')) continue;
-      var t = norm(h.textContent);
-      if (!t) continue;
-      if (PREP_RE.test(t)) return 'prep';
-      if (OTHER_RE.test(t)) return 'other';
-      if (HOME_RE.test(t)) return 'home';
-      return 'other'; /* v42: an unknown first heading is a section; home headings are known above, so home cards must not sit atop it */
+    /* v44: main h1 decides first, then h2; the ordered classifier
+       keeps Noor (2) from ever reading as Guides/Library (1) */
+    var sels = ['main h1', 'main h2'];
+    for (var s = 0; s < sels.length; s++) {
+      var heads = document.querySelectorAll(sels[s]);
+      for (var i = 0; i < heads.length; i++) {
+        var h = heads[i];
+        if (h.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,#ee-seq,.ee-search-ov')) continue;
+        var t = norm(h.textContent);
+        if (!t) continue;
+        var sec = sectionOf(t);
+        if (sec === '3') return 'prep';
+        if (sec) return 'other';
+        if (HOME_RE.test(t)) return 'home';
+        if (s === 0) return 'other'; /* unknown h1 is a section */
+      }
     }
     return '';
   }
@@ -763,7 +821,7 @@
     return '';
   }
   function resolveView() {
-    return intent || headingView() || hashView() || drawerView() || '';
+    return headingView() || intent || hashView() || drawerView() || '';
   }
 
   function ensurePrepCard(main) {
@@ -829,8 +887,8 @@
       } else {
         var t = norm(el.textContent);
         if (el.id === 'ee-back-btn') intent = 'home';
-        else if (t.length <= 140 && PREP_RE.test(t)) intent = 'prep';
-        else if (t.length <= 140 && OTHER_RE.test(t)) intent = 'other';
+        else if (t.length <= 140 && sectionOf(t) === '3') intent = 'prep';
+        else if (t.length <= 140 && sectionOf(t)) intent = 'other';
         else if (t.length <= 140 && HOME_RE.test(t)) intent = 'home';
       }
     }
