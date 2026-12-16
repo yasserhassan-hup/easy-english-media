@@ -852,19 +852,21 @@ document.getElementById("main").innerHTML =
 var startView = (function(){ try{ var v = new URLSearchParams(location.search).get("view");
   return (v === "store" || v === "today") ? v : "home"; }catch(e){ return "home"; } })();
 var navStack = [startView], navPos = 0, openAccTitle = "";
+var embedded = startView !== "home";
+if(embedded){ document.getElementById("btnHome").style.display = "none"; }
 function currentView(){ return navStack[navPos]; }
 
 function renderNav(){
   var view = currentView();
   $all(".view").forEach(function(v){ v.classList.toggle("active", v.dataset.view === view); });
-  document.getElementById("btnBack").disabled = navPos <= 0;
+  document.getElementById("btnBack").disabled = navPos <= 0 && !openAccTitle;
   document.getElementById("btnFwd").disabled = navPos >= navStack.length - 1;
   var crumbs = document.getElementById("crumbs");
   if(view === "home"){
     crumbs.innerHTML = '<span class="here">الرئيسية</span>';
   } else {
     var g = groupById(view);
-    var h = '<button type="button" data-crumb="home">الرئيسية</button><span class="sep">‹</span>';
+    var h = embedded ? '' : '<button type="button" data-crumb="home">الرئيسية</button><span class="sep">‹</span>';
     if(openAccTitle){
       h += '<button type="button" data-crumb="' + view + '">' + esc(g.ar) + '</button>' +
            '<span class="sep">‹</span><span class="here">' + esc(openAccTitle) + '</span>';
@@ -899,12 +901,13 @@ function closeAllAcc(view){
   });
 }
 document.getElementById("btnBack").addEventListener("click", function(){
+  if(openAccTitle){ closeAllAcc(currentView()); openAccTitle = ""; renderNav(); window.scrollTo({top:0,behavior:"smooth"}); return; }
   if(navPos > 0){ navPos--; openAccTitle = currentOpenTitle(currentView()); renderNav(); window.scrollTo({top:0,behavior:"smooth"}); }
 });
 document.getElementById("btnFwd").addEventListener("click", function(){
   if(navPos < navStack.length - 1){ navPos++; openAccTitle = currentOpenTitle(currentView()); renderNav(); window.scrollTo({top:0,behavior:"smooth"}); }
 });
-document.getElementById("btnHome").addEventListener("click", function(){ go("home"); });
+document.getElementById("btnHome").addEventListener("click", function(){ if(!embedded) go("home"); });
 $all("[data-go]").forEach(function(card){
   card.addEventListener("click", function(){ go(card.dataset.go); });
 });

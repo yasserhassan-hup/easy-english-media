@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v41 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v42 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -274,7 +274,10 @@
     {n:'6',t:'Writing · أنواع الكتابة',k:'writing كتابة أنواع الكتابة تعبير',c:'#2696dc'},
     {n:'7',t:'Students · منصة الطالب',k:'students student طلاب طالب منصة الطلاب',c:'#c9930a'},
     {n:'',t:'Listening · نصوص الاستماع',k:'listening استماع نصوص صوت',c:'#0e7c86'},
-    {n:'',t:'Planner · مخطط الوحدة',k:'planner مخطط وحدة توزيع أسابيع',c:'#12355b'}
+    {n:'',t:'Planner · مخطط الوحدة',k:'planner مخطط وحدة توزيع أسابيع',c:'#12355b'},
+    {n:'',act:'store',t:'Activity Store · متجر الأنشطة',k:'activity store متجر أنشطة أوراق عمل worksheet short test reading writing quiz',c:'#0e7c86'},
+    {n:'',act:'today',t:'لوحة اليوم · Today Board',k:'today board لوحة اليوم حصص درس اليوم',c:'#12355b'},
+    {n:'',act:'lessons',t:'Interactive Lessons · الدروس التفاعلية',k:'interactive lessons دروس تفاعلية grade 8 unit',c:'#e07b1f'}
   ];
   function norm(x){return (x||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
   /* v39: never press a numbered element ourselves — simulations did
@@ -290,6 +293,9 @@
     note.querySelector('button').onclick=function(){note.remove();};
     document.body.appendChild(note);
     setTimeout(function(){if(note.parentNode)note.remove();},25000);
+    document.addEventListener('click',function h(e){
+      if(e.target.closest&&e.target.closest('.ee-drawer')){note.remove();document.removeEventListener('click',h);}
+    },true);
     var d=document.querySelector('.ee-drawer[data-ee-num="'+n+'"]');
     if(d){d.scrollIntoView({behavior:'smooth',block:'nearest'});
       var oldOutline=d.style.outline;d.style.outline='4px solid #f2b705';
@@ -316,7 +322,7 @@
       });return out.slice(0,60);
     }
     function render(){
-      var q=norm(inp.value),items=SECTIONS.map(function(x){return{t:x.t,k:x.t+' '+x.k,c:x.c,n:x.n,sub:x.n?('قسم '+x.n+' · Section '+x.n):'كلمة مفتاحية'};}).concat(pageItems());
+      var q=norm(inp.value),items=SECTIONS.map(function(x){return{t:x.t,k:x.t+' '+x.k,c:x.c,n:x.n,act:x.act,sub:x.n?('قسم '+x.n+' · Section '+x.n):'يفتح مباشرة · Opens directly'};}).concat(pageItems());
       var hits=q?items.filter(function(x){return norm(x.k).indexOf(q)>-1||q.split(/\s+/).every(function(w){return norm(x.k).indexOf(w)>-1;});}):items.slice(0,9);
       box.innerHTML=hits.length?'':'<p style="margin-top:14px">لا نتائج · No results</p>';
       hits.slice(0,24).forEach(function(x){
@@ -324,6 +330,8 @@
         b.innerHTML='<span><b></b><small></small></span>';
         b.querySelector('b').textContent=x.t;b.querySelector('small').textContent=x.sub;
         b.onclick=function(){close();
+          if(x.act==='store'||x.act==='today'){window.dispatchEvent(new CustomEvent('ee:open-frame',{detail:x.act}));return;}
+          if(x.act==='lessons'){var lc=document.getElementById('ee-lessons');if(lc){lc.style.removeProperty('display');lc.scrollIntoView({behavior:'smooth',block:'start'});}return;}
           if(x.n&&clickDrawer(x.n))return;
           if(x.el){x.el.scrollIntoView({behavior:'smooth',block:'center'});}
           else if(x.n){/* drawer not on this page */}
@@ -720,7 +728,7 @@
   function norm(x){return (x||'').replace(/\s+/g,' ').trim().toLowerCase();}
   var PREP_RE = /preparation|مكتبة التحاضير|التحاضير|التحضير/;
   var OTHER_RE = /guides|أدلة المعلم|noor|منصة نور|records|رصد الدرجات|record files|ملفات رصد|writing|أنواع الكتابة|students|منصة الطالب|listening|الاستماع|planner|مخطط الوحدة|exam|بنك الامتحانات/;
-  var HOME_RE = /أهلاً بك|welcome|teacher library|مكتبة المعلم|sources and tools|المصادر والأدوات/;
+  var HOME_RE = /أهلاً بك|welcome|teacher library|مكتبة المعلم|sources and tools|المصادر والأدوات|easy english|منصة المعلمين/;
 
   function headingView() {
     var heads = document.querySelectorAll('main h1, main h2');
@@ -732,7 +740,7 @@
       if (PREP_RE.test(t)) return 'prep';
       if (HOME_RE.test(t)) return 'home';
       if (OTHER_RE.test(t)) return 'other';
-      return ''; /* first real heading is something else: not definitive */
+      return 'other'; /* v42: an unknown first heading is a section; home headings are known above, so home cards must not sit atop it */
     }
     return '';
   }
@@ -993,10 +1001,14 @@
     'border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px;cursor:pointer;' +
     'box-shadow:0 8px 20px rgba(18,53,91,.28);min-height:44px}' +
     '.ee-frame-btn svg{flex:none}' +
-    '@media(max-width:640px){#ee-frame-bar{inset-inline:8px}.ee-frame-btn{flex:1;justify-content:center;padding:8px 8px;font-size:13px}}';
+    '@media(max-width:640px){#ee-frame-bar{inset-inline:8px}.ee-frame-btn{flex:1;justify-content:center;padding:8px 8px;font-size:13px}}' +
+    'body.ee-framebar{padding-top:64px}';
   document.head.appendChild(css);
 
-  function closeFrame(){ var o=document.getElementById('ee-frame'); if(o)o.remove(); }
+  function closeFrame(){ var o=document.getElementById('ee-frame'); if(o)o.remove();
+    document.body.style.removeProperty('overflow');
+    document.removeEventListener('keydown',frameEsc); }
+  function frameEsc(e){ if(e.key==='Escape')closeFrame(); }
   function openFrame(id){
     var f=FRAMES[id]; if(!f)return;
     closeFrame();
@@ -1008,6 +1020,9 @@
       '<iframe loading="lazy" title="'+f[0]+'" src="'+f[1]+'"></iframe></div>';
     o.querySelector('.ee-frame-back').onclick=closeFrame;
     document.body.appendChild(o);
+    document.body.style.overflow='hidden';
+    document.addEventListener('keydown',frameEsc);
+    o.querySelector('.ee-frame-back').focus();
   }
   function guide(n){
     var old=document.getElementById('ee-guide-note'); if(old)old.remove();
@@ -1021,6 +1036,9 @@
     note.querySelector('button').onclick=function(){note.remove();};
     document.body.appendChild(note);
     setTimeout(function(){if(note.parentNode)note.remove();},25000);
+    document.addEventListener('click',function h(e){
+      if(e.target.closest&&e.target.closest('.ee-drawer')){note.remove();document.removeEventListener('click',h);}
+    },true);
     var d=document.querySelector('.ee-drawer[data-ee-num="'+n+'"]');
     if(d){d.scrollIntoView({behavior:'smooth',block:'nearest'});
       var oo=d.style.outline;d.style.outline='4px solid #f2b705';
@@ -1028,11 +1046,13 @@
     else window.scrollTo({top:0});
   }
   var acted=false;
+  window.addEventListener('ee:open-frame',function(e){ openFrame(e.detail); });
   function sync(){
     /* v40 audit: keep the two fixed buttons out of the entry sequence */
     var inside=!document.getElementById('gate') && document.body.classList.contains('ee-inside')
       && !document.getElementById('ee-seq');
     var bar=document.getElementById('ee-frame-bar');
+    document.body.classList.toggle('ee-framebar',inside);
     if(!inside){ if(bar)bar.remove(); }
     else if(!bar){
       bar=document.createElement('div'); bar.id='ee-frame-bar';
