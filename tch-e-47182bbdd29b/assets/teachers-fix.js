@@ -930,7 +930,11 @@
       var chosen = window.__eeChosen || '';
       var hsec = headingSection();
       if (chosen && hsec === chosen) { window.__eeChosen = ''; chosen = ''; }
-      var mismatch = !!(chosen && hsec !== chosen);
+      /* v49: only a KNOWN different section counts as mismatch.
+         An unknown heading must never hide the section's own
+         content — that made whole sections look empty. */
+      var mismatch = !!(chosen && hsec && hsec !== chosen);
+      if (chosen && !hsec) { window.__eeChosen = ''; chosen = ''; }
       document.body.classList.toggle('ee-mismatch', mismatch);
       chosenNote(main, mismatch && chosen !== '3' ? chosen : '');
       if (mismatch && chosen === '3') {
