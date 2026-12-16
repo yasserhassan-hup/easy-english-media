@@ -59,6 +59,11 @@
 
   /* 3) Label numbered bottom-nav buttons 1..7 (mapping to verify inside) */
   function labelNav() {
+    /* v37 radical fix: NEVER guess which numbered buttons are the nav.
+       v35/v36 guessing still opened platform evaluation for the user.
+       The original nav stays exactly as authored; only the teacher's
+       own tap operates it. Hub tiles embed section content instead. */
+    return;
     /* v36 root fix: v35 still labelled numbered buttons that merely sat
        outside <main> — e.g. a platform-evaluation popup appended to
        <body> — so hub tiles for Preparation/Records/Students could
@@ -272,7 +277,7 @@
     {n:'',t:'Planner · مخطط الوحدة',k:'planner مخطط وحدة توزيع أسابيع',c:'#12355b'}
   ];
   function norm(x){return (x||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
-  function clickDrawer(n){/* v36: only the validated real nav set, never a fallback */var d=document.querySelector('.ee-drawer[data-ee-nav-real="1"][data-ee-num="'+n+'"]');if(d){markActive(n);d.click();return true;}return false;}
+  function clickDrawer(n){/* v37: never synthetically click numbered/unknown buttons */return false;}
   function openSearch(){
     if(document.querySelector('.ee-search-ov'))return;
     var ov=document.createElement('div');ov.className='ee-search-ov';
@@ -302,11 +307,10 @@
         b.querySelector('b').textContent=x.t;b.querySelector('small').textContent=x.sub;
         b.onclick=function(){close();
           if(x.n&&clickDrawer(x.n))return;
-          if(x.el){x.el.scrollIntoView({behavior:'smooth',block:'center'});
-            if(x.el.tagName==='A'||x.el.tagName==='BUTTON')setTimeout(function(){x.el.click();},350);}
+          if(x.el){x.el.scrollIntoView({behavior:'smooth',block:'center'});}
           else if(x.n){/* drawer not on this page */}
           else{var q2=norm(x.t.split('·')[0]);var cand=[].slice.call(document.querySelectorAll('main a,main button')).filter(function(el){return norm(el.textContent).indexOf(q2)>-1;})[0];
-            if(cand){cand.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){cand.click();},350);}}};
+            if(cand){cand.scrollIntoView({behavior:'smooth',block:'center'});}}};
         box.appendChild(b);
       });
     }
@@ -971,9 +975,17 @@
   document.head.appendChild(css);
 
   function group(id){ for (var i=0;i<GROUPS.length;i++) if (GROUPS[i].id===id) return GROUPS[i]; return null; }
+  function tileOf(view){
+    if (!view || view.indexOf('tile:')!==0) return null;
+    var t = view.slice(5);
+    for (var i=0;i<GROUPS.length;i++){ var g=GROUPS[i]; if(!g.tiles) continue;
+      for (var j=0;j<g.tiles.length;j++) if (g.tiles[j][0]===t) return {g:g,t:g.tiles[j]}; }
+    return null;
+  }
   function title(view){
     if (view==='home') return 'الرئيسية';
     if (view==='lessons') return 'Interactive Lessons';
+    var tv = tileOf(view); if (tv) return tv.t[2];
     var g = group(view); return g ? g.ar : view;
   }
   function crumbs(){
@@ -981,9 +993,82 @@
     for (var i=0;i<=pos;i++) parts.push(title(stack[i]));
     return parts.join(' ‹ ');
   }
+
+  /* v37: tile pages live INSIDE the hub. Section content is embedded
+     by matching its real heading text (labels confirmed by Yasser);
+     numbered buttons are never clicked, evaluation is never touched.
+     Interactive tools that only exist in the encrypted interior get
+     an honest reveal button: the teacher taps the original nav icon
+     himself, which always works. */
+  var TILE_KEYS = {
+    '1':['guides','أدلة المعلم','دليل المعلم'],
+    '2':['noor','منصة نور','نور'],
+    '3':['preparation','التحضير','التحاضير'],
+    '4':['records','رصد الدرجات','السجلات'],
+    '5':['record files','ملفات رصد','ملفات السجلات'],
+    '6':['writing','أنواع الكتابة','الكتابة'],
+    '7':['students','منصة الطالب','الطلاب']
+  };
+  function badText(t){ return /تقييم|قيّم|evaluation|rating|بنك الامتحانات|exam bank/i.test(t||''); }
+  function sectionClone(t){
+    var keys = TILE_KEYS[t] || [], heads = document.querySelectorAll('h1,h2,h3,h4');
+    for (var i=0;i<heads.length;i++){
+      var h = heads[i];
+      if (h.closest && h.closest('#ee-hub,#ee-seq,.ee-search-ov,#ee-prep-groups,#ee-lessons,#ee-coverage')) continue;
+      var ht = (h.textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
+      if (!ht || ht.length>90 || badText(ht)) continue;
+      var hit = keys.some(function(k){ return ht.indexOf(k.toLowerCase())>-1; });
+      if (!hit) continue;
+      var node = h, best = null, depth = 0;
+      while (node && node !== document.body && depth < 5){
+        node = node.parentElement; depth++;
+        if (!node || node.tagName==='MAIN' || node.tagName==='BODY') break;
+        if (badText(node.textContent)) break;
+        var links = node.querySelectorAll('a[href]').length;
+        var txt = (node.textContent||'').length;
+        if (links>=1 && txt>80 && txt<30000) best = node;
+        if (txt>=30000) break;
+      }
+      if (!best) continue;
+      var clone = best.cloneNode(true);
+      clone.querySelectorAll('script,iframe,object,embed').forEach(function(x){ x.remove(); });
+      clone.querySelectorAll('[id]').forEach(function(x){ x.removeAttribute('id'); });
+      clone.removeAttribute('id');
+      clone.querySelectorAll('button').forEach(function(b){
+        /* cloned buttons have no handlers; make them honest links-free labels */
+        if (!b.closest('a')) { b.disabled = true; b.title = 'افتح القسم في المنصة الأصلية لاستخدام الأدوات'; }
+      });
+      return clone;
+    }
+    return null;
+  }
+  function restorePrep(){
+    var pg = document.getElementById('ee-prep-groups');
+    if (pg && pg.closest && pg.closest('#ee-hub')){
+      pg.style.display = '';
+      var main = document.querySelector('main') || document.body;
+      main.insertBefore(pg, main.firstChild);
+    }
+  }
+  function revealOriginal(t, label){
+    close(); restorePrep();
+    var old = document.getElementById('ee-reveal-note'); if (old) old.remove();
+    var note = document.createElement('div'); note.id = 'ee-reveal-note';
+    note.setAttribute('role','status');
+    note.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;'+
+      'background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;'+
+      'font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
+    note.innerHTML = 'اضغط أيقونة <b dir="ltr">' + t + ' · ' + label + '</b> في شريط التنقل الأصلي بنفسك لفتح القسم كاملاً ' +
+      '<button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
+    note.querySelector('button').onclick = function(){ note.remove(); };
+    document.body.appendChild(note);
+    setTimeout(function(){ if (note.parentNode) note.remove(); }, 25000);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
   function render(){
     var o = document.getElementById('ee-hub'); if (!o) return;
-    var view = stack[pos], g = group(view), body = '';
+    var view = stack[pos], g = group(view), body = '', tv = tileOf(view);
+    if (view !== 'tile:3') restorePrep();
     if (view === 'home') {
       body = '<h1>أقسام المنصة</h1><p class="ee-hub-sub">اختر قسماً · <span dir="ltr">Choose a section</span></p>' +
         '<div class="ee-hub-grid">' + GROUPS.map(function (x) {
@@ -999,6 +1084,11 @@
           return '<a class="ee-hub-card" href="' + l[3] + '" style="--ee-c:#0e7c86">' +
             '<span class="ic">' + l[0] + '</span><b dir="ltr">' + l[1] + '</b><small>' + l[2] + ' · ' + l[4] + '</small></a>';
         }).join('') + '</div>';
+    } else if (tv) {
+      body = '<h1>' + tv.t[1] + ' <span dir="ltr">' + tv.t[0] + ' · ' + tv.t[2] + '</span></h1>' +
+        '<p class="ee-hub-sub">' + tv.t[3] + '</p>' +
+        '<div id="ee-tile-body" style="background:#fff;border:1px solid #e0e9ed;border-radius:20px;padding:18px;box-shadow:0 12px 28px rgba(18,53,91,.1)"></div>' +
+        '<p style="text-align:center;margin:18px 0 0"><button type="button" data-ee-reveal style="background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:2px solid #f2b705;border-radius:999px;padding:12px 26px;font-weight:900;font-size:16px;cursor:pointer;min-height:52px">افتح القسم كاملاً في المنصة الأصلية</button></p>';
     } else if (g) {
       body = '<h1>' + g.icon + ' ' + g.ar + '</h1><p class="ee-hub-sub" dir="ltr">' + g.en + '</p>' +
         '<div class="ee-hub-grid">' + g.tiles.map(function (t) {
@@ -1023,13 +1113,26 @@
       b.onclick = function(){
         var t = b.getAttribute('data-ee-hub-tile');
         if (t === 'lessons') { go('lessons'); return; }
-        close();
-        /* v36: only the validated real nav set; no last-match fallback,
-           which used to land on evaluation buttons. */
-        var d = document.querySelector('.ee-drawer[data-ee-nav-real="1"][data-ee-num="' + t + '"]');
-        if (d) d.click();
+        /* v37: embedded section page inside the hub; no synthetic
+           click on any numbered button, evaluation never opened. */
+        try { sessionStorage.setItem('ee:drawer', t); } catch (e) {}
+        go('tile:' + t);
       };
     });
+    var revealBtn = o.querySelector('[data-ee-reveal]');
+    if (revealBtn && tv) revealBtn.onclick = function(){ revealOriginal(tv.t[0], tv.t[2]); };
+    if (tv) {
+      var host = o.querySelector('#ee-tile-body');
+      var pg = tv.t[0]==='3' ? document.getElementById('ee-prep-groups') : null;
+      if (pg) { pg.style.display = 'block'; host.appendChild(pg); }
+      else {
+        var clone = sectionClone(tv.t[0]);
+        if (clone) host.appendChild(clone);
+        else host.innerHTML = '<p style="margin:0;font-size:17px;line-height:1.9;color:#43586b">قسم <b dir="ltr">' +
+          tv.t[2] + '</b> يعيش داخل المنصة الأصلية بأدواته التفاعلية. اضغط الزر تحت، ثم اضغط أيقونة <b dir="ltr">' +
+          tv.t[0] + ' · ' + tv.t[2] + '</b> في شريط التنقل الأصلي بنفسك — ولن يفتح تقييم المنصة.</p>';
+      }
+    }
     o.scrollTop = 0;
   }
   function go(view){
@@ -1047,7 +1150,7 @@
     else if (view === 'home') { stack = ['home']; pos = 0; }
     render();
   }
-  function close(){ var o = document.getElementById('ee-hub'); if (o) o.remove(); }
+  function close(){ restorePrep(); var o = document.getElementById('ee-hub'); if (o) o.remove(); }
   function homeBtn(){
     var inside = !document.getElementById('gate') && document.body.classList.contains('ee-inside');
     var b = document.getElementById('ee-hub-btn');
