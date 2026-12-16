@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v9 — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v38 — fast entry, natural-path grouped homepage — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -58,87 +58,55 @@
   }
 
   /* 3) Label numbered bottom-nav buttons 1..7 (mapping to verify inside) */
-  function labelNav() {
-    /* v37 radical fix: NEVER guess which numbered buttons are the nav.
-       v35/v36 guessing still opened platform evaluation for the user.
-       The original nav stays exactly as authored; only the teacher's
-       own tap operates it. Hub tiles embed section content instead. */
-    return;
-    /* v36 root fix: v35 still labelled numbered buttons that merely sat
-       outside <main> — e.g. a platform-evaluation popup appended to
-       <body> — so hub tiles for Preparation/Records/Students could
-       click the evaluation instead of the real drawer. Now ONLY one
-       complete set counts as the nav: a single container holding
-       exactly the seven values 1..7, each once. Among such sets the
-       best-scoring wins (semantic nav/footer, fixed/sticky, near the
-       bottom of the screen); sets inside main/article/form/dialog or
-       mentioning evaluation/rating are penalised. Every other numbered
-       button is never labelled, and any stale label is stripped. */
-    var numbered = [];
-    document.querySelectorAll('button,a').forEach(function (el) {
-      var t = (el.textContent || '').trim();
-      /* already-labelled drawers carry icon+label text; recover digit */
-      if (el.dataset.eeNum && /^[1-7]$/.test(el.dataset.eeNum)) t = el.dataset.eeNum;
+  /* v38 natural-path nav: ONLY a sibling set 1..7 in order, visible,
+     inside a fixed/sticky bar at the bottom of the viewport, counts as
+     the original navigation. Evaluation/rating buttons live in page
+     flow (not a fixed bottom bar) and are never labelled or clicked.
+     If no such set exists, nothing is guessed. */
+  function realNavSet() {
+    var els = document.querySelectorAll('button,a,[role="button"],div,span,li');
+    var byParent = new Map();
+    els.forEach(function (el) {
+      if (el.closest && el.closest('#ee-hub,#ee-seq,.ee-search-ov,#ee-prep-groups,#ee-lessons,#ee-coverage')) return;
+      var t = (el.dataset && el.dataset.eeNum) || (el.textContent || '').trim();
       if (!/^[1-7]$/.test(t)) return;
-      if (el.closest && el.closest('#ee-hub,#ee-seq,.ee-search-ov,#ee-prep-groups,#ee-g5-prep')) return;
-      numbered.push({ el: el, n: t });
+      /* leaf-ish: no element children except our own icon/label spans */
+      var kids = [].filter.call(el.children, function (c) {
+        return !c.classList.contains('ee-nav-icon') && !c.classList.contains('ee-nav-label');
+      });
+      if (kids.length) return;
+      var parent = el.parentElement;
+      if (!parent) return;
+      if (!byParent.has(parent)) byParent.set(parent, []);
+      byParent.get(parent).push({ el: el, n: t });
     });
-    var containers = [];
-    numbered.forEach(function (x) {
-      var a = x.el.parentElement, depth = 0;
-      while (a && a !== document.body && depth < 6) {
-        if (containers.indexOf(a) === -1) containers.push(a);
-        a = a.parentElement; depth++;
-      }
-    });
-    var best = null, bestScore = -Infinity;
-    containers.forEach(function (c, ci) {
-      var members = numbered.filter(function (x) { return c.contains(x.el); });
-      if (members.length !== 7) return;
-      var seen = {};
-      for (var i = 0; i < members.length; i++) {
-        if (seen[members[i].n]) return;
-        seen[members[i].n] = 1;
-      }
-      var score = ci / 1000;
-      if (c.closest && c.closest('nav,footer,header')) score += 50;
-      var node = c, fixed = false;
+    var found = null;
+    byParent.forEach(function (members, parent) {
+      if (found || members.length !== 7) return;
+      if (members.map(function (m) { return m.n; }).join('') !== '1234567') return;
+      var node = parent, fixed = false;
       while (node && node !== document.body) {
         try {
-          var p = getComputedStyle(node).position;
-          if (p === 'fixed' || p === 'sticky') { fixed = true; break; }
+          var pos = getComputedStyle(node).position;
+          if (pos === 'fixed' || pos === 'sticky') { fixed = true; break; }
         } catch (e) {}
         node = node.parentElement;
       }
-      if (fixed) score += 40;
-      try {
-        var r = c.getBoundingClientRect();
-        if (r.height > 0 && r.top > innerHeight * 0.5 &&
-            Math.abs(r.bottom - innerHeight) < 160) score += 30;
-      } catch (e) {}
-      if (!(c.closest && c.closest('main'))) score += 20;
-      if (c.closest && c.closest('main,article,section,form,dialog,[role="dialog"]')) score -= 60;
-      if (/تقييم|قيّم|evaluation|rating/i.test(c.textContent || '')) score -= 80;
-      /* prefer the smallest (deepest) exact container */
-      var d = 0, up = c;
-      while (up && up !== document.body) { d++; up = up.parentElement; }
-      score += d;
-      if (score > bestScore) { bestScore = score; best = members; }
+      if (!fixed) return;
+      var r = parent.getBoundingClientRect();
+      if (!(r.height > 0 && r.bottom > innerHeight - 170 && r.top > innerHeight * 0.45)) return;
+      var visible = members.every(function (m) {
+        var b = m.el.getBoundingClientRect();
+        return b.width >= 28 && b.height >= 28 && b.bottom > innerHeight - 170;
+      });
+      if (visible) found = members;
     });
-    var real = best || [];
-    numbered.forEach(function (x) {
-      var el = x.el, t = x.n;
-      var isReal = real.some(function (y) { return y.el === el; });
-      if (!isReal) {
-        if (el.classList.contains('ee-drawer')) {
-          el.classList.remove('ee-drawer', 'ee-active');
-          delete el.dataset.eeNum; delete el.dataset.eeNavReal; delete el.dataset.ee;
-          el.querySelectorAll('.ee-nav-icon,.ee-nav-label').forEach(function (s) { s.remove(); });
-          el.removeAttribute('aria-label');
-        }
-        return;
-      }
-      el.dataset.eeNavReal = '1';
+    return found || [];
+  }
+  function labelNav() {
+    realNavSet().forEach(function (m) {
+      var el = m.el, t = m.n;
+      el.dataset.eeNavReal = '1'; el.dataset.eeNum = t;
       if (el.dataset.ee) return;
       el.dataset.ee = '1';
       el.classList.add('ee-drawer');
@@ -146,11 +114,10 @@
       var ic = document.createElement('span');
       ic.className = 'ee-nav-icon'; ic.textContent = DRAWER_ICONS[+t - 1] || '•';
       el.insertBefore(ic, el.firstChild);
-      var s = document.createElement('span');
-      s.className = 'ee-nav-label';
-      s.textContent = LABELS[+t - 1] || '';
-      el.appendChild(s);
-      el.setAttribute('aria-label', s.textContent); el.dataset.eeNum = t;
+      var lab = document.createElement('span');
+      lab.className = 'ee-nav-label'; lab.textContent = LABELS[+t - 1] || '';
+      el.appendChild(lab);
+      el.setAttribute('aria-label', lab.textContent);
       el.addEventListener('click', function () { markActive(t); });
       try { if (sessionStorage.getItem('ee:drawer') === t) el.classList.add('ee-active'); } catch (e) {}
     });
@@ -158,20 +125,41 @@
 
   /* 4) Broken internal PDF links -> dated in-preparation badge, no 404 */
   var checked = {};
+  try { checked = JSON.parse(localStorage.getItem('ee:pdfcheck') || '{}'); } catch (e) {}
+  function badgeBroken(a) {
+    if (a.classList.contains('ee-coming')) return;
+    a.classList.add('ee-coming');
+    var b = document.createElement('span');
+    b.className = 'ee-badge'; b.textContent = COMING;
+    a.appendChild(b);
+  }
+  var guardQueued = false;
   function guardLinks() {
+    /* v38 speed: PDF HEAD checks never compete with entry. They run
+       once, in idle time, a few at a time, and results are cached. */
+    if (guardQueued || document.getElementById('gate')) return;
+    var pending = [];
     document.querySelectorAll('a[href$=".pdf"]').forEach(function (a) {
       var href = a.getAttribute('href');
-      if (!href || /^https?:\/\//.test(href) || checked[href]) return;
-      checked[href] = true;
-      fetch(href, { method: 'HEAD' }).then(function (r) {
-        if (!r.ok) {
-          a.classList.add('ee-coming');
-          var b = document.createElement('span');
-          b.className = 'ee-badge'; b.textContent = COMING;
-          a.appendChild(b);
-        }
-      }).catch(function () { /* offline: leave link as-is */ });
+      if (!href || /^https?:\/\//.test(href)) return;
+      if (checked[href] === 0) badgeBroken(a);
+      else if (checked[href] == null) pending.push({ a: a, href: href });
     });
+    if (!pending.length) return;
+    guardQueued = true;
+    var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 2500); };
+    idle(function step() {
+      pending.splice(0, 4).forEach(function (x) {
+        if (checked[x.href] != null) return;
+        checked[x.href] = 1;
+        fetch(x.href, { method: 'HEAD' }).then(function (r) {
+          checked[x.href] = r.ok ? 1 : 0;
+          if (!r.ok) badgeBroken(x.a);
+          try { localStorage.setItem('ee:pdfcheck', JSON.stringify(checked)); } catch (e) {}
+        }).catch(function () { /* offline: leave link as-is */ });
+      });
+      if (pending.length) idle(step); else guardQueued = false;
+    }, { timeout: 6000 });
   }
 
   /* 5) Planner persistence: save table inputs/checkboxes locally by route.
@@ -277,7 +265,9 @@
     {n:'',t:'Planner · مخطط الوحدة',k:'planner مخطط وحدة توزيع أسابيع',c:'#12355b'}
   ];
   function norm(x){return (x||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
-  function clickDrawer(n){/* v37: never synthetically click numbered/unknown buttons */return false;}
+  function clickDrawer(n){var d=document.querySelector('.ee-drawer[data-ee-nav-real="1"][data-ee-num="'+n+'"]');
+    if(!d){labelNav();d=document.querySelector('.ee-drawer[data-ee-nav-real="1"][data-ee-num="'+n+'"]');}
+    if(d){markActive(n);d.click();return true;}return false;}
   function openSearch(){
     if(document.querySelector('.ee-search-ov'))return;
     var ov=document.createElement('div');ov.className='ee-search-ov';
@@ -351,8 +341,15 @@
       +'</div>';
     main.insertBefore(d,main.firstChild);
   }
-  function run() { fixLogo(); labelNav(); guardLinks(); planner(); decorate(); v7ui(); lessonsCard(); }
-  new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
+  var runQueued=false,lastRun=0;
+  function run() { lastRun=Date.now(); fixLogo(); labelNav(); guardLinks(); planner(); decorate(); v7ui(); lessonsCard(); }
+  function scheduleRun(records){
+    if(records&&records.every(function(r){return r.target.closest&&r.target.closest('#ee-hub,#ee-seq,.ee-search-ov');}))return;
+    if(runQueued)return;runQueued=true;
+    var wait=Math.max(0,250-(Date.now()-lastRun));
+    setTimeout(function(){requestAnimationFrame(function(){runQueued=false;run();});},wait);
+  }
+  new MutationObserver(scheduleRun).observe(document.body, { childList: true, subtree: true });
   run();
 })();
 
@@ -469,7 +466,9 @@
     try{ if(sessionStorage.getItem('ee:seq')==='1')return; }catch(e){}
     shown=true; welcome();
   }
-  new MutationObserver(check).observe(document.body,{childList:true,subtree:true});
+  var seqQ=false;
+  new MutationObserver(function(){if(seqQ)return;seqQ=true;requestAnimationFrame(function(){seqQ=false;check();});})
+    .observe(document.body,{childList:true,subtree:true});
   check();
 })();
 
@@ -784,7 +783,6 @@
     if (t) return; t = true;
     requestAnimationFrame(function () { t = false; sync(); });
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  setInterval(sync, 700);
   sync();
 })();
 
@@ -917,7 +915,6 @@
     if (t) return; t = true;
     requestAnimationFrame(function () { t = false; sync(); });
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  setInterval(sync, 700);
   sync();
 })();
 
@@ -994,81 +991,38 @@
     return parts.join(' ‹ ');
   }
 
-  /* v37: tile pages live INSIDE the hub. Section content is embedded
-     by matching its real heading text (labels confirmed by Yasser);
-     numbered buttons are never clicked, evaluation is never touched.
-     Interactive tools that only exist in the encrypted interior get
-     an honest reveal button: the teacher taps the original nav icon
-     himself, which always works. */
-  var TILE_KEYS = {
-    '1':['guides','أدلة المعلم','دليل المعلم'],
-    '2':['noor','منصة نور','نور'],
-    '3':['preparation','التحضير','التحاضير'],
-    '4':['records','رصد الدرجات','السجلات'],
-    '5':['record files','ملفات رصد','ملفات السجلات'],
-    '6':['writing','أنواع الكتابة','الكتابة'],
-    '7':['students','منصة الطالب','الطلاب']
-  };
-  function badText(t){ return /تقييم|قيّم|evaluation|rating|بنك الامتحانات|exam bank/i.test(t||''); }
-  function sectionClone(t){
-    var keys = TILE_KEYS[t] || [], heads = document.querySelectorAll('h1,h2,h3,h4');
-    for (var i=0;i<heads.length;i++){
-      var h = heads[i];
-      if (h.closest && h.closest('#ee-hub,#ee-seq,.ee-search-ov,#ee-prep-groups,#ee-lessons,#ee-coverage')) continue;
-      var ht = (h.textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
-      if (!ht || ht.length>90 || badText(ht)) continue;
-      var hit = keys.some(function(k){ return ht.indexOf(k.toLowerCase())>-1; });
-      if (!hit) continue;
-      var node = h, best = null, depth = 0;
-      while (node && node !== document.body && depth < 5){
-        node = node.parentElement; depth++;
-        if (!node || node.tagName==='MAIN' || node.tagName==='BODY') break;
-        if (badText(node.textContent)) break;
-        var links = node.querySelectorAll('a[href]').length;
-        var txt = (node.textContent||'').length;
-        if (links>=1 && txt>80 && txt<30000) best = node;
-        if (txt>=30000) break;
-      }
-      if (!best) continue;
-      var clone = best.cloneNode(true);
-      clone.querySelectorAll('script,iframe,object,embed').forEach(function(x){ x.remove(); });
-      clone.querySelectorAll('[id]').forEach(function(x){ x.removeAttribute('id'); });
-      clone.removeAttribute('id');
-      clone.querySelectorAll('button').forEach(function(b){
-        /* cloned buttons have no handlers; make them honest links-free labels */
-        if (!b.closest('a')) { b.disabled = true; b.title = 'افتح القسم في المنصة الأصلية لاستخدام الأدوات'; }
-      });
-      return clone;
-    }
-    return null;
-  }
-  function restorePrep(){
-    var pg = document.getElementById('ee-prep-groups');
-    if (pg && pg.closest && pg.closest('#ee-hub')){
-      pg.style.display = '';
-      var main = document.querySelector('main') || document.body;
-      main.insertBefore(pg, main.firstChild);
-    }
-  }
+  /* v38 natural path: a tile closes the grouped homepage and presses
+     the ORIGINAL fixed bottom navigation (strictly identified in
+     labelNav), so the section opens exactly where it always opens.
+     No embedded clones, no evaluation buttons, no guessing: if the
+     real nav cannot be identified, the teacher is told to tap the
+     original icon himself instead of landing somewhere wrong. */
   function revealOriginal(t, label){
-    close(); restorePrep();
+    close();
     var old = document.getElementById('ee-reveal-note'); if (old) old.remove();
     var note = document.createElement('div'); note.id = 'ee-reveal-note';
     note.setAttribute('role','status');
     note.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;'+
       'background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;'+
       'font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
-    note.innerHTML = 'اضغط أيقونة <b dir="ltr">' + t + ' · ' + label + '</b> في شريط التنقل الأصلي بنفسك لفتح القسم كاملاً ' +
+    note.innerHTML = 'اضغط أيقونة <b dir="ltr">' + t + ' · ' + label + '</b> في شريط التنقل الأصلي أسفل الشاشة لفتح القسم في مكانه الطبيعي ' +
       '<button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
     note.querySelector('button').onclick = function(){ note.remove(); };
     document.body.appendChild(note);
     setTimeout(function(){ if (note.parentNode) note.remove(); }, 25000);
-    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function openTile(t, label){
+    try { sessionStorage.setItem('ee:drawer', t); } catch (e) {}
+    close();
+    /* press the original nav exactly as the teacher would */
+    var d = document.querySelector('.ee-drawer[data-ee-nav-real="1"][data-ee-num="' + t + '"]');
+    if (d) { d.click(); window.scrollTo({top:0}); return; }
+    revealOriginal(t, label);
   }
   function render(){
     var o = document.getElementById('ee-hub'); if (!o) return;
-    var view = stack[pos], g = group(view), body = '', tv = tileOf(view);
-    if (view !== 'tile:3') restorePrep();
+    var view = stack[pos], g = group(view), body = '';
+
     if (view === 'home') {
       body = '<h1>أقسام المنصة</h1><p class="ee-hub-sub">اختر قسماً · <span dir="ltr">Choose a section</span></p>' +
         '<div class="ee-hub-grid">' + GROUPS.map(function (x) {
@@ -1077,18 +1031,13 @@
         }).join('') + '</div>';
     } else if (g && g.frame) {
       body = '<h1>' + g.icon + ' ' + g.ar + '</h1><p class="ee-hub-sub" dir="ltr">' + g.en + '</p>' +
-        '<iframe title="' + g.ar + '" src="' + g.frame + '"></iframe>';
+        '<iframe loading="lazy" title="' + g.ar + '" src="' + g.frame + '"></iframe>';
     } else if (view === 'lessons') {
       body = '<h1>🎬 Interactive Lessons</h1><p class="ee-hub-sub">دروس ويب خفيفة تفاعلية — كل أربع صفوف في أيقونة</p>' +
         '<div class="ee-hub-grid">' + LESSONS.map(function (l) {
           return '<a class="ee-hub-card" href="' + l[3] + '" style="--ee-c:#0e7c86">' +
             '<span class="ic">' + l[0] + '</span><b dir="ltr">' + l[1] + '</b><small>' + l[2] + ' · ' + l[4] + '</small></a>';
         }).join('') + '</div>';
-    } else if (tv) {
-      body = '<h1>' + tv.t[1] + ' <span dir="ltr">' + tv.t[0] + ' · ' + tv.t[2] + '</span></h1>' +
-        '<p class="ee-hub-sub">' + tv.t[3] + '</p>' +
-        '<div id="ee-tile-body" style="background:#fff;border:1px solid #e0e9ed;border-radius:20px;padding:18px;box-shadow:0 12px 28px rgba(18,53,91,.1)"></div>' +
-        '<p style="text-align:center;margin:18px 0 0"><button type="button" data-ee-reveal style="background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:2px solid #f2b705;border-radius:999px;padding:12px 26px;font-weight:900;font-size:16px;cursor:pointer;min-height:52px">افتح القسم كاملاً في المنصة الأصلية</button></p>';
     } else if (g) {
       body = '<h1>' + g.icon + ' ' + g.ar + '</h1><p class="ee-hub-sub" dir="ltr">' + g.en + '</p>' +
         '<div class="ee-hub-grid">' + g.tiles.map(function (t) {
@@ -1113,26 +1062,10 @@
       b.onclick = function(){
         var t = b.getAttribute('data-ee-hub-tile');
         if (t === 'lessons') { go('lessons'); return; }
-        /* v37: embedded section page inside the hub; no synthetic
-           click on any numbered button, evaluation never opened. */
-        try { sessionStorage.setItem('ee:drawer', t); } catch (e) {}
-        go('tile:' + t);
+        var label = b.querySelector('b') ? b.querySelector('b').textContent.replace(/^\d+ · /,'') : t;
+        openTile(t, label);
       };
     });
-    var revealBtn = o.querySelector('[data-ee-reveal]');
-    if (revealBtn && tv) revealBtn.onclick = function(){ revealOriginal(tv.t[0], tv.t[2]); };
-    if (tv) {
-      var host = o.querySelector('#ee-tile-body');
-      var pg = tv.t[0]==='3' ? document.getElementById('ee-prep-groups') : null;
-      if (pg) { pg.style.display = 'block'; host.appendChild(pg); }
-      else {
-        var clone = sectionClone(tv.t[0]);
-        if (clone) host.appendChild(clone);
-        else host.innerHTML = '<p style="margin:0;font-size:17px;line-height:1.9;color:#43586b">قسم <b dir="ltr">' +
-          tv.t[2] + '</b> يعيش داخل المنصة الأصلية بأدواته التفاعلية. اضغط الزر تحت، ثم اضغط أيقونة <b dir="ltr">' +
-          tv.t[0] + ' · ' + tv.t[2] + '</b> في شريط التنقل الأصلي بنفسك — ولن يفتح تقييم المنصة.</p>';
-      }
-    }
     o.scrollTop = 0;
   }
   function go(view){
@@ -1150,7 +1083,7 @@
     else if (view === 'home') { stack = ['home']; pos = 0; }
     render();
   }
-  function close(){ restorePrep(); var o = document.getElementById('ee-hub'); if (o) o.remove(); }
+  function close(){ var o = document.getElementById('ee-hub'); if (o) o.remove(); }
   function homeBtn(){
     var inside = !document.getElementById('gate') && document.body.classList.contains('ee-inside');
     var b = document.getElementById('ee-hub-btn');
@@ -1178,6 +1111,5 @@
     if (t) return; t = true;
     requestAnimationFrame(function () { t = false; homeBtn(); });
   }).observe(document.body, { childList: true, subtree: true });
-  setInterval(homeBtn, 700);
   homeBtn();
 })();

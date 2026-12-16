@@ -472,7 +472,7 @@ footer .preview-note{display:inline-block;background:var(--surface-2);border:1px
 </script><script>
 const norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
 const dec=async(key,buf)=>{const iv=buf.slice(0,12);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,buf.slice(12)))};
-const get=async u=>new Uint8Array(await (await fetch(u,{cache:'no-store'})).arrayBuffer());
+const get=async u=>new Uint8Array(await (await fetch(u,{cache:u.endsWith('m.bin')?'no-cache':'force-cache'})).arrayBuffer());
 const go=async()=>{
   const btn=document.getElementById('go'),err=document.getElementById('err');
   const code=norm(document.getElementById('c').value);
@@ -500,4 +500,4 @@ const go=async()=>{
 };
 document.getElementById('go').onclick=go;
 document.getElementById('c').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
-</script><script src="./assets/teachers-fix.js?v=37" defer></script></body></html>
+</script><script src="./assets/teachers-fix.js?v=38" defer></script></body></html>
