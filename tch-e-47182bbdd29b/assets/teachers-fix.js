@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v40 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v41 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -474,7 +474,7 @@
            ['3','✎','Preparation','التحضير','#e07b1f'],['4','☰','Records','رصد الدرجات','#7b4fa6'],
            ['5','🗂️','Record Files','ملفات رصد جاهزة','#2e9e5b'],['6','✒️','Writing','أنواع الكتابة','#2696dc'],
            ['7','🎓','Students','منصة الطالب','#c9930a'],
-           ['store','🛍️','Activity Store','متجر الأنشطة','#0e7c86'],['today','🗓️','لوحة اليوم','Today Board','#12355b']];
+           ['store','<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>','Activity Store','متجر الأنشطة','#0e7c86'],['today','<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#12355b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="#f2b705" stroke="none"/></svg>','لوحة اليوم','Today Board','#12355b']];
     var tiles=G.map(function(g){
       return '<button type="button" data-ee-group="'+g[0]+'" style="background:#fff;border:1px solid #e0e9ed;border-top:6px solid '+g[4]+';border-radius:22px;padding:22px 10px 18px;cursor:pointer;box-shadow:0 10px 24px rgba(18,53,91,.12);min-height:140px;color:#12355b">'
         +'<span style="display:block;font-size:38px;line-height:1.1" aria-hidden="true">'+g[1]+'</span>'
@@ -968,8 +968,11 @@
    Fast entry from v38 is untouched; gate and exam bank untouched. */
 (function () {
   'use strict';
-  var FRAMES = { store:['🛍️ Activity Store','./hub/?view=store'],
-                 today:['🗓️ لوحة اليوم · Today Board','./hub/?view=today'] };
+  var FRAMES = { store:['Activity Store · متجر الأنشطة','./hub/?view=store'],
+                 today:['لوحة اليوم · Today Board','./hub/?view=today'] };
+  var FICONS = {
+    store:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>',
+    today:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="#f2b705" stroke="none"/></svg>' };
   var LABELS = { '1':'Guides','2':'Noor','3':'Preparation','4':'Records',
                  '5':'Record Files','6':'Writing','7':'Students' };
   var css = document.createElement('style');
@@ -983,13 +986,14 @@
     'border-radius:20px;background:#eef3f7;box-shadow:0 12px 28px rgba(18,53,91,.13)}' +
     '#ee-frame .ee-frame-back{background:#fff;border:2px solid #0e7c86;color:#12355b;' +
     'border-radius:999px;padding:10px 22px;font-weight:900;font-size:16px;cursor:pointer;min-height:48px}' +
-    '.ee-frame-btn{position:fixed;top:14px;z-index:10001;' +
+    '#ee-frame-bar{position:fixed;top:10px;inset-inline-start:10px;z-index:10001;display:flex;gap:8px;' +
+    'direction:rtl;max-width:calc(100vw - 20px)}' +
+    '.ee-frame-btn{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;' +
     'background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:2px solid #f2b705;' +
-    'border-radius:999px;padding:10px 18px;font-weight:900;font-size:15px;cursor:pointer;' +
-    'box-shadow:0 10px 24px rgba(18,53,91,.3);min-height:48px}' +
-    '#ee-btn-store{inset-inline-start:14px}' +
-    '#ee-btn-today{inset-inline-start:14px;top:72px}' +
-    '@media(max-width:640px){.ee-frame-btn{padding:8px 14px;font-size:14px}}';
+    'border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px;cursor:pointer;' +
+    'box-shadow:0 8px 20px rgba(18,53,91,.28);min-height:44px}' +
+    '.ee-frame-btn svg{flex:none}' +
+    '@media(max-width:640px){#ee-frame-bar{inset-inline:8px}.ee-frame-btn{flex:1;justify-content:center;padding:8px 8px;font-size:13px}}';
   document.head.appendChild(css);
 
   function closeFrame(){ var o=document.getElementById('ee-frame'); if(o)o.remove(); }
@@ -1028,17 +1032,20 @@
     /* v40 audit: keep the two fixed buttons out of the entry sequence */
     var inside=!document.getElementById('gate') && document.body.classList.contains('ee-inside')
       && !document.getElementById('ee-seq');
-    ['store','today'].forEach(function(id){
-      var b=document.getElementById('ee-btn-'+id);
-      if(!inside){ if(b)b.remove(); return; }
-      if(!b){
-        b=document.createElement('button'); b.type='button';
+    var bar=document.getElementById('ee-frame-bar');
+    if(!inside){ if(bar)bar.remove(); }
+    else if(!bar){
+      bar=document.createElement('div'); bar.id='ee-frame-bar';
+      bar.setAttribute('role','navigation'); bar.setAttribute('aria-label','Activity Store ولوحة اليوم');
+      ['store','today'].forEach(function(id){
+        var b=document.createElement('button'); b.type='button';
         b.id='ee-btn-'+id; b.className='ee-frame-btn';
-        b.textContent=FRAMES[id][0];
+        b.innerHTML=FICONS[id]+'<span>'+FRAMES[id][0]+'</span>';
         b.onclick=function(){openFrame(id);};
-        document.body.appendChild(b);
-      }
-    });
+        bar.appendChild(b);
+      });
+      document.body.appendChild(bar);
+    }
     if(!inside){ closeFrame(); acted=false; return; }
     /* after the welcome/mission/icons sequence, honour the choice:
        store/today open their own frame; a numbered section guides
