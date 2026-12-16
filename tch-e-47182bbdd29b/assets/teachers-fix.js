@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v46 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v47 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -1141,7 +1141,7 @@
     'border-radius:999px;padding:8px 16px;font-weight:900;font-size:14px;cursor:pointer;' +
     'box-shadow:0 8px 20px rgba(18,53,91,.28);min-height:44px}' +
     '.ee-frame-btn svg{flex:none}' +
-    '@media(max-width:640px){#ee-frame-bar{inset-inline:8px}.ee-frame-btn{flex:1;justify-content:center;padding:8px 8px;font-size:13px}}' +
+    '@media(max-width:640px){#ee-frame-bar{inset-inline:8px;flex-wrap:wrap}.ee-frame-btn{flex:1 1 auto;justify-content:center;padding:8px 6px;font-size:12px;min-height:40px}}' +
     'body.ee-framebar{padding-top:64px}';
   document.head.appendChild(css);
 
@@ -1188,20 +1188,34 @@
   }
   var acted=false;
   window.addEventListener('ee:open-frame',function(e){ openFrame(e.detail); });
+  window.eeOpenFrame=openFrame; window.eeCloseFrame=closeFrame; window.eeGuide=guide;
   function sync(){
     /* v40 audit: keep the two fixed buttons out of the entry sequence */
-    var inside=!document.getElementById('gate') && document.body.classList.contains('ee-inside')
-      && !document.getElementById('ee-seq');
+    /* v47: Yasser — new icons on EVERY page. After login (gate gone)
+       the bar stays, whatever section/view is showing. */
+    var inside=!document.getElementById('gate');
     var bar=document.getElementById('ee-frame-bar');
     document.body.classList.toggle('ee-framebar',inside);
     if(!inside){ if(bar)bar.remove(); }
     else if(!bar){
       bar=document.createElement('div'); bar.id='ee-frame-bar';
-      bar.setAttribute('role','navigation'); bar.setAttribute('aria-label','رجوع للأقسام وActivity Store ولوحة اليوم');
+      bar.setAttribute('role','navigation'); bar.setAttribute('aria-label','رجوع وأمام والأقسام وActivity Store ولوحة اليوم');
+      var navBack=document.createElement('button'); navBack.type='button';
+      navBack.id='ee-nav-back'; navBack.className='ee-frame-btn';
+      navBack.setAttribute('aria-label','رجوع للصفحة السابقة');
+      navBack.innerHTML='<span>→ رجوع</span>';
+      navBack.onclick=function(){ window.dispatchEvent(new CustomEvent('ee:nav-back')); };
+      bar.appendChild(navBack);
+      var navFwd=document.createElement('button'); navFwd.type='button';
+      navFwd.id='ee-nav-fwd'; navFwd.className='ee-frame-btn';
+      navFwd.setAttribute('aria-label','تقدّم للصفحة التالية');
+      navFwd.innerHTML='<span>أمام ←</span>';
+      navFwd.onclick=function(){ window.dispatchEvent(new CustomEvent('ee:nav-fwd')); };
+      bar.appendChild(navFwd);
       var back=document.createElement('button'); back.type='button';
       back.id='ee-back-btn'; back.className='ee-frame-btn';
       back.setAttribute('aria-label','رجوع إلى أقسام المنصة');
-      back.innerHTML='<span>→ رجوع للأقسام</span>';
+      back.innerHTML='<span>الأقسام</span>';
       back.onclick=function(){ if(window.eeShowSections)window.eeShowSections(); };
       bar.appendChild(back);
       ['store','today'].forEach(function(id){
@@ -1455,4 +1469,131 @@
     setTimeout(sync, 80); setTimeout(sync, 400);
   }, true);
   sync();
+})();
+
+/* v47 back / forward — Yasser: «خلي التنقل بالارقام و فعل زر رجوع
+   و امام - ايقوناتك الجديدة تكون في كل صفحة موجودة».
+   Numbers 1-7 stay on every page (v46 bar), Activity Store and
+   Today Board buttons stay on every page (top bar), and رجوع/أمام
+   walk a real history of the views the teacher actually visited:
+   numbered sections, Activity Store, Today Board, sections page.
+   Restoring a numbered section presses only the known, labelled
+   original number button (never an unknown element); if that
+   button is absent, it guides him to the number instead. */
+(function () {
+  'use strict';
+  var SECTION_RE = [
+    ['5', /record files|ملفات رصد|ملفات الرصد/],
+    ['2', /\bnoor\b|منصة نور|نور/],
+    ['3', /preparation|مكتبة التحاضير|التحاضير|التحضير/],
+    ['4', /records|رصد الدرجات|الرصد|رصد/],
+    ['6', /writing|أنواع الكتابة|الكتابة/],
+    ['7', /students|student platform|منصة الطالب|الطلاب/],
+    ['1', /guides|teacher guide|أدلة المعلم|الأدلة|teacher library|مكتبة المعلم|library|مكتبة/]
+  ];
+  var stack = [], idx = -1, navigating = false, navToken = 0;
+
+  function headingSection() {
+    var heads = document.querySelectorAll('main h1, main h2');
+    for (var i = 0; i < heads.length; i++) {
+      var h = heads[i];
+      if (h.closest && h.closest('#ee-lessons,#ee-coverage,#ee-seq,#ee-prep-groups,#ee-chosen-note')) continue;
+      var t = (h.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!t) continue;
+      for (var j = 0; j < SECTION_RE.length; j++)
+        if (SECTION_RE[j][1].test(t)) return SECTION_RE[j][0];
+      if (h.tagName === 'H1') return '';
+    }
+    return '';
+  }
+  function currentView() {
+    if (document.getElementById('gate')) return null;
+    var frame = document.getElementById('ee-frame');
+    if (frame) {
+      var ifr = frame.querySelector('iframe');
+      var src = ifr ? (ifr.getAttribute('src') || '') : '';
+      if (/view=today/.test(src)) return { type: 'frame', id: 'today', key: 'frame:today' };
+      return { type: 'frame', id: 'store', key: 'frame:store' };
+    }
+    var seq = document.getElementById('ee-seq');
+    if (seq && /أقسام المنصة/.test(seq.textContent || ''))
+      return { type: 'sections', key: 'sections' };
+    if (seq) return null; /* welcome/mission: not a history stop */
+    var sec = headingSection();
+    if (sec) return { type: 'section', n: sec, key: 'section:' + sec };
+    return { type: 'home', key: 'home' };
+  }
+  function updateButtons() {
+    var b = document.getElementById('ee-nav-back');
+    var f = document.getElementById('ee-nav-fwd');
+    if (b) { b.disabled = idx <= 0; b.style.opacity = idx <= 0 ? '.45' : '1'; }
+    if (f) { f.disabled = idx >= stack.length - 1;
+             f.style.opacity = idx >= stack.length - 1 ? '.45' : '1'; }
+  }
+  function record() {
+    var v = currentView();
+    if (!v) { updateButtons(); return; }
+    if (idx >= 0 && stack[idx].key === v.key) { updateButtons(); return; }
+    /* opening Store/Today/sections is a deliberate new stop even
+       while a back/forward restore is still settling */
+    if (navigating && v.type === 'section') { updateButtons(); return; }
+    if (navigating && v.type === 'home') { updateButtons(); return; }
+    stack = stack.slice(0, idx + 1);
+    stack.push(v); idx = stack.length - 1;
+    updateButtons();
+  }
+  function restore(v) {
+    navigating = true;
+    var token = ++navToken;
+    setTimeout(function () {
+      if (token === navToken) { navigating = false; record(); }
+    }, 900);
+    if (v.type === 'frame') {
+      if (window.eeOpenFrame) window.eeOpenFrame(v.id);
+      return;
+    }
+    if (window.eeCloseFrame) window.eeCloseFrame();
+    if (v.type === 'sections') {
+      if (window.eeShowSections) window.eeShowSections();
+      return;
+    }
+    var seq = document.getElementById('ee-seq');
+    if (seq) seq.remove();
+    if (v.type === 'section') {
+      window.__eeChosen = v.n;
+      var d = document.querySelector(
+        '.ee-drawer[data-ee-num="' + v.n + '"]:not(#ee-numbar *)');
+      if (d) {
+        /* known, labelled original number button only */
+        d.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        setTimeout(function () {
+          if (headingSection() !== v.n && window.eeGuide) window.eeGuide(v.n);
+        }, 700);
+      } else if (window.eeGuide) {
+        window.eeGuide(v.n);
+      }
+      return;
+    }
+    /* home: close overlays; the number bar stays for the next tap */
+  }
+  window.addEventListener('ee:nav-back', function () {
+    if (idx <= 0) return;
+    idx--; updateButtons(); restore(stack[idx]);
+  });
+  window.addEventListener('ee:nav-fwd', function () {
+    if (idx >= stack.length - 1) return;
+    idx++; updateButtons(); restore(stack[idx]);
+  });
+
+  var t = false;
+  function queue() {
+    if (t) return; t = true;
+    requestAnimationFrame(function () { t = false; record(); });
+  }
+  new MutationObserver(queue).observe(document.body,
+    { childList: true, subtree: true });
+  document.addEventListener('click', function () {
+    setTimeout(record, 120); setTimeout(record, 500);
+  }, true);
+  record();
 })();
