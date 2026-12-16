@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v39 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v40 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -84,20 +84,23 @@
     byParent.forEach(function (members, parent) {
       if (found || members.length !== 7) return;
       if (members.map(function (m) { return m.n; }).join('') !== '1234567') return;
-      var node = parent, fixed = false;
-      while (node && node !== document.body) {
-        try {
-          var pos = getComputedStyle(node).position;
-          if (pos === 'fixed' || pos === 'sticky') { fixed = true; break; }
-        } catch (e) {}
-        node = node.parentElement;
+      /* v40 audit: the original bar may sit top/side/bottom, fixed or
+         in flow; v39 only accepted a fixed bottom bar, so on the real
+         page the seven icons could stay unlabelled. Accept a 1-7 set
+         anywhere EXCEPT page content (main), a dialog, or an
+         evaluation/rating container — those are never the nav. */
+      if (parent.closest && parent.closest('main,[role="dialog"],[aria-modal="true"],' +
+          '[class*="eval"],[id*="eval"],[class*="rating"],[id*="rating"]')) return;
+      var ctx = parent.parentElement;
+      if (ctx) {
+        var ctxText = (ctx.textContent || '').replace(/\s+/g, ' ').trim();
+        if (ctxText.length < 300 && /تقييم|evaluation|rating|قيّم|قيم المنصة/i.test(ctxText)) return;
       }
-      if (!fixed) return;
       var r = parent.getBoundingClientRect();
-      if (!(r.height > 0 && r.bottom > innerHeight - 170 && r.top > innerHeight * 0.45)) return;
+      if (!(r.height > 0 && r.width > 0)) return;
       var visible = members.every(function (m) {
         var b = m.el.getBoundingClientRect();
-        return b.width >= 28 && b.height >= 28 && b.bottom > innerHeight - 170;
+        return b.width >= 24 && b.height >= 24;
       });
       if (visible) found = members;
     });
@@ -142,18 +145,21 @@
     document.querySelectorAll('a[href$=".pdf"]').forEach(function (a) {
       var href = a.getAttribute('href');
       if (!href || /^https?:\/\//.test(href)) return;
-      if (checked[href] === 0) badgeBroken(a);
-      else if (checked[href] == null) pending.push({ a: a, href: href });
+      var c = checked[href];
+      var fresh = c && typeof c === 'object' && (Date.now() - c.t < 7 * 864e5);
+      if ((c === 0) || (c && c.v === 0)) badgeBroken(a);
+      if (!fresh) pending.push({ a: a, href: href });
     });
     if (!pending.length) return;
     guardQueued = true;
     var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 2500); };
     idle(function step() {
       pending.splice(0, 4).forEach(function (x) {
-        if (checked[x.href] != null) return;
-        checked[x.href] = 1;
+        var cx = checked[x.href];
+        if (cx && typeof cx === 'object' && Date.now() - cx.t < 7 * 864e5) return;
+        checked[x.href] = { v: 1, t: Date.now() };
         fetch(x.href, { method: 'HEAD' }).then(function (r) {
-          checked[x.href] = r.ok ? 1 : 0;
+          checked[x.href] = { v: r.ok ? 1 : 0, t: Date.now() };
           if (!r.ok) badgeBroken(x.a);
           try { localStorage.setItem('ee:pdfcheck', JSON.stringify(checked)); } catch (e) {}
         }).catch(function () { /* offline: leave link as-is */ });
@@ -165,7 +171,9 @@
   /* 5) Planner persistence: save table inputs/checkboxes locally by route.
         Generic and additive; never touches grade-recording data. */
   function planner() {
-    var key = 'ee:planner:' + location.hash;
+    var head = document.querySelector('main h1, main h2, h1');
+    var key = 'ee:planner:' + location.hash + ':' +
+      (head ? head.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : '');
     var fields = document.querySelectorAll('table input, table select');
     if (!fields.length) return;
     try {
@@ -212,7 +220,11 @@
     document.body.classList.toggle('ee-inside', inside);
     if (!inside) return;
     var h1 = document.querySelector('main h1, h1');
-    if (h1 && !h1.dataset.eeWelcome) {
+    /* v40 audit: the welcome band was re-created atop EVERY section
+       (Records, Students, ...). Only decorate a home-like heading. */
+    var h1t = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
+    var isSection = /guides|أدلة|noor|نور|preparation|تحضير|records|رصد|writing|كتابة|students|طالب|listening|استماع|planner|مخطط|exam|بنك/i.test(h1t);
+    if (h1 && !isSection && !h1.dataset.eeWelcome) {
       h1.dataset.eeWelcome = '1';
       var band = h1.closest('section,header,div');
       if (band && band !== document.body && band.children.length <= 8) {
@@ -278,7 +290,11 @@
     note.querySelector('button').onclick=function(){note.remove();};
     document.body.appendChild(note);
     setTimeout(function(){if(note.parentNode)note.remove();},25000);
-    window.scrollTo({top:0});
+    var d=document.querySelector('.ee-drawer[data-ee-num="'+n+'"]');
+    if(d){d.scrollIntoView({behavior:'smooth',block:'nearest'});
+      var oldOutline=d.style.outline;d.style.outline='4px solid #f2b705';
+      setTimeout(function(){d.style.outline=oldOutline;},3500);}
+    else window.scrollTo({top:0});
     return true;}
   function openSearch(){
     if(document.querySelector('.ee-search-ov'))return;
@@ -695,7 +711,9 @@
   css.id = 'ee-prep-view-css';
   css.textContent =
     'body.ee-prep-view #ee-lessons,body.ee-prep-view #ee-coverage{display:none !important}' +
-    'body.ee-prep-view #ee-g5-prep{display:block !important}';
+    'body.ee-prep-view #ee-g5-prep{display:block !important}' +
+    /* v40 audit: these home cards were re-created atop every section */
+    'body.ee-other-view #ee-lessons,body.ee-other-view #ee-coverage{display:none !important}';
   document.head.appendChild(css);
 
   var intent = ''; /* 'prep' | 'other' | 'home' from last navigation click */
@@ -761,6 +779,7 @@
       var prep = ensurePrepCard(main);
       var lessons = document.getElementById('ee-lessons');
       var coverage = document.getElementById('ee-coverage');
+      document.body.classList.toggle('ee-other-view', view === 'other');
       if (view === 'prep') {
         document.body.classList.add('ee-prep-view');
         if (lessons) lessons.style.setProperty('display', 'none', 'important');
@@ -998,11 +1017,17 @@
     note.querySelector('button').onclick=function(){note.remove();};
     document.body.appendChild(note);
     setTimeout(function(){if(note.parentNode)note.remove();},25000);
-    window.scrollTo({top:0});
+    var d=document.querySelector('.ee-drawer[data-ee-num="'+n+'"]');
+    if(d){d.scrollIntoView({behavior:'smooth',block:'nearest'});
+      var oo=d.style.outline;d.style.outline='4px solid #f2b705';
+      setTimeout(function(){d.style.outline=oo;},3500);}
+    else window.scrollTo({top:0});
   }
   var acted=false;
   function sync(){
-    var inside=!document.getElementById('gate') && document.body.classList.contains('ee-inside');
+    /* v40 audit: keep the two fixed buttons out of the entry sequence */
+    var inside=!document.getElementById('gate') && document.body.classList.contains('ee-inside')
+      && !document.getElementById('ee-seq');
     ['store','today'].forEach(function(id){
       var b=document.getElementById('ee-btn-'+id);
       if(!inside){ if(b)b.remove(); return; }

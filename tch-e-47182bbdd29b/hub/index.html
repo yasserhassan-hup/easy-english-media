@@ -5,10 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>منصة المعلمين — الرئيسية المجمّعة</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>منصة المعلمين — Activity Store ولوحة اليوم</title>
 <style>
 :root{
   --navy:#0a2a4d; --navy2:#0e3a68; --teal:#0e7c86; --teal-d:#0a5f67;
@@ -274,7 +271,6 @@ footer.site b{color:var(--ink);font-family:"Cairo",sans-serif}
       <b>منصة المعلمين</b>
       <span>Teachers' Platform — سلطنة عُمان</span>
     </div>
-    <span class="preview-chip">عينة معاينة</span>
   </div>
 </header>
 
@@ -853,7 +849,9 @@ function studentsHTML(){
 document.getElementById("main").innerHTML =
   homeHTML() + prepHTML() + storeHTML() + todayHTML() + recordsHTML() + studentsHTML();
 
-var navStack = ["home"], navPos = 0, openAccTitle = "";
+var startView = (function(){ try{ var v = new URLSearchParams(location.search).get("view");
+  return (v === "store" || v === "today") ? v : "home"; }catch(e){ return "home"; } })();
+var navStack = [startView], navPos = 0, openAccTitle = "";
 function currentView(){ return navStack[navPos]; }
 
 function renderNav(){
