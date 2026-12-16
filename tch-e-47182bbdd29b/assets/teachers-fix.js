@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v42 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v43 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -223,7 +223,7 @@
     /* v40 audit: the welcome band was re-created atop EVERY section
        (Records, Students, ...). Only decorate a home-like heading. */
     var h1t = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
-    var isSection = /guides|أدلة|noor|نور|preparation|تحضير|records|رصد|writing|كتابة|students|طالب|listening|استماع|planner|مخطط|exam|بنك/i.test(h1t);
+    var isSection = /guides|أدلة|library|مكتبة|sources|مصادر|noor|نور|preparation|تحضير|records|رصد|writing|كتابة|students|طالب|listening|استماع|planner|مخطط|exam|بنك/i.test(h1t);
     if (h1 && !isSection && !h1.dataset.eeWelcome) {
       h1.dataset.eeWelcome = '1';
       var band = h1.closest('section,header,div');
@@ -504,6 +504,7 @@
     });
     o.querySelector('[data-ee-skip]').onclick=done;
   }
+  window.eeShowSections=function(){ shown=true; icons(); };
   function check(){
     if(document.getElementById('gate')){ shown=false; try{sessionStorage.removeItem('ee:seq');}catch(e){} return; }
     if(shown||document.getElementById('ee-seq'))return;
@@ -688,10 +689,15 @@
           main.insertBefore(prep, main.firstChild);
         }
       }
+    } else if (a) {
+      /* v43: a numbered section (incl. 1 Guides) never gets home cards */
+      if (lessons) lessons.style.setProperty('display','none','important');
+      if (coverage) coverage.style.setProperty('display','none','important');
+      if (prep) prep.style.display = 'none';
     } else {
       if (lessons) lessons.style.display = '';
       if (coverage) coverage.style.display = '';
-      if (prep) prep.style.display = (a === '' ? '' : 'none');
+      if (prep) prep.style.display = '';
     }
   }
   var t = false;
@@ -721,14 +727,16 @@
     'body.ee-prep-view #ee-lessons,body.ee-prep-view #ee-coverage{display:none !important}' +
     'body.ee-prep-view #ee-g5-prep{display:block !important}' +
     /* v40 audit: these home cards were re-created atop every section */
-    'body.ee-other-view #ee-lessons,body.ee-other-view #ee-coverage{display:none !important}';
+    'body.ee-other-view #ee-lessons,body.ee-other-view #ee-coverage,' +
+    'body.ee-other-view .ee-greet,body.ee-other-view .ee-quote,body.ee-other-view .ee-tools-row,' +
+    'body.ee-prep-view .ee-greet,body.ee-prep-view .ee-quote,body.ee-prep-view .ee-tools-row{display:none !important}';
   document.head.appendChild(css);
 
   var intent = ''; /* 'prep' | 'other' | 'home' from last navigation click */
   function norm(x){return (x||'').replace(/\s+/g,' ').trim().toLowerCase();}
   var PREP_RE = /preparation|مكتبة التحاضير|التحاضير|التحضير/;
-  var OTHER_RE = /guides|أدلة المعلم|noor|منصة نور|records|رصد الدرجات|record files|ملفات رصد|writing|أنواع الكتابة|students|منصة الطالب|listening|الاستماع|planner|مخطط الوحدة|exam|بنك الامتحانات/;
-  var HOME_RE = /أهلاً بك|welcome|teacher library|مكتبة المعلم|sources and tools|المصادر والأدوات|easy english|منصة المعلمين/;
+  var OTHER_RE = /guides|أدلة|teacher library|مكتبة المعلم|library|مكتبة|sources and tools|المصادر والأدوات|noor|منصة نور|records|رصد الدرجات|record files|ملفات رصد|writing|أنواع الكتابة|students|منصة الطالب|listening|الاستماع|planner|مخطط الوحدة|exam|بنك الامتحانات/;
+  var HOME_RE = /أهلاً بك|welcome, mr|easy english teachers|منصة المعلمين الرئيسية/;
 
   function headingView() {
     var heads = document.querySelectorAll('main h1, main h2');
@@ -738,8 +746,8 @@
       var t = norm(h.textContent);
       if (!t) continue;
       if (PREP_RE.test(t)) return 'prep';
-      if (HOME_RE.test(t)) return 'home';
       if (OTHER_RE.test(t)) return 'other';
+      if (HOME_RE.test(t)) return 'home';
       return 'other'; /* v42: an unknown first heading is a section; home headings are known above, so home cards must not sit atop it */
     }
     return '';
@@ -755,7 +763,7 @@
     return '';
   }
   function resolveView() {
-    return headingView() || hashView() || intent || drawerView() || '';
+    return intent || headingView() || hashView() || drawerView() || '';
   }
 
   function ensurePrepCard(main) {
@@ -797,12 +805,16 @@
             (prep.parentNode !== main || main.firstChild !== prep)) {
           main.insertBefore(prep, main.firstChild);
         }
+      } else if (view === 'other') {
+        document.body.classList.remove('ee-prep-view');
+        if (lessons) lessons.style.setProperty('display', 'none', 'important');
+        if (coverage) coverage.style.setProperty('display', 'none', 'important');
+        prep.style.display = 'none';
       } else {
         document.body.classList.remove('ee-prep-view');
         if (lessons) lessons.style.removeProperty('display');
         if (coverage) coverage.style.removeProperty('display');
-        /* prep card: visible on home/unknown, hidden in other sections */
-        prep.style.display = (view === 'other') ? 'none' : '';
+        prep.style.display = '';
       }
     } finally { applying = false; }
   }
@@ -816,7 +828,8 @@
         intent = (el.dataset.eeNum === '3') ? 'prep' : 'other';
       } else {
         var t = norm(el.textContent);
-        if (t.length <= 140 && PREP_RE.test(t)) intent = 'prep';
+        if (el.id === 'ee-back-btn') intent = 'home';
+        else if (t.length <= 140 && PREP_RE.test(t)) intent = 'prep';
         else if (t.length <= 140 && OTHER_RE.test(t)) intent = 'other';
         else if (t.length <= 140 && HOME_RE.test(t)) intent = 'home';
       }
@@ -1056,7 +1069,13 @@
     if(!inside){ if(bar)bar.remove(); }
     else if(!bar){
       bar=document.createElement('div'); bar.id='ee-frame-bar';
-      bar.setAttribute('role','navigation'); bar.setAttribute('aria-label','Activity Store ولوحة اليوم');
+      bar.setAttribute('role','navigation'); bar.setAttribute('aria-label','رجوع للأقسام وActivity Store ولوحة اليوم');
+      var back=document.createElement('button'); back.type='button';
+      back.id='ee-back-btn'; back.className='ee-frame-btn';
+      back.setAttribute('aria-label','رجوع إلى أقسام المنصة');
+      back.innerHTML='<span>→ رجوع للأقسام</span>';
+      back.onclick=function(){ if(window.eeShowSections)window.eeShowSections(); };
+      bar.appendChild(back);
       ['store','today'].forEach(function(id){
         var b=document.createElement('button'); b.type='button';
         b.id='ee-btn-'+id; b.className='ee-frame-btn';
