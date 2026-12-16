@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v52 — restored original icons and small circular numbers, fast entry, no added top/bottom bars — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v53 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -443,6 +443,9 @@
     });
   }
   lazy();
+  var fabCss = document.createElement('style');
+  fabCss.textContent = '.ee-fab{display:none !important}';
+  document.head.appendChild(fabCss);
   var tick = false;
   new MutationObserver(function () {
     if (tick) return; tick = true;
@@ -1093,10 +1096,14 @@
   sync();
 })();
 
-/* v52 restore: Activity Store / Today Board in one simple in-flow
-   card on the home page (plus their tiles in the entry sequence).
-   No fixed top bar, no added bottom number bar: the platform's own
-   icons and small circular numbers are left exactly as they were. */
+/* v53: Activity Store / Today Board card clearly at the top of the
+   home page, plus simple in-flow back / forward / search buttons.
+   No fixed top/bottom bars: the platform's own icons and small
+   circular numbers are left exactly as they were.
+   v52 cause fixed: the card was gated on body view classes, and an
+   unknown home heading classified the home page as "other", so the
+   card never appeared. Home is now recognised by its welcome/greet
+   block or by the absence of a known section heading. */
 (function () {
   'use strict';
   function hubUrl(view) {
@@ -1145,24 +1152,65 @@
   window.eeCloseFrame = closeFrame;
   window.addEventListener('ee:open-frame', function (e) { openFrame(e.detail); });
 
-  function homeCard() {
-    if (document.getElementById('gate') || document.getElementById('ee-seq')) return;
-    if (!document.body.classList.contains('ee-inside')) return;
-    if (document.body.classList.contains('ee-other-view') ||
-        document.body.classList.contains('ee-prep-view') ||
-        document.body.classList.contains('ee-mismatch')) return;
-    var main = document.querySelector('main');
-    if (!main) return;
+  var SECTION_RE = /guides|teacher library|أدلة|مكتبة المعلم|\bnoor\b|منصة نور|preparation|التحضير|التحاضير|record files|ملفات رصد|records|رصد|writing|الكتابة|students|منصة الطالب|الطلاب/;
+  function knownSection(main) {
+    var heads = main.querySelectorAll('h1,h2');
+    for (var i = 0; i < heads.length; i++) {
+      if (heads[i].closest('#ee-store-links,#ee-lessons,#ee-coverage,#ee-g5-prep,#ee-prep-groups,#ee-chosen-note')) continue;
+      if (SECTION_RE.test((heads[i].textContent || '').toLowerCase())) return true;
+    }
+    return false;
+  }
+  function isHome(main) {
+    if (main.querySelector('.ee-welcome,.ee-greet')) return true;
+    return !knownSection(main);
+  }
+  function show(el) {
+    el.style.setProperty('display', 'block', 'important');
+    el.style.setProperty('visibility', 'visible', 'important');
+    el.style.setProperty('opacity', '1', 'important');
+  }
+  function toolbar(main) {
+    var bar = document.getElementById('ee-nav-tools');
+    if (!bar) {
+      bar = document.createElement('nav');
+      bar.id = 'ee-nav-tools';
+      bar.setAttribute('dir', 'rtl');
+      bar.setAttribute('aria-label', 'التنقل والبحث');
+      bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;' +
+        'margin:12px 0;padding:0;background:transparent;border:0;box-shadow:none';
+      var btn = 'background:#fff;color:#12355b;border:2px solid #0e7c86;border-radius:999px;' +
+        'padding:9px 18px;font-weight:900;font-size:15px;cursor:pointer;font-family:inherit;min-height:44px';
+      bar.innerHTML =
+        '<button type="button" data-ee-tool="back" style="' + btn + '">→ رجوع</button>' +
+        '<button type="button" data-ee-tool="forward" style="' + btn + '">أمام ←</button>' +
+        '<button type="button" data-ee-tool="search" style="' + btn + '">🔍 بحث</button>';
+      bar.querySelector('[data-ee-tool="back"]').onclick = function () { history.back(); };
+      bar.querySelector('[data-ee-tool="forward"]').onclick = function () { history.forward(); };
+      bar.querySelector('[data-ee-tool="search"]').onclick = function () {
+        var fab = document.querySelector('.ee-fab');
+        if (fab) fab.click();
+        else document.dispatchEvent(new KeyboardEvent('keydown',
+          { key: 'k', ctrlKey: true, bubbles: true }));
+      };
+    }
+    show(bar); bar.style.setProperty('display', 'flex', 'important');
+    if (bar.parentNode !== main || main.firstChild !== bar)
+      main.insertBefore(bar, main.firstChild);
+    return bar;
+  }
+  function homeCard(main, after) {
     var card = document.getElementById('ee-store-links');
-    if (card && card.parentNode === main) return;
+    if (!isHome(main)) { if (card) card.remove(); return; }
     if (!card) {
       card = document.createElement('section');
       card.id = 'ee-store-links';
       card.setAttribute('dir', 'rtl');
       card.style.cssText = 'background:#fff;border:1px solid #e3ebef;border-top:6px solid #f2b705;' +
-        'border-radius:24px;padding:18px;margin:16px 0;text-align:center;' +
+        'border-radius:24px;padding:18px;margin:12px 0 16px;text-align:center;' +
         'box-shadow:0 12px 30px rgba(18,53,91,.12)';
       card.innerHTML =
+        '<h2 style="color:#12355b;margin:0 0 12px;border:0;padding:0">🛍️ Activity Store · متجر الأنشطة</h2>' +
         '<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">' +
         '<a href="' + FRAMES.store[1] + '" data-ee-open="store" style="background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;text-decoration:none;border:2px solid #f2b705;border-radius:999px;padding:13px 24px;font-weight:900">🛍️ Activity Store</a>' +
         '<a href="' + FRAMES.today[1] + '" data-ee-open="today" style="background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;text-decoration:none;border:2px solid #f2b705;border-radius:999px;padding:13px 24px;font-weight:900">🗓️ لوحة اليوم</a>' +
@@ -1173,9 +1221,17 @@
         });
       });
     }
-    var welcome = main.querySelector('.ee-welcome');
-    if (welcome && welcome.parentNode === main) main.insertBefore(card, welcome.nextSibling);
-    else main.insertBefore(card, main.firstChild);
+    show(card);
+    if (card.parentNode !== main || card.previousSibling !== after)
+      main.insertBefore(card, after ? after.nextSibling : main.firstChild);
+  }
+  function place() {
+    if (document.getElementById('gate') || document.getElementById('ee-seq')) return;
+    if (!document.body.classList.contains('ee-inside')) return;
+    var main = document.querySelector('main');
+    if (!main) return;
+    var bar = toolbar(main);
+    homeCard(main, bar);
   }
   function honourChoice() {
     if (document.getElementById('ee-seq')) return;
@@ -1198,10 +1254,17 @@
     }
   }
   var tick = false;
-  function run() { homeCard(); honourChoice(); }
+  function run() { place(); honourChoice(); }
   new MutationObserver(function () {
     if (tick) return; tick = true;
     requestAnimationFrame(function () { tick = false; run(); });
-  }).observe(document.body, { childList: true, subtree: true });
+  }).observe(document.body, { childList: true, subtree: true,
+    attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('click', function () {
+    [0, 150, 450].forEach(function (ms) { setTimeout(run, ms); });
+  }, true);
+  window.addEventListener('hashchange', function () {
+    setTimeout(run, 60); setTimeout(run, 350);
+  });
   run();
 })();
