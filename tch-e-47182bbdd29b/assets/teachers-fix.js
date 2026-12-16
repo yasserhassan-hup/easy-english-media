@@ -61,7 +61,15 @@
   function labelNav() {
     document.querySelectorAll('button,a').forEach(function (el) {
       var t = (el.textContent || '').trim();
-      if (/^[1-7]$/.test(t) && !el.dataset.ee) {
+      /* v35: only the real 1-7 bottom nav (seven numbered siblings, or
+         inside nav/footer/header) becomes drawers. Numbered buttons in
+         page content (e.g. platform-evaluation ratings 1-5) must never
+         be labelled, or a Records tap would click the evaluation. */
+      var sibNums = el.parentElement ? Array.prototype.filter.call(el.parentElement.children, function (c) {
+        return /^[1-7]$/.test((c.textContent || '').trim());
+      }).length : 0;
+      var inNav = !!(el.closest && el.closest('nav,footer,header'));
+      if (/^[1-7]$/.test(t) && !el.dataset.ee && (inNav || sibNums >= 7 || !(el.closest && el.closest('main')))) {
         el.dataset.ee = '1';
         el.classList.add('ee-drawer');
         el.style.setProperty('--ee-c', DRAWER_COLORS[+t - 1] || '#0e7c86');
@@ -198,7 +206,7 @@
     {n:'',t:'Planner · مخطط الوحدة',k:'planner مخطط وحدة توزيع أسابيع',c:'#12355b'}
   ];
   function norm(x){return (x||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
-  function clickDrawer(n){var d=document.querySelector('.ee-drawer[data-ee-num="'+n+'"]');if(d){markActive(n);d.click();return true;}return false;}
+  function clickDrawer(n){var all=document.querySelectorAll('.ee-drawer[data-ee-num="'+n+'"]');var d=null;all.forEach(function(x){if(x.closest&&x.closest('nav,footer,header'))d=x;});if(!d&&all.length)d=all[all.length-1];if(d){markActive(n);d.click();return true;}return false;}
   function openSearch(){
     if(document.querySelector('.ee-search-ov'))return;
     var ov=document.createElement('div');ov.className='ee-search-ov';
@@ -843,7 +851,7 @@
   sync();
 })();
 
-/* v34 grouped homepage (inside only, after login + entry sequence).
+/* v35 records/evaluation click fix + v34 grouped homepage (inside only, after login + entry sequence).
    Five big icons only; each opens its own page. The seven drawers keep
    reaching their real current content; Activity Store (worksheet
    generator first, then the eight sections) and the Today Board live
@@ -950,7 +958,10 @@
         var t = b.getAttribute('data-ee-hub-tile');
         if (t === 'lessons') { go('lessons'); return; }
         close();
-        var d = document.querySelector('.ee-drawer[data-ee-num="' + t + '"]');
+        var all = document.querySelectorAll('.ee-drawer[data-ee-num="' + t + '"]');
+        var d = null;
+        all.forEach(function (x) { if (x.closest && x.closest('nav,footer,header')) d = x; });
+        if (!d && all.length) d = all[all.length - 1];
         if (d) d.click();
       };
     });
