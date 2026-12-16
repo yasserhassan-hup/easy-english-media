@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v47 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v51 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -1150,14 +1150,15 @@
     'border-radius:999px;padding:10px 22px;font-weight:900;font-size:16px;cursor:pointer;min-height:48px}' +
     '#ee-frame-bar{position:fixed;top:var(--ee-bar-top,96px);left:8px;right:8px;z-index:10006;display:flex;gap:6px;' +
     'direction:rtl;flex-wrap:wrap;justify-content:center;pointer-events:none}' +
-    '#ee-frame-bar>*{pointer-events:auto}' +
+    '#ee-frame-bar>*{pointer-events:auto !important;position:relative;z-index:1}' +
     '.ee-frame-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;' +
     'background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff !important;text-decoration:none;' +
     'border:2px solid #f2b705;border-radius:999px;padding:8px 14px;font-weight:900;font-size:14px;' +
     'cursor:pointer;box-shadow:0 8px 20px rgba(18,53,91,.28);min-height:44px;flex:0 1 auto}' +
     '.ee-frame-btn svg{flex:none}' +
     '@media(max-width:640px){.ee-frame-btn{flex:1 1 30%;padding:8px 4px;font-size:13px;min-height:42px}}' +
-    'body.ee-framebar{padding-top:var(--ee-content-pad-top,170px) !important;padding-bottom:160px}' +
+    'body.ee-framebar{padding-bottom:160px}' +
+    'body.ee-framebar #root{padding-top:calc(var(--ee-bar-bottom,170px) + 14px) !important;box-sizing:border-box}' +
     'html{scroll-padding-top:calc(var(--ee-bar-bottom,170px) + 12px);scroll-padding-bottom:180px}' +
     'body.ee-inside main{padding-bottom:180px !important;scroll-margin-top:calc(var(--ee-bar-bottom,170px) + 12px)}' +
     '#ee-seq{align-items:flex-start !important;box-sizing:border-box;' +
@@ -1305,12 +1306,13 @@
     measure();
     var bar=document.getElementById('ee-frame-bar');
     if(bar){
-      bar.style.setProperty('display','flex','important');
-      bar.style.setProperty('visibility','visible','important');
-      bar.style.setProperty('opacity','1','important');
+      if(bar.style.display!=='flex')bar.style.setProperty('display','flex','important');
+      if(bar.style.visibility!=='visible')bar.style.setProperty('visibility','visible','important');
+      if(bar.style.opacity!=='1')bar.style.setProperty('opacity','1','important');
+      /* v51: never move the bar once it is in body — the frame bar and
+         number bar fighting for lastElementChild moved both every frame
+         and cancelled the teacher's clicks. */
       if(document.body && bar.parentNode!==document.body) document.body.appendChild(bar);
-      else if(document.body && document.body.lastElementChild!==bar &&
-              !document.getElementById('ee-frame')) document.body.appendChild(bar);
     }
   }
   var t=false;
@@ -1350,17 +1352,18 @@
     'padding:8px 8px calc(8px + env(safe-area-inset-bottom));' +
     'background:rgba(255,251,240,.97);border-top:3px solid #f2b705;' +
     'box-shadow:0 -10px 28px rgba(18,53,91,.22);overflow-x:auto}' +
-    '#ee-numbar button{flex:1 1 0;min-width:52px;max-width:110px;min-height:58px;' +
-    'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;' +
-    'background:#fff;color:#12355b;border:1px solid #e0e9ed;' +
-    'border-top:5px solid var(--ee-c,#0e7c86);border-radius:14px 14px 6px 6px;' +
-    'font-family:inherit;font-weight:900;cursor:pointer;padding:6px 2px;' +
-    'box-shadow:0 6px 16px rgba(18,53,91,.12)}' +
-    '#ee-numbar button .ee-nb-ic{font-size:17px;line-height:1}' +
-    '#ee-numbar button .ee-nb-num{font-size:16px;line-height:1.1}' +
+    /* v51: coloured circles like the working mission-page numbers */
+    '#ee-numbar button{flex:1 1 0;min-width:52px;max-width:110px;min-height:74px;' +
+    'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;' +
+    'background:transparent;color:#12355b;border:0;' +
+    'font-family:inherit;font-weight:900;cursor:pointer;padding:4px 2px}' +
+    '#ee-numbar button .ee-nb-num{width:52px;height:52px;border-radius:50%;' +
+    'display:flex;align-items:center;justify-content:center;' +
+    'background:var(--ee-c,#0e7c86);color:#fff;font-size:21px;line-height:1;' +
+    'box-shadow:0 8px 18px rgba(18,53,91,.28);border:3px solid #fff}' +
     '#ee-numbar button .ee-nb-lab{font-size:10px;line-height:1.2;font-weight:700}' +
-    '#ee-numbar button.ee-active{background:linear-gradient(160deg,#12355b,#0e4a63);' +
-    'color:#fff;border-color:#f2b705;outline:3px solid #f2b705;outline-offset:1px}' +
+    '#ee-numbar button.ee-active .ee-nb-num{outline:4px solid #f2b705;outline-offset:2px;' +
+    'transform:translateY(-3px)}' +
     '@media(max-width:640px){#ee-numbar button{min-width:44px;min-height:54px}' +
     '#ee-numbar button .ee-nb-lab{font-size:9px}}' +
     'body.ee-numbar-on{padding-bottom:150px}';
@@ -1399,13 +1402,51 @@
     byParent.forEach(function(ns){ if(ns.join('')==='1234567') ok=true; });
     return ok;
   }
+  /* v51: the coloured circles on the mission page are the working
+     originals. Learn each number's real route from them (anchor href
+     when present, otherwise the hash after the teacher taps one) and
+     persist it, so the bottom circles navigate exactly like them.
+     Route 1 is verified from Yasser's own screenshot (#/tbooks). */
+  function routes(){
+    var r={'1':'#/tbooks'};
+    try{ var saved=JSON.parse(localStorage.getItem('ee:routes')||'{}');
+      Object.keys(saved).forEach(function(k){ if(/^#\//.test(saved[k])) r[k]=saved[k]; });
+    }catch(e){}
+    return r;
+  }
+  function saveRoute(n,hash){
+    if(!/^[1-7]$/.test(String(n)) || !/^#\//.test(hash||'')) return;
+    try{ var r=JSON.parse(localStorage.getItem('ee:routes')||'{}');
+      if(r[n]!==hash){ r[n]=hash; localStorage.setItem('ee:routes',JSON.stringify(r)); }
+    }catch(e){}
+  }
+  function scanRoutes(){
+    document.querySelectorAll('a[href^="#/"]').forEach(function(a){
+      if(a.closest && a.closest('#ee-numbar,#ee-seq,#ee-frame-bar,#ee-frame')) return;
+      var t=(a.dataset && a.dataset.eeNum) || (a.textContent||'').trim();
+      if(/^[1-7]$/.test(t)) saveRoute(t,a.getAttribute('href'));
+    });
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest && e.target.closest('button,a,[role="button"]');
+    if(!el || (el.closest && el.closest('#ee-numbar,#ee-seq,#ee-frame-bar,#ee-frame'))) return;
+    var t=(el.dataset && el.dataset.eeNum) || (el.textContent||'').trim();
+    if(!/^[1-7]$/.test(t)) return;
+    var before=location.hash;
+    setTimeout(function(){ if(location.hash!==before) saveRoute(t,location.hash); },350);
+    setTimeout(function(){ if(location.hash!==before) saveRoute(t,location.hash); },900);
+  },true);
   function tapNumber(n){
     window.__eeChosen=String(n);
     try{ sessionStorage.setItem('ee:drawer',String(n)); }catch(e){}
+    scanRoutes();
+    var route=routes()[n];
+    if(route){ location.hash=route; setTimeout(sync,150); setTimeout(sync,600); return; }
     var d=document.querySelector('.ee-drawer[data-ee-num="'+n+'"]');
     if(d && !d.closest('#ee-numbar')){
-      /* known, labelled original number button only */
-      d.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
+      var href=d.getAttribute && d.getAttribute('href');
+      if(href && /^#\//.test(href)){ location.hash=href; }
+      else d.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
       setTimeout(sync,150); setTimeout(sync,600);
       return;
     }
@@ -1424,8 +1465,7 @@
         b.type='button'; b.dataset.eeNum=String(n);
         b.style.setProperty('--ee-c',COLORS[n-1]);
         b.setAttribute('aria-label',n+' '+LABELS[n-1]);
-        b.innerHTML='<span class="ee-nb-ic" aria-hidden="true">'+ICONS[n-1]+
-          '</span><span class="ee-nb-num">'+n+'</span>'+
+        b.innerHTML='<span class="ee-nb-num">'+n+'</span>'+
           '<span class="ee-nb-lab">'+LABELS[n-1]+'</span>';
         b.onclick=function(){
           bar.querySelectorAll('button').forEach(function(x){
@@ -1440,6 +1480,7 @@
     return bar;
   }
   function sync(){
+    scanRoutes();
     var inside=!document.getElementById('gate');
     var bar=document.getElementById('ee-numbar');
     if(!inside || document.getElementById('ee-frame')){
@@ -1452,9 +1493,9 @@
       document.body.classList.remove('ee-numbar-on');
     }else{
       bar=fallbackBar();
-      bar.style.setProperty('display','flex','important');
-      bar.style.setProperty('visibility','visible','important');
-      if(document.body.lastElementChild!==bar) document.body.appendChild(bar);
+      if(bar.style.display!=='flex')bar.style.setProperty('display','flex','important');
+      if(bar.style.visibility!=='visible')bar.style.setProperty('visibility','visible','important');
+      if(bar.parentNode!==document.body) document.body.appendChild(bar); /* v51 no churn */
       var active='';
       try{ active=sessionStorage.getItem('ee:drawer')||''; }catch(e){}
       bar.querySelectorAll('button').forEach(function(x){
