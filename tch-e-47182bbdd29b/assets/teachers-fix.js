@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v53 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v54 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -1096,7 +1096,9 @@
   sync();
 })();
 
-/* v53: Activity Store / Today Board card clearly at the top of the
+/* v54: smooth navigation motion — press/hover feedback, gentle
+   toolbar/card/frame entrances and a short page transition.
+   v53: Activity Store / Today Board card clearly at the top of the
    home page, plus simple in-flow back / forward / search buttons.
    No fixed top/bottom bars: the platform's own icons and small
    circular numbers are left exactly as they were.
@@ -1117,10 +1119,15 @@
     store: ['Activity Store · متجر الأنشطة', hubUrl('store')],
     today: ['لوحة اليوم · Today Board', hubUrl('today')]
   };
+  var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function closeFrame() {
     var o = document.getElementById('ee-frame');
-    if (o) o.remove();
     document.removeEventListener('keydown', onKey);
+    if (!o) return;
+    if (reduced) { o.remove(); return; }
+    o.style.transition = 'opacity .18s ease, transform .18s ease';
+    o.style.opacity = '0'; o.style.transform = 'translateY(8px)';
+    setTimeout(function () { if (o.parentNode) o.remove(); }, 190);
   }
   function onKey(e) { if (e.key === 'Escape') closeFrame(); }
   function openFrame(id) {
@@ -1130,7 +1137,8 @@
     o.id = 'ee-frame';
     o.setAttribute('dir', 'rtl');
     o.style.cssText = 'position:fixed;inset:0;z-index:10004;overflow:auto;' +
-      'background:linear-gradient(160deg,#fdf6e7,#eef5f6);padding:18px;font-family:inherit';
+      'background:linear-gradient(160deg,#fdf6e7,#eef5f6);padding:18px;font-family:inherit;' +
+      (reduced ? '' : 'animation:eeNavIn .28s ease both');
     o.innerHTML = '<div style="max-width:980px;margin:0 auto">' +
       '<button type="button" class="ee-frame-back">→ رجوع للمنصة</button> ' +
       '<a class="ee-frame-back" style="text-decoration:none;display:inline-block" href="' + f[1] +
@@ -1138,12 +1146,21 @@
       '<h1 style="color:#12355b;text-align:center;margin:10px 0 14px">' + f[0] + '</h1>' +
       '<iframe title="' + f[0] + '" src="' + f[1] + '" loading="lazy" ' +
       'style="width:100%;height:calc(100vh - 170px);min-height:560px;border:0;' +
-      'border-radius:24px;background:#fff;box-shadow:0 18px 44px rgba(18,53,91,.18)"></iframe></div>';
+      'border-radius:24px;background:#fff;box-shadow:0 18px 44px rgba(18,53,91,.18);' +
+      'opacity:0;transition:opacity .3s ease"></iframe></div>';
     var css = document.createElement('style');
     css.textContent = '#ee-frame .ee-frame-back{background:#fff;border:2px solid #0e7c86;' +
       'color:#12355b;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer}';
+    css.textContent += '@keyframes eeNavIn{from{opacity:0;transform:translateY(10px)}' +
+      'to{opacity:1;transform:none}}#ee-frame .ee-frame-back{transition:transform .15s ease,' +
+      'box-shadow .15s ease}#ee-frame .ee-frame-back:hover{transform:translateY(-2px);' +
+      'box-shadow:0 8px 18px rgba(18,53,91,.18)}#ee-frame .ee-frame-back:active{' +
+      'transform:scale(.96)}@media(prefers-reduced-motion:reduce){#ee-frame,' +
+      '#ee-frame .ee-frame-back{animation:none;transition:none}}';
     o.appendChild(css);
     document.body.appendChild(o);
+    var fr = o.querySelector('iframe');
+    if (fr) fr.addEventListener('load', function () { fr.style.opacity = '1'; });
     o.querySelector('.ee-frame-back').onclick = closeFrame;
     document.addEventListener('keydown', onKey);
     o.querySelector('.ee-frame-back').focus();
@@ -1185,6 +1202,20 @@
         '<button type="button" data-ee-tool="back" style="' + btn + '">→ رجوع</button>' +
         '<button type="button" data-ee-tool="forward" style="' + btn + '">أمام ←</button>' +
         '<button type="button" data-ee-tool="search" style="' + btn + '">🔍 بحث</button>';
+      var st = document.createElement('style');
+      st.textContent = '@keyframes eeNavIn{from{opacity:0;transform:translateY(8px)}' +
+        'to{opacity:1;transform:none}}#ee-nav-tools{animation:eeNavIn .3s ease both}' +
+        '#ee-nav-tools button,#ee-store-links a{transition:transform .15s ease,' +
+        'box-shadow .15s ease,filter .15s ease}#ee-nav-tools button:hover,' +
+        '#ee-store-links a:hover{transform:translateY(-2px);' +
+        'box-shadow:0 8px 18px rgba(18,53,91,.18)}#ee-nav-tools button:active,' +
+        '#ee-store-links a:active{transform:scale(.95)}#ee-nav-tools button:focus-visible,' +
+        '#ee-store-links a:focus-visible{outline:3px solid #f2b705;outline-offset:2px}' +
+        '#ee-store-links{animation:eeNavIn .35s ease both}' +
+        'main.ee-page-in{animation:eeNavIn .3s ease both}' +
+        '@media(prefers-reduced-motion:reduce){#ee-nav-tools,#ee-store-links,' +
+        'main.ee-page-in{animation:none}#ee-nav-tools button,#ee-store-links a{transition:none}}';
+      bar.appendChild(st);
       bar.querySelector('[data-ee-tool="back"]').onclick = function () { history.back(); };
       bar.querySelector('[data-ee-tool="forward"]').onclick = function () { history.forward(); };
       bar.querySelector('[data-ee-tool="search"]').onclick = function () {
@@ -1265,6 +1296,14 @@
   }, true);
   window.addEventListener('hashchange', function () {
     setTimeout(run, 60); setTimeout(run, 350);
+    if (!reduced) setTimeout(function () {
+      if (document.getElementById('ee-seq') || document.getElementById('gate')) return;
+      var m = document.querySelector('main');
+      if (!m) return;
+      m.classList.remove('ee-page-in'); void m.offsetWidth;
+      m.classList.add('ee-page-in');
+      setTimeout(function () { m.classList.remove('ee-page-in'); }, 340);
+    }, 70);
   });
   run();
 })();
