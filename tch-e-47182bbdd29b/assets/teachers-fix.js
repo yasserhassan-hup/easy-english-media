@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v38 — fast entry, natural-path grouped homepage — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v39 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -265,9 +265,21 @@
     {n:'',t:'Planner · مخطط الوحدة',k:'planner مخطط وحدة توزيع أسابيع',c:'#12355b'}
   ];
   function norm(x){return (x||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
-  function clickDrawer(n){var d=document.querySelector('.ee-drawer[data-ee-nav-real="1"][data-ee-num="'+n+'"]');
-    if(!d){labelNav();d=document.querySelector('.ee-drawer[data-ee-nav-real="1"][data-ee-num="'+n+'"]');}
-    if(d){markActive(n);d.click();return true;}return false;}
+  /* v39: never press a numbered element ourselves — simulations did
+     not match the real decrypted page and tiles landed elsewhere.
+     Guide the teacher to tap the original icon himself: that is the
+     only guaranteed natural path. */
+  function clickDrawer(n){
+    var sec=SECTIONS.filter(function(x){return x.n===String(n);})[0];
+    var old=document.getElementById('ee-guide-note');if(old)old.remove();
+    var note=document.createElement('div');note.id='ee-guide-note';note.setAttribute('role','status');
+    note.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
+    note.innerHTML='اضغط أيقونة <b dir="ltr">'+n+(sec?' · '+sec.t.split('·')[0].trim():'')+'</b> في شريط التنقل الأصلي أسفل الشاشة لفتح القسم في مكانه الطبيعي <button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
+    note.querySelector('button').onclick=function(){note.remove();};
+    document.body.appendChild(note);
+    setTimeout(function(){if(note.parentNode)note.remove();},25000);
+    window.scrollTo({top:0});
+    return true;}
   function openSearch(){
     if(document.querySelector('.ee-search-ov'))return;
     var ov=document.createElement('div');ov.className='ee-search-ov';
@@ -438,23 +450,31 @@
     o.querySelector('[data-ee-skip]').onclick=done;
   }
   function icons(){
-    var G=[['prep','✎','التحاضير والدروس','Preparation & Lessons','#e07b1f'],
-           ['store','🛍️','Activity Store','متجر الأنشطة','#0e7c86'],
-           ['today','🗓️','لوحة اليوم','Today Board','#12355b'],
-           ['records','🗂️','السجلات والأدوات','Records & Tools','#7b4fa6'],
-           ['students','🎓','الطلاب','Students','#c9930a']];
+    /* v39: the seven original sections exactly as the platform has
+       them, plus Activity Store and Today Board. Tapping a numbered
+       section only guides the teacher to its original icon below;
+       nothing is pressed on his behalf. */
+    var G=[['1','📘','Guides','أدلة المعلم','#12355b'],['2','🌙','Noor','منصة نور','#0e7c86'],
+           ['3','✎','Preparation','التحضير','#e07b1f'],['4','☰','Records','رصد الدرجات','#7b4fa6'],
+           ['5','🗂️','Record Files','ملفات رصد جاهزة','#2e9e5b'],['6','✒️','Writing','أنواع الكتابة','#2696dc'],
+           ['7','🎓','Students','منصة الطالب','#c9930a'],
+           ['store','🛍️','Activity Store','متجر الأنشطة','#0e7c86'],['today','🗓️','لوحة اليوم','Today Board','#12355b']];
     var tiles=G.map(function(g){
       return '<button type="button" data-ee-group="'+g[0]+'" style="background:#fff;border:1px solid #e0e9ed;border-top:6px solid '+g[4]+';border-radius:22px;padding:22px 10px 18px;cursor:pointer;box-shadow:0 10px 24px rgba(18,53,91,.12);min-height:140px;color:#12355b">'
         +'<span style="display:block;font-size:38px;line-height:1.1" aria-hidden="true">'+g[1]+'</span>'
-        +'<span style="display:block;font-weight:900;font-size:18px;margin-top:6px">'+g[2]+'</span>'
-        +'<small style="display:block;color:#55707f;margin-top:3px" dir="ltr">'+g[3]+'</small></button>';
+        +'<span style="display:block;font-weight:900;font-size:18px;margin-top:6px" dir="ltr">'+(g[0].length===1?g[0]+' · ':'')+g[2]+'</span>'
+        +'<small style="display:block;color:#55707f;margin-top:3px">'+g[3]+'</small></button>';
     }).join('');
     var o=shell(3,'<h1 style="color:#12355b !important;margin:0 0 6px;font-size:clamp(28px,5vw,40px)">أقسام المنصة</h1>'
-      +'<p style="color:#55707f;margin:0 0 22px">اختر قسماً للبدء · <span dir="ltr">Choose a section</span></p>'
+      +'<p style="color:#55707f;margin:0 0 22px">الأقسام السبعة الأصلية، ومعها Activity Store ولوحة اليوم</p>'
       +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">'+tiles+'</div>'+SKIP);
     o.querySelectorAll('[data-ee-group]').forEach(function(b){
       b.onclick=function(){
-        try{sessionStorage.setItem('ee:hubGroup',b.getAttribute('data-ee-group'));}catch(e){}
+        var g=b.getAttribute('data-ee-group');
+        try{
+          if(g==='store'||g==='today')sessionStorage.setItem('ee:openFrame',g);
+          else sessionStorage.setItem('ee:guide',g);
+        }catch(e){}
         done();
       };
     });
@@ -918,198 +938,102 @@
   sync();
 })();
 
-/* v35 records/evaluation click fix + v34 grouped homepage (inside only, after login + entry sequence).
-   Five big icons only; each opens its own page. The seven drawers keep
-   reaching their real current content; Activity Store (worksheet
-   generator first, then the eight sections) and the Today Board live
-   in ./hub/ embedded isolated. Gate and locked exam bank untouched.
-   The old v33 Today card and its supervisor notice are removed. */
+/* v39 navigation simplification — honest paths only.
+   The grouped homepage tiles kept landing somewhere other than their
+   natural path on the real decrypted page, and DOM simulations did
+   not reproduce it. So: no synthetic clicks anywhere, no grouped
+   overlay. The seven original section icons stay exactly as the
+   platform has them and open by the teacher's own tap. Only
+   Activity Store and Today Board (our own ./hub/ pages, known
+   destinations) get buttons here, opening their frame on tap.
+   Fast entry from v38 is untouched; gate and exam bank untouched. */
 (function () {
   'use strict';
-  var GROUPS = [
-    { id:'prep', icon:'✎', ar:'التحاضير والدروس', en:'Preparation & Lessons', c:'#e07b1f',
-      tiles:[['1','📘','Guides','أدلة المعلم'],['2','🌙','Noor','منصة نور'],
-             ['3','✎','Preparation','التحضير'],['6','✒️','Writing','أنواع الكتابة'],
-             ['lessons','🎬','Interactive Lessons','الدروس التفاعلية']] },
-    { id:'store', icon:'🛍️', ar:'Activity Store', en:'متجر الأنشطة', c:'#0e7c86', frame:'./hub/?view=store' },
-    { id:'today', icon:'🗓️', ar:'لوحة اليوم', en:'Today Board', c:'#12355b', frame:'./hub/?view=today' },
-    { id:'records', icon:'🗂️', ar:'السجلات والأدوات', en:'Records & Tools', c:'#7b4fa6',
-      tiles:[['4','☰','Records','رصد الدرجات'],['5','🗂️','Record Files','ملفات رصد جاهزة']] },
-    { id:'students', icon:'🎓', ar:'الطلاب', en:'Students', c:'#c9930a',
-      tiles:[['7','🎓','Students','منصة الطالب']] }
-  ];
-  var LESSONS = [['🌱','Grades 1–4','الصفوف 1 إلى 4','./lessons/grades-1-4/','قيد الإعداد'],
-                 ['🌿','Grades 5–8','الصفوف 5 إلى 8','./lessons/grades-5-8/','Grade 8 · Unit 4 + Unit 5 ▶'],
-                 ['🌳','Grades 9–12','الصفوف 9 إلى 12','./lessons/grades-9-12/','قيد الإعداد']];
-  var stack = ['home'], pos = 0, shownOnce = false;
-
+  var FRAMES = { store:['🛍️ Activity Store','./hub/?view=store'],
+                 today:['🗓️ لوحة اليوم · Today Board','./hub/?view=today'] };
+  var LABELS = { '1':'Guides','2':'Noor','3':'Preparation','4':'Records',
+                 '5':'Record Files','6':'Writing','7':'Students' };
   var css = document.createElement('style');
-  css.id = 'ee-hub-css';
+  css.id = 'ee-frame-css';
   css.textContent =
-    '#ee-hub{position:fixed;inset:0;z-index:10004;overflow:auto;direction:rtl;' +
+    '#ee-frame{position:fixed;inset:0;z-index:10004;overflow:auto;direction:rtl;' +
     'background:linear-gradient(160deg,#fdf6e7,#eef5f6);padding:14px;font-family:inherit}' +
-    '#ee-hub .ee-hub-in{max-width:980px;margin:0 auto}' +
-    '#ee-hub .ee-hub-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}' +
-    '#ee-hub .ee-hub-nav button{background:#fff;border:2px solid #0e7c86;color:#12355b;' +
-    'border-radius:999px;padding:10px 20px;font-weight:900;font-size:16px;cursor:pointer;min-height:48px}' +
-    '#ee-hub .ee-hub-nav button:disabled{opacity:.4;cursor:default}' +
-    '#ee-hub .ee-hub-crumbs{color:#55707f;font-weight:700;font-size:15px;margin-bottom:14px}' +
-    '#ee-hub h1{color:#12355b !important;text-align:center;margin:10px 0 4px;font-size:clamp(26px,5vw,38px)}' +
-    '#ee-hub .ee-hub-sub{text-align:center;color:#55707f;margin:0 0 22px;font-size:16px}' +
-    '#ee-hub .ee-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}' +
-    '#ee-hub .ee-hub-card{background:#fff;border:1px solid #e0e9ed;border-top:7px solid var(--ee-c,#0e7c86);' +
-    'border-radius:24px;padding:26px 12px 20px;cursor:pointer;box-shadow:0 12px 28px rgba(18,53,91,.13);' +
-    'min-height:168px;color:#12355b;text-align:center;text-decoration:none;display:block}' +
-    '#ee-hub .ee-hub-card .ic{display:block;font-size:46px;line-height:1.1}' +
-    '#ee-hub .ee-hub-card b{display:block;font-size:20px;font-weight:900;margin-top:8px}' +
-    '#ee-hub .ee-hub-card small{display:block;color:#55707f;margin-top:4px;font-size:14px}' +
-    '#ee-hub iframe{width:100%;height:calc(100vh - 150px);min-height:560px;border:0;' +
+    '#ee-frame .ee-frame-in{max-width:980px;margin:0 auto}' +
+    '#ee-frame h1{color:#12355b !important;text-align:center;margin:10px 0 14px;font-size:clamp(24px,5vw,36px)}' +
+    '#ee-frame iframe{width:100%;height:calc(100vh - 170px);min-height:560px;border:0;' +
     'border-radius:20px;background:#eef3f7;box-shadow:0 12px 28px rgba(18,53,91,.13)}' +
-    '#ee-hub-btn{position:fixed;top:14px;inset-inline-start:14px;z-index:10001;' +
+    '#ee-frame .ee-frame-back{background:#fff;border:2px solid #0e7c86;color:#12355b;' +
+    'border-radius:999px;padding:10px 22px;font-weight:900;font-size:16px;cursor:pointer;min-height:48px}' +
+    '.ee-frame-btn{position:fixed;top:14px;z-index:10001;' +
     'background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:2px solid #f2b705;' +
     'border-radius:999px;padding:10px 18px;font-weight:900;font-size:15px;cursor:pointer;' +
-    'box-shadow:0 10px 24px rgba(18,53,91,.3);min-height:48px}';
+    'box-shadow:0 10px 24px rgba(18,53,91,.3);min-height:48px}' +
+    '#ee-btn-store{inset-inline-start:14px}' +
+    '#ee-btn-today{inset-inline-start:14px;top:72px}' +
+    '@media(max-width:640px){.ee-frame-btn{padding:8px 14px;font-size:14px}}';
   document.head.appendChild(css);
 
-  function group(id){ for (var i=0;i<GROUPS.length;i++) if (GROUPS[i].id===id) return GROUPS[i]; return null; }
-  function tileOf(view){
-    if (!view || view.indexOf('tile:')!==0) return null;
-    var t = view.slice(5);
-    for (var i=0;i<GROUPS.length;i++){ var g=GROUPS[i]; if(!g.tiles) continue;
-      for (var j=0;j<g.tiles.length;j++) if (g.tiles[j][0]===t) return {g:g,t:g.tiles[j]}; }
-    return null;
+  function closeFrame(){ var o=document.getElementById('ee-frame'); if(o)o.remove(); }
+  function openFrame(id){
+    var f=FRAMES[id]; if(!f)return;
+    closeFrame();
+    var o=document.createElement('div'); o.id='ee-frame';
+    o.setAttribute('role','dialog'); o.setAttribute('aria-label',f[0]);
+    o.innerHTML='<div class="ee-frame-in">' +
+      '<button type="button" class="ee-frame-back">→ رجوع للمنصة</button>' +
+      '<h1>'+f[0]+'</h1>' +
+      '<iframe loading="lazy" title="'+f[0]+'" src="'+f[1]+'"></iframe></div>';
+    o.querySelector('.ee-frame-back').onclick=closeFrame;
+    document.body.appendChild(o);
   }
-  function title(view){
-    if (view==='home') return 'الرئيسية';
-    if (view==='lessons') return 'Interactive Lessons';
-    var tv = tileOf(view); if (tv) return tv.t[2];
-    var g = group(view); return g ? g.ar : view;
-  }
-  function crumbs(){
-    var parts = [];
-    for (var i=0;i<=pos;i++) parts.push(title(stack[i]));
-    return parts.join(' ‹ ');
-  }
-
-  /* v38 natural path: a tile closes the grouped homepage and presses
-     the ORIGINAL fixed bottom navigation (strictly identified in
-     labelNav), so the section opens exactly where it always opens.
-     No embedded clones, no evaluation buttons, no guessing: if the
-     real nav cannot be identified, the teacher is told to tap the
-     original icon himself instead of landing somewhere wrong. */
-  function revealOriginal(t, label){
-    close();
-    var old = document.getElementById('ee-reveal-note'); if (old) old.remove();
-    var note = document.createElement('div'); note.id = 'ee-reveal-note';
+  function guide(n){
+    var old=document.getElementById('ee-guide-note'); if(old)old.remove();
+    var note=document.createElement('div'); note.id='ee-guide-note';
     note.setAttribute('role','status');
-    note.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;'+
+    note.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;'+
       'background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;'+
       'font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
-    note.innerHTML = 'اضغط أيقونة <b dir="ltr">' + t + ' · ' + label + '</b> في شريط التنقل الأصلي أسفل الشاشة لفتح القسم في مكانه الطبيعي ' +
+    note.innerHTML='اضغط أيقونة <b dir="ltr">'+n+' · '+(LABELS[n]||'')+'</b> في شريط التنقل الأصلي أسفل الشاشة لفتح القسم في مكانه الطبيعي ' +
       '<button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
-    note.querySelector('button').onclick = function(){ note.remove(); };
+    note.querySelector('button').onclick=function(){note.remove();};
     document.body.appendChild(note);
-    setTimeout(function(){ if (note.parentNode) note.remove(); }, 25000);
+    setTimeout(function(){if(note.parentNode)note.remove();},25000);
+    window.scrollTo({top:0});
   }
-  function openTile(t, label){
-    try { sessionStorage.setItem('ee:drawer', t); } catch (e) {}
-    close();
-    /* press the original nav exactly as the teacher would */
-    var d = document.querySelector('.ee-drawer[data-ee-nav-real="1"][data-ee-num="' + t + '"]');
-    if (d) { d.click(); window.scrollTo({top:0}); return; }
-    revealOriginal(t, label);
-  }
-  function render(){
-    var o = document.getElementById('ee-hub'); if (!o) return;
-    var view = stack[pos], g = group(view), body = '';
-
-    if (view === 'home') {
-      body = '<h1>أقسام المنصة</h1><p class="ee-hub-sub">اختر قسماً · <span dir="ltr">Choose a section</span></p>' +
-        '<div class="ee-hub-grid">' + GROUPS.map(function (x) {
-          return '<button type="button" class="ee-hub-card" data-ee-hub-go="' + x.id + '" style="--ee-c:' + x.c + '">' +
-            '<span class="ic">' + x.icon + '</span><b>' + x.ar + '</b><small dir="ltr">' + x.en + '</small></button>';
-        }).join('') + '</div>';
-    } else if (g && g.frame) {
-      body = '<h1>' + g.icon + ' ' + g.ar + '</h1><p class="ee-hub-sub" dir="ltr">' + g.en + '</p>' +
-        '<iframe loading="lazy" title="' + g.ar + '" src="' + g.frame + '"></iframe>';
-    } else if (view === 'lessons') {
-      body = '<h1>🎬 Interactive Lessons</h1><p class="ee-hub-sub">دروس ويب خفيفة تفاعلية — كل أربع صفوف في أيقونة</p>' +
-        '<div class="ee-hub-grid">' + LESSONS.map(function (l) {
-          return '<a class="ee-hub-card" href="' + l[3] + '" style="--ee-c:#0e7c86">' +
-            '<span class="ic">' + l[0] + '</span><b dir="ltr">' + l[1] + '</b><small>' + l[2] + ' · ' + l[4] + '</small></a>';
-        }).join('') + '</div>';
-    } else if (g) {
-      body = '<h1>' + g.icon + ' ' + g.ar + '</h1><p class="ee-hub-sub" dir="ltr">' + g.en + '</p>' +
-        '<div class="ee-hub-grid">' + g.tiles.map(function (t) {
-          return '<button type="button" class="ee-hub-card" data-ee-hub-tile="' + t[0] + '" style="--ee-c:' + g.c + '">' +
-            '<span class="ic">' + t[1] + '</span><b dir="ltr">' + (t[0].length===1 ? t[0] + ' · ' : '') + t[2] + '</b>' +
-            '<small>' + t[3] + '</small></button>';
-        }).join('') + '</div>';
-    }
-    o.innerHTML = '<div class="ee-hub-in">' +
-      '<div class="ee-hub-nav">' +
-      '<button type="button" data-ee-hub-back' + (pos<=0?' disabled':'') + '>→ رجوع</button>' +
-      '<button type="button" data-ee-hub-fwd' + (pos>=stack.length-1?' disabled':'') + '>تقدّم ←</button>' +
-      '<button type="button" data-ee-hub-home>⌂ رئيسية</button></div>' +
-      '<div class="ee-hub-crumbs">' + crumbs() + '</div>' + body + '</div>';
-    o.querySelector('[data-ee-hub-back]').onclick = function(){ if (pos>0){ pos--; render(); } };
-    o.querySelector('[data-ee-hub-fwd]').onclick = function(){ if (pos<stack.length-1){ pos++; render(); } };
-    o.querySelector('[data-ee-hub-home]').onclick = function(){ go('home'); };
-    o.querySelectorAll('[data-ee-hub-go]').forEach(function (b) {
-      b.onclick = function(){ go(b.getAttribute('data-ee-hub-go')); };
+  var acted=false;
+  function sync(){
+    var inside=!document.getElementById('gate') && document.body.classList.contains('ee-inside');
+    ['store','today'].forEach(function(id){
+      var b=document.getElementById('ee-btn-'+id);
+      if(!inside){ if(b)b.remove(); return; }
+      if(!b){
+        b=document.createElement('button'); b.type='button';
+        b.id='ee-btn-'+id; b.className='ee-frame-btn';
+        b.textContent=FRAMES[id][0];
+        b.onclick=function(){openFrame(id);};
+        document.body.appendChild(b);
+      }
     });
-    o.querySelectorAll('[data-ee-hub-tile]').forEach(function (b) {
-      b.onclick = function(){
-        var t = b.getAttribute('data-ee-hub-tile');
-        if (t === 'lessons') { go('lessons'); return; }
-        var label = b.querySelector('b') ? b.querySelector('b').textContent.replace(/^\d+ · /,'') : t;
-        openTile(t, label);
-      };
-    });
-    o.scrollTop = 0;
-  }
-  function go(view){
-    if (view === stack[pos]) { render(); return; }
-    stack = stack.slice(0, pos + 1); stack.push(view); pos++;
-    render();
-  }
-  function open(view){
-    if (!document.getElementById('ee-hub')) {
-      var o = document.createElement('div'); o.id = 'ee-hub';
-      o.setAttribute('role','dialog'); o.setAttribute('aria-label','أقسام منصة المعلمين');
-      document.body.appendChild(o);
-    }
-    if (view && view !== 'home') { stack = ['home', view]; pos = 1; }
-    else if (view === 'home') { stack = ['home']; pos = 0; }
-    render();
-  }
-  function close(){ var o = document.getElementById('ee-hub'); if (o) o.remove(); }
-  function homeBtn(){
-    var inside = !document.getElementById('gate') && document.body.classList.contains('ee-inside');
-    var b = document.getElementById('ee-hub-btn');
-    if (!inside) { if (b) b.remove(); close(); shownOnce = false; return; }
-    if (!b) {
-      b = document.createElement('button'); b.type = 'button'; b.id = 'ee-hub-btn';
-      b.textContent = '⌂ الرئيسية';
-      b.onclick = function(){ open('home'); };
-      document.body.appendChild(b);
-    }
-    /* first entry: after the welcome/mission sequence finishes,
-       the grouped homepage is what the teacher lands on */
-    if (!shownOnce && !document.getElementById('ee-seq')) {
-      var seqDone = false, target = '';
-      try {
-        seqDone = sessionStorage.getItem('ee:seq') === '1';
-        target = sessionStorage.getItem('ee:hubGroup') || '';
-        if (target) sessionStorage.removeItem('ee:hubGroup');
-      } catch (e) {}
-      if (seqDone) { shownOnce = true; open(target || 'home'); }
+    if(!inside){ closeFrame(); acted=false; return; }
+    /* after the welcome/mission/icons sequence, honour the choice:
+       store/today open their own frame; a numbered section guides
+       the teacher to its original icon — never pressed for him. */
+    if(!acted && !document.getElementById('ee-seq')){
+      var frame='',g='';
+      try{
+        frame=sessionStorage.getItem('ee:openFrame')||'';
+        g=sessionStorage.getItem('ee:guide')||'';
+        if(frame)sessionStorage.removeItem('ee:openFrame');
+        if(g)sessionStorage.removeItem('ee:guide');
+      }catch(e){}
+      if(frame){ acted=true; openFrame(frame); }
+      else if(g){ acted=true; guide(g); }
     }
   }
-  var t = false;
-  new MutationObserver(function () {
-    if (t) return; t = true;
-    requestAnimationFrame(function () { t = false; homeBtn(); });
-  }).observe(document.body, { childList: true, subtree: true });
-  homeBtn();
+  var t=false;
+  new MutationObserver(function(){
+    if(t)return; t=true;
+    requestAnimationFrame(function(){t=false;sync();});
+  }).observe(document.body,{childList:true,subtree:true});
+  sync();
 })();
