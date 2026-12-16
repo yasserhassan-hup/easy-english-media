@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v44 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v45 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -725,6 +725,13 @@
       if (lessons) lessons.style.setProperty('display','none','important');
       if (coverage) coverage.style.setProperty('display','none','important');
       if (prep) prep.style.display = 'none';
+    } else if (document.body.classList.contains('ee-other-view') ||
+               document.body.classList.contains('ee-prep-view') ||
+               document.body.classList.contains('ee-mismatch')) {
+      /* v45: do not fight the section view; home cards stay hidden */
+      if (lessons) lessons.style.setProperty('display','none','important');
+      if (coverage) coverage.style.setProperty('display','none','important');
+      if (prep) prep.style.display = 'none';
     } else {
       if (lessons) lessons.style.display = '';
       if (coverage) coverage.style.display = '';
@@ -760,7 +767,17 @@
     /* v40 audit: these home cards were re-created atop every section */
     'body.ee-other-view #ee-lessons,body.ee-other-view #ee-coverage,' +
     'body.ee-other-view .ee-greet,body.ee-other-view .ee-quote,body.ee-other-view .ee-tools-row,' +
-    'body.ee-prep-view .ee-greet,body.ee-prep-view .ee-quote,body.ee-prep-view .ee-tools-row{display:none !important}';
+    'body.ee-prep-view .ee-greet,body.ee-prep-view .ee-quote,body.ee-prep-view .ee-tools-row{display:none !important}' +
+    /* v45: chosen section != page underneath (e.g. Preparation tile
+       tapped while Teacher Library is still showing): hide the wrong
+       section and home cards entirely, whatever their structure.
+       Only our prep groups / chosen note stay visible. */
+    'body.ee-mismatch #ee-lessons,body.ee-mismatch #ee-coverage,' +
+    'body.ee-mismatch .ee-greet,body.ee-mismatch .ee-quote,body.ee-mismatch .ee-tools-row{display:none !important}' +
+    'body.ee-mismatch main>*:not(#ee-prep-groups):not(#ee-chosen-note){display:none !important}' +
+    '#ee-chosen-note{background:#fff;border:3px solid #f2b705;border-radius:24px;padding:26px 22px;margin:16px 0;text-align:center;direction:rtl;box-shadow:0 14px 32px rgba(18,53,91,.16)}' +
+    '#ee-chosen-note h3{margin:0 0 8px;color:#12355b;font-size:24px}' +
+    '#ee-chosen-note p{margin:0;color:#43586b;font-size:17px;line-height:1.9}';
   document.head.appendChild(css);
 
   var intent = ''; /* 'prep' | 'other' | 'home' from last navigation click */
@@ -809,6 +826,33 @@
       }
     }
     return '';
+  }
+  function headingSection() {
+    var sels = ['main h1', 'main h2'];
+    for (var s = 0; s < sels.length; s++) {
+      var heads = document.querySelectorAll(sels[s]);
+      for (var i = 0; i < heads.length; i++) {
+        var h = heads[i];
+        if (h.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,#ee-seq,.ee-search-ov,#ee-prep-groups,#ee-chosen-note')) continue;
+        var sec = sectionOf(h.textContent);
+        if (sec && sec !== 'x') return sec;
+        if (s === 0 && norm(h.textContent)) return '';
+      }
+    }
+    return '';
+  }
+  var SECTION_NAMES = {'1':'1 · Guides أدلة المعلم','2':'2 · Noor منصة نور',
+    '3':'3 · Preparation التحضير','4':'4 · Records رصد الدرجات',
+    '5':'5 · Record Files ملفات رصد جاهزة','6':'6 · Writing أنواع الكتابة',
+    '7':'7 · Students منصة الطالب'};
+  function chosenNote(main, chosen) {
+    var box = document.getElementById('ee-chosen-note');
+    if (!chosen) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement('section'); box.id = 'ee-chosen-note'; }
+    box.innerHTML = '<h3>' + (SECTION_NAMES[chosen] || chosen) + '</h3>' +
+      '<p>اضغط أيقونة <b dir="ltr">' + (SECTION_NAMES[chosen] || chosen) +
+      '</b> في شريط التنقل الأصلي أسفل الشاشة لفتح القسم في مكانه الطبيعي.</p>';
+    if (box.parentNode !== main) main.insertBefore(box, main.firstChild);
   }
   function drawerView() {
     var d = document.querySelector('.ee-drawer.ee-active');
@@ -874,6 +918,18 @@
         if (coverage) coverage.style.removeProperty('display');
         prep.style.display = '';
       }
+      /* v45 mismatch guard */
+      var chosen = window.__eeChosen || '';
+      var hsec = headingSection();
+      if (chosen && hsec === chosen) { window.__eeChosen = ''; chosen = ''; }
+      var mismatch = !!(chosen && hsec !== chosen);
+      document.body.classList.toggle('ee-mismatch', mismatch);
+      chosenNote(main, mismatch && chosen !== '3' ? chosen : '');
+      if (mismatch && chosen === '3') {
+        document.body.classList.add('ee-prep-view');
+        if (lessons) lessons.style.setProperty('display', 'none', 'important');
+        if (coverage) coverage.style.setProperty('display', 'none', 'important');
+      }
     } finally { applying = false; }
   }
 
@@ -881,6 +937,11 @@
     var el = e.target.closest && e.target.closest('button,a,[data-ee-go]');
     if (el && !el.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,.ee-search-ov')) {
       var go = el.getAttribute && el.getAttribute('data-ee-go');
+      var grp = el.getAttribute && el.getAttribute('data-ee-group');
+      if (grp && /^[1-7]$/.test(grp)) window.__eeChosen = grp;
+      if (el.id === 'ee-back-btn') window.__eeChosen = '';
+      if (el.classList && el.classList.contains('ee-drawer') && el.dataset.eeNum)
+        window.__eeChosen = el.dataset.eeNum;
       if (go) intent = (go === '3') ? 'prep' : 'other';
       else if (el.classList && el.classList.contains('ee-drawer') && el.dataset.eeNum) {
         intent = (el.dataset.eeNum === '3') ? 'prep' : 'other';
@@ -1096,6 +1157,7 @@
     o.querySelector('.ee-frame-back').focus();
   }
   function guide(n){
+    window.__eeChosen=String(n);
     var old=document.getElementById('ee-guide-note'); if(old)old.remove();
     var note=document.createElement('div'); note.id='ee-guide-note';
     note.setAttribute('role','status');
