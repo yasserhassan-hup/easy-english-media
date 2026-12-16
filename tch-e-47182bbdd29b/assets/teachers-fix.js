@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v45 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v46 — fast entry, original seven icons, no synthetic clicks — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -98,13 +98,19 @@
         var ctxText = (ctx.textContent || '').replace(/\s+/g, ' ').trim();
         if (ctxText.length < 300 && /تقييم|evaluation|rating|قيّم|قيم المنصة/i.test(ctxText)) return;
       }
+      /* v46: a set we already labelled on the home page stays the
+         original set even when a section view hides it */
+      var labelled = members.every(function (m) {
+        return m.el.classList.contains('ee-drawer') &&
+               m.el.dataset.eeNum === m.n;
+      });
       var r = parent.getBoundingClientRect();
-      if (!(r.height > 0 && r.width > 0)) return;
+      if (!labelled && !(r.height > 0 && r.width > 0)) return;
       var visible = members.every(function (m) {
         var b = m.el.getBoundingClientRect();
         return b.width >= 24 && b.height >= 24;
       });
-      if (!visible) return;
+      if (!visible && !labelled) return;
       var score = 0, node = parent;
       while (node && node !== document.body) {
         var pos = '';
@@ -129,7 +135,9 @@
     /* v44: strip our drawer labelling from anything NOT in the chosen
        original set, so a previously mislabelled Noor cannot survive */
     document.querySelectorAll('.ee-drawer').forEach(function (el) {
-      if (!chosen.has(el)) {
+      /* v46: no set found (numbers hidden/absent in this section):
+         keep existing labels so the original set stays identifiable */
+      if (set.length && !chosen.has(el)) {
         el.classList.remove('ee-drawer', 'ee-active');
         el.querySelectorAll('.ee-nav-icon,.ee-nav-label').forEach(function (x) { x.remove(); });
         delete el.dataset.ee; delete el.dataset.eeNum; delete el.dataset.eeNavReal;
@@ -320,7 +328,7 @@
     var old=document.getElementById('ee-guide-note');if(old)old.remove();
     var note=document.createElement('div');note.id='ee-guide-note';note.setAttribute('role','status');
     note.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
-    note.innerHTML='اضغط أيقونة <b dir="ltr">'+n+(sec?' · '+sec.t.split('·')[0].trim():'')+'</b> في شريط التنقل الأصلي أسفل الشاشة لفتح القسم في مكانه الطبيعي <button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
+    note.innerHTML='اضغط أيقونة <b dir="ltr">'+n+(sec?' · '+sec.t.split('·')[0].trim():'')+'</b> في شريط الأرقام أسفل الشاشة لفتح القسم في مكانه الطبيعي <button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
     note.querySelector('button').onclick=function(){note.remove();};
     document.body.appendChild(note);
     setTimeout(function(){if(note.parentNode)note.remove();},25000);
@@ -851,7 +859,7 @@
     if (!box) { box = document.createElement('section'); box.id = 'ee-chosen-note'; }
     box.innerHTML = '<h3>' + (SECTION_NAMES[chosen] || chosen) + '</h3>' +
       '<p>اضغط أيقونة <b dir="ltr">' + (SECTION_NAMES[chosen] || chosen) +
-      '</b> في شريط التنقل الأصلي أسفل الشاشة لفتح القسم في مكانه الطبيعي.</p>';
+      '</b> في شريط الأرقام أسفل الشاشة لفتح القسم في مكانه الطبيعي.</p>';
     if (box.parentNode !== main) main.insertBefore(box, main.firstChild);
   }
   function drawerView() {
@@ -1164,7 +1172,7 @@
     note.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;'+
       'background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;'+
       'font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
-    note.innerHTML='اضغط أيقونة <b dir="ltr">'+n+' · '+(LABELS[n]||'')+'</b> في شريط التنقل الأصلي أسفل الشاشة لفتح القسم في مكانه الطبيعي ' +
+    note.innerHTML='اضغط أيقونة <b dir="ltr">'+n+' · '+(LABELS[n]||'')+'</b> في شريط الأرقام أسفل الشاشة لفتح القسم في مكانه الطبيعي ' +
       '<button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
     note.querySelector('button').onclick=function(){note.remove();};
     document.body.appendChild(note);
@@ -1226,5 +1234,225 @@
     if(t)return; t=true;
     requestAnimationFrame(function(){t=false;sync();});
   }).observe(document.body,{childList:true,subtree:true});
+  sync();
+})();
+
+/* v46 persistent number bar — Yasser: the icons point to the right
+   number, but "الرقم غير موجود الا في صفحة الرئيسية" (the number
+   exists only on the home page). So the 1-7 bar must be present in
+   every section:
+   1) If the original numbered set is in the DOM (even hidden by a
+      section view), force-show it in place as a fixed bottom bar.
+      The teacher taps the original button himself — no synthetic
+      clicks, nothing moved, handlers untouched.
+   2) If it is absent from the section DOM, show our own clear
+      1-7 bar (same order and names) so the numbers are always
+      there; tapping one marks the chosen section and guides him.
+   Home cards stay hidden inside sections; back button unchanged. */
+(function () {
+  'use strict';
+  var LABELS = ['Guides','Noor','Preparation','Records','Record Files','Writing','Students'];
+  var ICONS = ['📘','🌙','✎','☰','🗂️','✒️','🎓'];
+  var COLORS = ['#12355b','#0e7c86','#e07b1f','#7b4fa6','#2e9e5b','#2696dc','#c9930a'];
+  var css = document.createElement('style');
+  css.id = 'ee-numbar-css';
+  css.textContent =
+    '.ee-orig-nav{position:fixed !important;left:0 !important;right:0 !important;' +
+    'bottom:0 !important;top:auto !important;z-index:10000 !important;' +
+    'display:flex !important;visibility:visible !important;opacity:1 !important;' +
+    'justify-content:center;align-items:stretch;gap:6px;flex-wrap:nowrap;' +
+    'direction:ltr;padding:8px 8px calc(8px + env(safe-area-inset-bottom));' +
+    'background:rgba(255,251,240,.97);border-top:3px solid #f2b705;' +
+    'box-shadow:0 -10px 28px rgba(18,53,91,.22);overflow-x:auto}' +
+    '.ee-orig-nav>*{visibility:visible !important;opacity:1 !important}' +
+    '.ee-nav-ancestor{display:contents !important}' +
+    '#ee-numbar{position:fixed;left:0;right:0;bottom:0;z-index:10000;display:flex;' +
+    'justify-content:center;align-items:stretch;gap:6px;direction:ltr;' +
+    'padding:8px 8px calc(8px + env(safe-area-inset-bottom));' +
+    'background:rgba(255,251,240,.97);border-top:3px solid #f2b705;' +
+    'box-shadow:0 -10px 28px rgba(18,53,91,.22);overflow-x:auto}' +
+    '#ee-numbar button{flex:1 1 0;min-width:52px;max-width:110px;min-height:58px;' +
+    'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;' +
+    'background:#fff;color:#12355b;border:1px solid #e0e9ed;' +
+    'border-top:5px solid var(--ee-c,#0e7c86);border-radius:14px 14px 6px 6px;' +
+    'font-family:inherit;font-weight:900;cursor:pointer;padding:6px 2px;' +
+    'box-shadow:0 6px 16px rgba(18,53,91,.12)}' +
+    '#ee-numbar button .ee-nb-ic{font-size:17px;line-height:1}' +
+    '#ee-numbar button .ee-nb-num{font-size:16px;line-height:1.1}' +
+    '#ee-numbar button .ee-nb-lab{font-size:10px;line-height:1.2;font-weight:700}' +
+    '#ee-numbar button.ee-active{background:linear-gradient(160deg,#12355b,#0e4a63);' +
+    'color:#fff;border-color:#f2b705;outline:3px solid #f2b705;outline-offset:1px}' +
+    '@media(max-width:640px){#ee-numbar button{min-width:44px;min-height:54px}' +
+    '#ee-numbar button .ee-nb-lab{font-size:9px}}' +
+    'body.ee-numbar-on main{padding-bottom:132px}' +
+    'body.ee-numbar-on .ee-fab{bottom:100px}' +
+    'body.ee-numbar-on .ee-top{bottom:100px}';
+  document.head.appendChild(css);
+
+  /* Strict finder: sibling set 1..7 in order, real buttons/links or
+     our labelled drawers, never evaluation/rating/dialog content. */
+  function findOriginal() {
+    var els = document.querySelectorAll('button,a,[role="button"]');
+    var byParent = new Map();
+    els.forEach(function (el) {
+      if (el.closest && el.closest('#ee-numbar,#ee-seq,.ee-search-ov,#ee-hub,' +
+          '#ee-prep-groups,#ee-lessons,#ee-coverage,#ee-frame,#ee-frame-bar')) return;
+      var t = (el.dataset && el.dataset.eeNum) || (el.textContent || '').trim();
+      if (!/^[1-7]$/.test(t)) return;
+      var kids = [].filter.call(el.children, function (c) {
+        return !c.classList.contains('ee-nav-icon') &&
+               !c.classList.contains('ee-nav-label');
+      });
+      if (kids.length) return;
+      var parent = el.parentElement;
+      if (!parent) return;
+      if (!byParent.has(parent)) byParent.set(parent, []);
+      byParent.get(parent).push({ el: el, n: t });
+    });
+    var best = null, bestScore = -1;
+    byParent.forEach(function (members, parent) {
+      if (members.length !== 7) return;
+      if (members.map(function (m) { return m.n; }).join('') !== '1234567') return;
+      if (parent.closest && parent.closest('[role="dialog"],[aria-modal="true"],' +
+          '[class*="eval"],[id*="eval"],[class*="rating"],[id*="rating"]')) return;
+      var ctx = parent.parentElement;
+      if (ctx) {
+        var ctxText = (ctx.textContent || '').replace(/\s+/g, ' ').trim();
+        if (ctxText.length < 300 &&
+            /تقييم|evaluation|rating|قيّم|قيم المنصة/i.test(ctxText)) return;
+      }
+      var score = 0;
+      if (members.every(function (m) {
+        return m.el.classList.contains('ee-drawer') &&
+               m.el.dataset.eeNum === m.n;
+      })) score += 100;
+      var node = parent;
+      while (node && node !== document.body) {
+        var pos = '';
+        try { pos = getComputedStyle(node).position; } catch (e) {}
+        if (pos === 'fixed' || pos === 'sticky') { score += 50; break; }
+        node = node.parentElement;
+      }
+      if (parent.closest && parent.closest('nav,footer,[role="navigation"]')) score += 30;
+      if (!parent.closest || !parent.closest('main')) score += 20;
+      if (score > bestScore) { bestScore = score; best = { parent: parent, members: members }; }
+    });
+    return best;
+  }
+
+  function forceShow(found) {
+    var parent = found.parent;
+    if (!parent.classList.contains('ee-orig-nav'))
+      parent.classList.add('ee-orig-nav');
+    parent.removeAttribute('hidden');
+    parent.style.setProperty('display', 'flex', 'important');
+    parent.style.setProperty('visibility', 'visible', 'important');
+    found.members.forEach(function (m) {
+      m.el.removeAttribute('hidden');
+      m.el.style.setProperty('visibility', 'visible', 'important');
+      m.el.style.setProperty('opacity', '1', 'important');
+    });
+    /* reveal hidden ancestors without disturbing layout */
+    var node = parent.parentElement;
+    while (node && node !== document.body) {
+      var cs = null;
+      try { cs = getComputedStyle(node); } catch (e) {}
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden') &&
+          !node.classList.contains('ee-nav-ancestor'))
+        node.classList.add('ee-nav-ancestor');
+      node = node.parentElement;
+    }
+  }
+
+  function guide(n) {
+    window.__eeChosen = String(n);
+    try { sessionStorage.setItem('ee:drawer', String(n)); } catch (e) {}
+    var old = document.getElementById('ee-guide-note');
+    if (old) old.remove();
+    var note = document.createElement('div');
+    note.id = 'ee-guide-note';
+    note.setAttribute('role', 'status');
+    note.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);' +
+      'z-index:10005;background:#12355b;color:#fff;border:2px solid #f2b705;' +
+      'border-radius:16px;padding:14px 18px;font-weight:800;font-size:16px;' +
+      'box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);' +
+      'text-align:center;direction:rtl';
+    note.innerHTML = 'اخترت قسم <b dir="ltr">' + n + ' · ' + LABELS[n - 1] +
+      '</b> — اضغط «رجوع للأقسام» أعلى الصفحة ثم أيقونة القسم، ' +
+      'أو الرقم نفسه في شريط الأرقام أسفل الشاشة عند ظهوره ' +
+      '<button type="button" style="margin-inline-start:10px;background:#f2b705;' +
+      'border:0;border-radius:999px;padding:6px 16px;font-weight:900;' +
+      'cursor:pointer">حاضر</button>';
+    note.querySelector('button').onclick = function () { note.remove(); };
+    document.body.appendChild(note);
+    setTimeout(function () { if (note.parentNode) note.remove(); }, 25000);
+  }
+
+  function fallbackBar() {
+    var bar = document.getElementById('ee-numbar');
+    if (bar) return bar;
+    bar = document.createElement('nav');
+    bar.id = 'ee-numbar';
+    bar.setAttribute('aria-label', 'أقسام المنصة 1 إلى 7 · Platform sections 1 to 7');
+    for (var i = 1; i <= 7; i++) {
+      (function (n) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.eeNum = String(n);
+        b.style.setProperty('--ee-c', COLORS[n - 1]);
+        b.setAttribute('aria-label', n + ' ' + LABELS[n - 1]);
+        b.innerHTML = '<span class="ee-nb-ic" aria-hidden="true">' + ICONS[n - 1] +
+          '</span><span class="ee-nb-num">' + n + '</span>' +
+          '<span class="ee-nb-lab">' + LABELS[n - 1] + '</span>';
+        b.onclick = function () {
+          bar.querySelectorAll('button').forEach(function (x) {
+            x.classList.toggle('ee-active', x === b);
+          });
+          guide(n);
+        };
+        bar.appendChild(b);
+      })(i);
+    }
+    document.body.appendChild(bar);
+    return bar;
+  }
+
+  function sync() {
+    var inside = !document.getElementById('gate') &&
+      document.body.classList.contains('ee-inside') &&
+      !document.getElementById('ee-seq') &&
+      !document.getElementById('ee-frame');
+    var bar = document.getElementById('ee-numbar');
+    if (!inside) {
+      if (bar) bar.style.display = 'none';
+      document.body.classList.remove('ee-numbar-on');
+      return;
+    }
+    var found = findOriginal();
+    if (found) {
+      forceShow(found);
+      if (bar) bar.style.display = 'none';
+    } else {
+      bar = fallbackBar();
+      bar.style.display = 'flex';
+      var active = '';
+      try { active = sessionStorage.getItem('ee:drawer') || ''; } catch (e) {}
+      bar.querySelectorAll('button').forEach(function (x) {
+        x.classList.toggle('ee-active', x.dataset.eeNum === active);
+      });
+    }
+    document.body.classList.add('ee-numbar-on');
+  }
+
+  var t = false;
+  function queue() {
+    if (t) return; t = true;
+    requestAnimationFrame(function () { t = false; sync(); });
+  }
+  new MutationObserver(queue).observe(document.body,
+    { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('click', function () {
+    setTimeout(sync, 80); setTimeout(sync, 400);
+  }, true);
   sync();
 })();
