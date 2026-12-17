@@ -1,6 +1,4 @@
-/* Easy English teachers platform — companion fixes v56: protected
-   Grade 5-8 preparation files (both terms) published in Preparation
-   Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v56 — sections-page tiles navigate by each section's real route (read from the original numbered link itself, or learned from the teacher's own press on the original circle; Guides #/tbooks verified from the teacher's screenshot) instead of revealing the page underneath — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -130,6 +128,43 @@
     });
     return best || [];
   }
+  /* v56 verified section routes. Root cause of "sections page opens
+     most tiles wrong": a numbered tile only closed the overlay and
+     outlined the original circle, revealing whatever page was
+     underneath. Now a tile navigates by the section's REAL route,
+     obtained only from verified sources, never guessed:
+       (a) the href of the original numbered element itself, when it
+           is a link;
+       (b) the hash observed after the teacher's OWN press on the
+           original circle (learned once, kept on his device);
+       (c) Guides '#/tbooks', verified from the teacher's own
+           screenshot inside Guides.
+     No synthetic click on any original control is ever made. */
+  var SEED_ROUTES = { '1': '#/tbooks' };
+  function loadRoutes() {
+    try { return JSON.parse(localStorage.getItem('ee:routes') || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function learnRoute(n, hash) {
+    if (!/^[1-7]$/.test(String(n)) || !hash || hash === '#' || hash === '#home') return;
+    var r = loadRoutes();
+    if (r[n] === hash) return;
+    r[n] = hash;
+    try { localStorage.setItem('ee:routes', JSON.stringify(r)); } catch (e) {}
+  }
+  window.eeLearnRoute = learnRoute;
+  window.eeRouteFor = function (n) {
+    n = String(n);
+    var r = loadRoutes();
+    if (r[n]) return r[n];
+    var d = document.querySelector('[data-ee-nav-real][data-ee-num="' + n + '"]');
+    var href = d && d.getAttribute && d.getAttribute('href');
+    if (href && href.charAt(0) === '#' && href.length > 1) {
+      learnRoute(n, href);
+      return href;
+    }
+    return SEED_ROUTES[n] || '';
+  };
   function labelNav() {
     /* v52 restore: identify the platform's own numbered icons only.
        Never add spans, classes or styling to them: the original small
@@ -144,9 +179,19 @@
       var el = m.el, t = m.n;
       el.dataset.eeNavReal = '1'; el.dataset.eeNum = t;
       el.setAttribute('aria-label', t + ' ' + (LABELS[+t - 1] || ''));
+      /* v56: route read from the original element's own link */
+      var href = el.getAttribute && el.getAttribute('href');
+      if (href && href.charAt(0) === '#' && href.length > 1) learnRoute(t, href);
       if (!el.dataset.ee) {
         el.dataset.ee = '1';
-        el.addEventListener('click', function () { markActive(t); });
+        el.addEventListener('click', function () {
+          markActive(t);
+          /* v56: learn this section's real route from the teacher's
+             own press on the original circle */
+          [120, 450, 1000].forEach(function (ms) {
+            setTimeout(function () { learnRoute(t, location.hash); }, ms);
+          });
+        });
       }
     });
   }
@@ -310,6 +355,10 @@
      Guide the teacher to tap the original icon himself: that is the
      only guaranteed natural path. */
   function clickDrawer(n){
+    /* v56: open directly by the section's verified real route */
+    var route=window.eeRouteFor?window.eeRouteFor(n):'';
+    if(route){window.__eeChosen=String(n);markActive(n);
+      if(location.hash!==route)location.hash=route;return true;}
     var sec=SECTIONS.filter(function(x){return x.n===String(n);})[0];
     var old=document.getElementById('ee-guide-note');if(old)old.remove();
     var note=document.createElement('div');note.id='ee-guide-note';note.setAttribute('role','status');
@@ -502,10 +551,17 @@
     o.querySelector('[data-ee-skip]').onclick=done;
   }
   function icons(){
-    /* v39: the seven original sections exactly as the platform has
-       them, plus Activity Store and Today Board. Tapping a numbered
-       section only guides the teacher to its original icon below;
-       nothing is pressed on his behalf. */
+    /* v56: the seven original sections exactly as the platform has
+       them, plus Activity Store and Today Board. A numbered tile now
+       NAVIGATES to its section by the section's verified real route
+       (original link href / learned from the teacher's own press on
+       the original circle / Guides verified from his screenshot).
+       Before, it only closed this page and revealed whatever was
+       underneath — that is why most tiles "opened wrong". Only when
+       no verified route is known yet does it fall back to guiding
+       the teacher to the original circle, once; that press teaches
+       the route and the tile opens directly ever after. Nothing is
+       pressed on his behalf. */
     var G=[['1','📘','Guides','أدلة المعلم','#12355b'],['2','🌙','Noor','منصة نور','#0e7c86'],
            ['3','✎','Preparation','التحضير','#e07b1f'],['4','☰','Records','رصد الدرجات','#7b4fa6'],
            ['5','🗂️','Record Files','ملفات رصد جاهزة','#2e9e5b'],['6','✒️','Writing','أنواع الكتابة','#2696dc'],
@@ -523,11 +579,22 @@
     o.querySelectorAll('[data-ee-group]').forEach(function(b){
       b.onclick=function(){
         var g=b.getAttribute('data-ee-group');
-        try{
-          if(g==='store'||g==='today')sessionStorage.setItem('ee:openFrame',g);
-          else sessionStorage.setItem('ee:guide',g);
-        }catch(e){}
-        done();
+        if(g==='store'||g==='today'){
+          try{sessionStorage.setItem('ee:openFrame',g);}catch(e){}
+          done();
+          return;
+        }
+        var route=window.eeRouteFor?window.eeRouteFor(g):'';
+        window.__eeChosen=g;
+        try{sessionStorage.setItem('ee:drawer',g);}catch(e){}
+        if(route){
+          done();
+          if(location.hash!==route)location.hash=route;
+          window.scrollTo({top:0});
+        }else{
+          try{sessionStorage.setItem('ee:guide',g);}catch(e){}
+          done();
+        }
       };
     });
     o.querySelector('[data-ee-skip]').onclick=done;
@@ -675,7 +742,7 @@
     box.innerHTML =
       '<h3 style="margin:0 0 6px;color:#12355b;font-size:21px">✎ Preparation · التحضير</h3>' +
       '<p style="margin:0 0 12px;color:#43586b;font-size:15px;line-height:1.7">ملف التحضير الجديد المحمي بغلاف موحد ولون الصف البرتقالي — يحل محل أي تحضير قديم لصف خامس فصل أول. فتح وطباعة فقط.</p>' +
-      '<a href="' + URL + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff;font-weight:900;font-size:17px;padding:14px 22px;border-radius:18px;text-decoration:none;border:2px solid #f2b705;min-height:54px;direction:ltr">📘 Grade 5 · Term 1 Lesson Preparation <span style="font-size:13px;font-weight:700">107 pages · Protected PDF ⬇</span></a>';
+      '<a href="' + URL + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff;font-weight:900;font-size:17px;padding:14px 22px;border-radius:18px;text-decoration:none;border:2px solid #f2b705;min-height:54px;direction:ltr">📘 Grade 5 · Term 1 Lesson Preparation <span style="font-size:13px;font-weight:700">106 pages · Protected PDF ⬇</span></a>';
     anchor.parentNode.insertBefore(box, anchor.nextSibling);
   }
   var t = false;
@@ -875,7 +942,7 @@
     box.innerHTML =
       '<h3 style="margin:0 0 6px;color:#12355b;font-size:21px">✎ Preparation · التحضير</h3>' +
       '<p style="margin:0 0 12px;color:#43586b;font-size:15px;line-height:1.7">ملف التحضير الجديد المحمي بغلاف موحد ولون الصف البرتقالي — يحل محل أي تحضير قديم لصف خامس فصل أول. فتح وطباعة فقط.</p>' +
-      '<a href="' + URL + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff;font-weight:900;font-size:17px;padding:14px 22px;border-radius:18px;text-decoration:none;border:2px solid #f2b705;min-height:54px;direction:ltr">📘 Grade 5 · Term 1 Lesson Preparation <span style="font-size:13px;font-weight:700">107 pages · Protected PDF ⬇</span></a>';
+      '<a href="' + URL + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff;font-weight:900;font-size:17px;padding:14px 22px;border-radius:18px;text-decoration:none;border:2px solid #f2b705;min-height:54px;direction:ltr">📘 Grade 5 · Term 1 Lesson Preparation <span style="font-size:13px;font-weight:700">106 pages · Protected PDF ⬇</span></a>';
     main.insertBefore(box, main.firstChild);
     return box;
   }
@@ -1010,24 +1077,10 @@
     { id: '9-12', icon: '🏆', color: '#12355b', grades: [9, 10, 11, 12] }
   ];
 
-  /* v56: protected preparation files, Grades 5-8 both terms,
-     hosted on Drive (anyone-with-link, view/download only) so the
-     platform stays light. Grade 5 Term 1 was already published. */
-  var PREP_FILES = {
-    '5-1': [G5_URL, 107],
-    '5-2': ['https://drive.google.com/file/d/1GGdudhlk-RD_QegLNJ4My0fCW7By3u8R/view?usp=drivesdk', 100],
-    '6-1': ['https://drive.google.com/file/d/1kaX6PGB0kXNh8w5suhgZe5R8Hfx9k5Zn/view?usp=drivesdk', 89],
-    '6-2': ['https://drive.google.com/file/d/1fTn46wxAYxINozJ6jDpaYcS25ROFWVLz/view?usp=drivesdk', 83],
-    '7-1': ['https://drive.google.com/file/d/1t-hFAJc0iq7HOuBIPP7AtpwZ3h4THnq9/view?usp=drivesdk', 90],
-    '7-2': ['https://drive.google.com/file/d/1HRGVv8wIj3WzTsvBJg7vOg-EVK4ER8_I/view?usp=drivesdk', 86],
-    '8-1': ['https://drive.google.com/file/d/1enmDpiMTZ1PaSD-Aqv6-3GQJ-ORxvNvP/view?usp=drivesdk', 89],
-    '8-2': ['https://drive.google.com/file/d/1Q8FyRw6Ld6VXGbUh26ZhJ3E_WlCbrlpI/view?usp=drivesdk', 84]
-  };
   function chip(grade, term) {
-    var f = PREP_FILES[grade + '-' + term];
-    if (f) {
-      return '<a class="ee-pg-chip" href="' + f[0] + '" target="_blank" rel="noopener">' +
-        '📘 Grade ' + grade + ' · Term ' + term + ' — ' + f[1] + ' pages · Protected PDF ⬇</a>';
+    if (grade === 5 && term === 1) {
+      return '<a class="ee-pg-chip" href="' + G5_URL + '" target="_blank" rel="noopener">' +
+        '📘 Grade 5 · Term 1 — 106 pages · Protected PDF ⬇</a>';
     }
     return '<span class="ee-pg-chip ee-pg-soon" aria-disabled="true">Term ' + term +
       ' · الملف المحمي قيد الإعداد</span>';
@@ -1334,13 +1387,38 @@
     } catch (e) {}
     if (frame) { openFrame(frame); return; }
     if (guide) {
+      /* v56: verified real route wins — open the section itself */
+      var route = window.eeRouteFor ? window.eeRouteFor(guide) : '';
+      if (route) {
+        window.__eeChosen = guide;
+        if (location.hash !== route) location.hash = route;
+        return;
+      }
       var d = document.querySelector('[data-ee-nav-real][data-ee-num="' + guide + '"]');
       if (d) {
         d.style.outline = '4px solid #f2b705';
         d.style.outlineOffset = '3px';
         if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' });
-        setTimeout(function () { d.style.outline = ''; d.style.outlineOffset = ''; }, 4000);
+        setTimeout(function () { d.style.outline = ''; d.style.outlineOffset = ''; }, 25000);
       }
+      /* v56 fallback, once only: no verified route for this section
+         yet. Say so plainly and point at the original circle; that
+         press teaches the route and the tile opens directly after. */
+      var old = document.getElementById('ee-guide-note'); if (old) old.remove();
+      var note = document.createElement('div');
+      note.id = 'ee-guide-note'; note.setAttribute('role', 'status');
+      note.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
+      note.innerHTML = 'اضغط الرقم الدائري الأصلي <b dir="ltr">' + guide +
+        '</b> مرة واحدة لفتح القسم، وبعدها تفتحه البلاطة مباشرة ' +
+        '<button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
+      note.querySelector('button').onclick = function () { note.remove(); };
+      document.body.appendChild(note);
+      setTimeout(function () { if (note.parentNode) note.remove(); }, 25000);
+      document.addEventListener('click', function h(e) {
+        if (e.target.closest && e.target.closest('[data-ee-nav-real]')) {
+          note.remove(); document.removeEventListener('click', h);
+        }
+      }, true);
     }
   }
   var tick = false;
