@@ -11,7 +11,9 @@
   function route() {
     var m = (location.hash || '').match(/^#\/g(1[0-2]|[1-9])(a|b|s1|s2)$/);
     if (!m) return null;
-    return { g: +m[1], term: (m[2] === 'a' || m[2] === 's1') ? 1 : 2 };
+    var term = (m[2] === 'a' || m[2] === 's1') ? 1 : 2;
+    if (+m[1] === 9 && m[2] === 'b') term = 1; /* grade 9: #/g9b is the 9A (Semester One) route */
+    return { g: +m[1], term: term };
   }
 
   var CSS = [
