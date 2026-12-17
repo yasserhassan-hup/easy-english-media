@@ -1,4 +1,6 @@
-/* Easy English teachers platform — companion fixes v56 — sections-page tiles navigate by each section's real route (read from the original numbered link itself, or learned from the teacher's own press on the original circle; Guides #/tbooks verified from the teacher's screenshot) instead of revealing the page underneath — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v57: sections-page tiles navigate by each section's verified real route; v56: protected
+   Grade 5-8 preparation files (both terms) published in Preparation
+   Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -742,7 +744,7 @@
     box.innerHTML =
       '<h3 style="margin:0 0 6px;color:#12355b;font-size:21px">✎ Preparation · التحضير</h3>' +
       '<p style="margin:0 0 12px;color:#43586b;font-size:15px;line-height:1.7">ملف التحضير الجديد المحمي بغلاف موحد ولون الصف البرتقالي — يحل محل أي تحضير قديم لصف خامس فصل أول. فتح وطباعة فقط.</p>' +
-      '<a href="' + URL + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff;font-weight:900;font-size:17px;padding:14px 22px;border-radius:18px;text-decoration:none;border:2px solid #f2b705;min-height:54px;direction:ltr">📘 Grade 5 · Term 1 Lesson Preparation <span style="font-size:13px;font-weight:700">106 pages · Protected PDF ⬇</span></a>';
+      '<a href="' + URL + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff;font-weight:900;font-size:17px;padding:14px 22px;border-radius:18px;text-decoration:none;border:2px solid #f2b705;min-height:54px;direction:ltr">📘 Grade 5 · Term 1 Lesson Preparation <span style="font-size:13px;font-weight:700">107 pages · Protected PDF ⬇</span></a>';
     anchor.parentNode.insertBefore(box, anchor.nextSibling);
   }
   var t = false;
@@ -942,7 +944,7 @@
     box.innerHTML =
       '<h3 style="margin:0 0 6px;color:#12355b;font-size:21px">✎ Preparation · التحضير</h3>' +
       '<p style="margin:0 0 12px;color:#43586b;font-size:15px;line-height:1.7">ملف التحضير الجديد المحمي بغلاف موحد ولون الصف البرتقالي — يحل محل أي تحضير قديم لصف خامس فصل أول. فتح وطباعة فقط.</p>' +
-      '<a href="' + URL + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff;font-weight:900;font-size:17px;padding:14px 22px;border-radius:18px;text-decoration:none;border:2px solid #f2b705;min-height:54px;direction:ltr">📘 Grade 5 · Term 1 Lesson Preparation <span style="font-size:13px;font-weight:700">106 pages · Protected PDF ⬇</span></a>';
+      '<a href="' + URL + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#e07b1f,#c45f0e);color:#fff;font-weight:900;font-size:17px;padding:14px 22px;border-radius:18px;text-decoration:none;border:2px solid #f2b705;min-height:54px;direction:ltr">📘 Grade 5 · Term 1 Lesson Preparation <span style="font-size:13px;font-weight:700">107 pages · Protected PDF ⬇</span></a>';
     main.insertBefore(box, main.firstChild);
     return box;
   }
@@ -1077,10 +1079,24 @@
     { id: '9-12', icon: '🏆', color: '#12355b', grades: [9, 10, 11, 12] }
   ];
 
+  /* v56: protected preparation files, Grades 5-8 both terms,
+     hosted on Drive (anyone-with-link, view/download only) so the
+     platform stays light. Grade 5 Term 1 was already published. */
+  var PREP_FILES = {
+    '5-1': [G5_URL, 107],
+    '5-2': ['https://drive.google.com/file/d/1GGdudhlk-RD_QegLNJ4My0fCW7By3u8R/view?usp=drivesdk', 100],
+    '6-1': ['https://drive.google.com/file/d/1kaX6PGB0kXNh8w5suhgZe5R8Hfx9k5Zn/view?usp=drivesdk', 89],
+    '6-2': ['https://drive.google.com/file/d/1fTn46wxAYxINozJ6jDpaYcS25ROFWVLz/view?usp=drivesdk', 83],
+    '7-1': ['https://drive.google.com/file/d/1t-hFAJc0iq7HOuBIPP7AtpwZ3h4THnq9/view?usp=drivesdk', 90],
+    '7-2': ['https://drive.google.com/file/d/1HRGVv8wIj3WzTsvBJg7vOg-EVK4ER8_I/view?usp=drivesdk', 86],
+    '8-1': ['https://drive.google.com/file/d/1enmDpiMTZ1PaSD-Aqv6-3GQJ-ORxvNvP/view?usp=drivesdk', 89],
+    '8-2': ['https://drive.google.com/file/d/1Q8FyRw6Ld6VXGbUh26ZhJ3E_WlCbrlpI/view?usp=drivesdk', 84]
+  };
   function chip(grade, term) {
-    if (grade === 5 && term === 1) {
-      return '<a class="ee-pg-chip" href="' + G5_URL + '" target="_blank" rel="noopener">' +
-        '📘 Grade 5 · Term 1 — 106 pages · Protected PDF ⬇</a>';
+    var f = PREP_FILES[grade + '-' + term];
+    if (f) {
+      return '<a class="ee-pg-chip" href="' + f[0] + '" target="_blank" rel="noopener">' +
+        '📘 Grade ' + grade + ' · Term ' + term + ' — ' + f[1] + ' pages · Protected PDF ⬇</a>';
     }
     return '<span class="ee-pg-chip ee-pg-soon" aria-disabled="true">Term ' + term +
       ' · الملف المحمي قيد الإعداد</span>';
