@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v57: sections-page tiles navigate by each section's verified real route; v56: protected
+/* Easy English teachers platform — companion fixes v58: back/forward enabled and one step at a time; v57: sections-page tiles navigate by each section's verified real route; v56: protected
    Grade 5-8 preparation files (both terms) published in Preparation
    Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
@@ -1208,43 +1208,160 @@
     today: ['لوحة اليوم · Today Board', hubUrl('today')]
   };
 
-  /* v55 own visited-page stack: record each distinct route the
-     teacher actually visits inside the platform; back/forward move
-     exactly one step in that stack, so back reaches home only when
-     home really was the previous page. */
-  var navStack = [], navIdx = -1, navTimer = null;
-  function navKey() { return location.hash || '#home'; }
-  function navButtons() {
-    var b = document.querySelector('[data-ee-tool="back"]');
-    var f = document.querySelector('[data-ee-tool="forward"]');
-    if (b) { b.disabled = navIdx <= 0; b.style.opacity = navIdx <= 0 ? '.45' : '1'; }
-    if (f) { f.disabled = navIdx >= navStack.length - 1;
-      f.style.opacity = navIdx >= navStack.length - 1 ? '.45' : '1'; }
+  /* v58: back/forward fixed. Root cause of "buttons disabled, or
+     back jumps straight to the first page": the v55 stack was keyed
+     ONLY on location.hash, but several sections open without the
+     hash changing (or with it reset), so those visits were never
+     recorded — the stack held only home (+ maybe one route), leaving
+     back disabled or jumping straight home. The stack now records
+     each visited PAGE by its real identity: hash + section number
+     read from the page heading (same ordered classifier as v44) or
+     home / page title. Back/forward move exactly one entry and open
+     it by its verified route (its own hash, or the route learned
+     from the teacher's own press on the original circle); with no
+     verified route they guide to the original circle instead of
+     opening the wrong place. No synthetic click is ever made. */
+  var NAV_SECTION_RE = [
+    ['5', /record files|ملفات رصد|ملفات الرصد|سجلات جاهزة/],
+    ['2', /\bnoor\b|منصة نور|نور/],
+    ['3', /preparation|مكتبة التحاضير|التحاضير|التحضير/],
+    ['4', /records|رصد الدرجات|الرصد|رصد/],
+    ['6', /writing|أنواع الكتابة|الكتابة/],
+    ['7', /students|student platform|منصة الطالب|الطلاب|طالب/],
+    ['1', /guides|teacher guide|أدلة المعلم|الأدلة|أدلة|teacher library|مكتبة المعلم|library|مكتبة|sources and tools|المصادر والأدوات|مصادر/]
+  ];
+  var NAV_HOME_RE = /أهلاً بك|welcome, mr|easy english teachers|منصة المعلمين الرئيسية/;
+  var NAV_OURS = '#ee-store-links,#ee-lessons,#ee-coverage,#ee-g5-prep,' +
+    '#ee-prep-groups,#ee-chosen-note,#ee-nav-tools,#ee-seq,.ee-search-ov';
+  function navNorm(x) { return (x || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function navSectionOf(t) {
+    t = navNorm(t);
+    if (!t) return '';
+    for (var i = 0; i < NAV_SECTION_RE.length; i++)
+      if (NAV_SECTION_RE[i][1].test(t)) return NAV_SECTION_RE[i][0];
+    return '';
   }
-  function navRecord() {
-    if (document.getElementById('gate') || document.getElementById('ee-seq')) return;
-    if (!document.body.classList.contains('ee-inside')) return;
-    var key = navKey();
-    if (navIdx === -1 && key !== '#home') { navStack.push('#home'); navIdx = 0; }
-    if (navStack[navIdx] === key) { navButtons(); return; }
-    if (navStack[navIdx - 1] === key) navIdx--;
-    else if (navStack[navIdx + 1] === key) navIdx++;
-    else { navStack = navStack.slice(0, navIdx + 1); navStack.push(key); navIdx++; }
+  function pageIdentity() {
+    var main = document.querySelector('main');
+    if (!main) return null;
+    var hash = location.hash || '';
+    var sec = '', title = '', home = false;
+    if (main.querySelector('.ee-welcome,.ee-greet')) home = true;
+    var sels = ['h1', 'h2'];
+    for (var q = 0; q < sels.length && !sec && !title; q++) {
+      var heads = main.querySelectorAll(sels[q]);
+      for (var i = 0; i < heads.length; i++) {
+        if (heads[i].closest(NAV_OURS)) continue;
+        var t = navNorm(heads[i].textContent);
+        if (!t) continue;
+        sec = navSectionOf(t);
+        if (NAV_HOME_RE.test(t)) home = true;
+        title = t.slice(0, 80);
+        break;
+      }
+    }
+    if (home && !sec) sec = 'home';
+    var key = hash + '|' + (sec || ('page:' + title));
+    return { k: key, h: hash, s: sec, t: title };
+  }
+  var navStack = [], navIdx = -1, navTimer = null, navPending = '';
+  var navGoingUntil = 0, navTargetKey = '';
+  function navButtons() {
+    document.querySelectorAll('[data-ee-tool="back"]').forEach(function (b) {
+      b.disabled = navIdx <= 0;
+      b.style.opacity = navIdx <= 0 ? '.45' : '1';
+      b.style.pointerEvents = 'auto';
+    });
+    document.querySelectorAll('[data-ee-tool="forward"]').forEach(function (f) {
+      var off = navIdx >= navStack.length - 1;
+      f.disabled = off;
+      f.style.opacity = off ? '.45' : '1';
+      f.style.pointerEvents = 'auto';
+    });
+  }
+  function navCommit(id) {
+    if (navIdx === -1 && id.s !== 'home')
+      { navStack.push({ k: '|home', h: '', s: 'home', t: '' }); navIdx = 0; }
+    if (navStack[navIdx] && navStack[navIdx].k === id.k) { navButtons(); return; }
+    if (navStack[navIdx - 1] && navStack[navIdx - 1].k === id.k) navIdx--;
+    else if (navStack[navIdx + 1] && navStack[navIdx + 1].k === id.k) navIdx++;
+    else { navStack = navStack.slice(0, navIdx + 1); navStack.push(id); navIdx++; }
     if (navStack.length > 60) { navStack.shift(); navIdx--; }
     navButtons();
   }
+  function navRecord() {
+    navTimer = null;
+    if (document.getElementById('gate') || document.getElementById('ee-seq')) return;
+    if (!document.body.classList.contains('ee-inside')) return;
+    if (document.body.classList.contains('ee-mismatch')) { navSchedule(); return; }
+    var id = pageIdentity();
+    if (!id) return;
+    /* confirm the same identity twice, 180ms apart, so a transient
+       heading mid-render never becomes a stack entry */
+    if (id.k !== navPending) { navPending = id.k; navSchedule(); return; }
+    if (Date.now() < navGoingUntil && id.k !== navTargetKey) { navSchedule(); return; }
+    navGoingUntil = 0; navTargetKey = '';
+    navCommit(id);
+  }
   function navSchedule() {
-    clearTimeout(navTimer);
-    navTimer = setTimeout(navRecord, 250);
+    if (navTimer) return; /* never starve the timer by resetting it */
+    navTimer = setTimeout(navRecord, 180);
+  }
+  function navNote(sec) {
+    var old = document.getElementById('ee-nav-note'); if (old) old.remove();
+    var names = { '1': '1 · Guides', '2': '2 · Noor', '3': '3 · Preparation',
+      '4': '4 · Records', '5': '5 · Record Files', '6': '6 · Writing',
+      '7': '7 · Students' };
+    var note = document.createElement('div');
+    note.id = 'ee-nav-note'; note.setAttribute('role', 'status');
+    note.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
+    note.innerHTML = 'اضغط الرقم الدائري الأصلي <b dir="ltr">' +
+      (names[sec] || sec) + '</b> مرة واحدة لفتح القسم، وبعدها يشتغل ' +
+      'رجوع وأمام عليه مباشرة ' +
+      '<button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
+    note.querySelector('button').onclick = function () { note.remove(); };
+    document.body.appendChild(note);
+    setTimeout(function () { if (note.parentNode) note.remove(); }, 12000);
   }
   function navGo(delta) {
     var next = navIdx + delta;
     if (next < 0 || next >= navStack.length) { navButtons(); return; }
+    var target = navStack[next];
+    var before = pageIdentity();
+    var route = '';
+    if (target.s === 'home') route = '';
+    else {
+      /* the section's verified route wins over a recorded hash that
+         belonged to the previous page (hashless section changes) */
+      var verified = (target.s && window.eeRouteFor) ?
+        window.eeRouteFor(target.s) : '';
+      if (verified && (!target.h || target.h.indexOf(verified) !== 0))
+        route = verified;
+      else if (target.h && target.h !== '#home') route = target.h;
+      else route = verified;
+    }
+    if (target.s !== 'home' && !route) { navNote(target.s); navButtons(); return; }
+    var prevIdx = navIdx;
     navIdx = next;
-    var key = navStack[navIdx];
-    if (key !== navKey()) location.hash = (key === '#home' ? '' : key);
+    navTargetKey = target.k;
+    navGoingUntil = Date.now() + 1400;
+    navPending = '';
+    if (target.s && target.s !== 'home') window.__eeChosen = target.s;
+    if (target.s === 'home') window.__eeChosen = '';
+    if ((location.hash || '') !== route) location.hash = route;
+    else window.dispatchEvent(new HashChangeEvent('hashchange'));
     navButtons();
-    [60, 350].forEach(function (ms) { setTimeout(run, ms); });
+    [60, 350, 800].forEach(function (ms) { setTimeout(run, ms); });
+    /* if the page truly did not move, restore the index and guide
+       instead of leaving back/forward pointing at a phantom step */
+    setTimeout(function () {
+      var now = pageIdentity();
+      if (now && before && now.k === before.k && target.k !== before.k) {
+        navIdx = prevIdx; navGoingUntil = 0; navTargetKey = '';
+        navButtons();
+        if (target.s && target.s !== 'home') navNote(target.s);
+      }
+    }, 1500);
   }
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function closeFrame() {
@@ -1354,7 +1471,9 @@
     }
     show(bar); bar.style.setProperty('display', 'flex', 'important');
     navButtons();
-    if (bar.parentNode !== main || main.firstChild !== bar)
+    /* v58: never move the toolbar once placed — reinserting it during
+       a press can cancel the click and leave back/forward dead */
+    if (bar.parentNode !== main)
       main.insertBefore(bar, main.firstChild);
     return bar;
   }
@@ -1381,7 +1500,7 @@
       });
     }
     show(card);
-    if (card.parentNode !== main || card.previousSibling !== after)
+    if (card.parentNode !== main)
       main.insertBefore(card, after ? after.nextSibling : main.firstChild);
   }
   function place() {
