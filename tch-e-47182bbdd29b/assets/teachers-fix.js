@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v54 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
+/* Easy English teachers platform — companion fixes v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
    bundle: DOM observation only, no code entry, no exam-bank access. */
 (function () {
@@ -1096,7 +1096,10 @@
   sync();
 })();
 
-/* v54: smooth navigation motion — press/hover feedback, gentle
+/* v55: back/forward walk the platform's own visited-page stack
+   one step at a time (browser history alone sometimes jumped
+   straight home because section changes replace history entries).
+   v54: smooth navigation motion — press/hover feedback, gentle
    toolbar/card/frame entrances and a short page transition.
    v53: Activity Store / Today Board card clearly at the top of the
    home page, plus simple in-flow back / forward / search buttons.
@@ -1119,6 +1122,45 @@
     store: ['Activity Store · متجر الأنشطة', hubUrl('store')],
     today: ['لوحة اليوم · Today Board', hubUrl('today')]
   };
+
+  /* v55 own visited-page stack: record each distinct route the
+     teacher actually visits inside the platform; back/forward move
+     exactly one step in that stack, so back reaches home only when
+     home really was the previous page. */
+  var navStack = [], navIdx = -1, navTimer = null;
+  function navKey() { return location.hash || '#home'; }
+  function navButtons() {
+    var b = document.querySelector('[data-ee-tool="back"]');
+    var f = document.querySelector('[data-ee-tool="forward"]');
+    if (b) { b.disabled = navIdx <= 0; b.style.opacity = navIdx <= 0 ? '.45' : '1'; }
+    if (f) { f.disabled = navIdx >= navStack.length - 1;
+      f.style.opacity = navIdx >= navStack.length - 1 ? '.45' : '1'; }
+  }
+  function navRecord() {
+    if (document.getElementById('gate') || document.getElementById('ee-seq')) return;
+    if (!document.body.classList.contains('ee-inside')) return;
+    var key = navKey();
+    if (navIdx === -1 && key !== '#home') { navStack.push('#home'); navIdx = 0; }
+    if (navStack[navIdx] === key) { navButtons(); return; }
+    if (navStack[navIdx - 1] === key) navIdx--;
+    else if (navStack[navIdx + 1] === key) navIdx++;
+    else { navStack = navStack.slice(0, navIdx + 1); navStack.push(key); navIdx++; }
+    if (navStack.length > 60) { navStack.shift(); navIdx--; }
+    navButtons();
+  }
+  function navSchedule() {
+    clearTimeout(navTimer);
+    navTimer = setTimeout(navRecord, 250);
+  }
+  function navGo(delta) {
+    var next = navIdx + delta;
+    if (next < 0 || next >= navStack.length) { navButtons(); return; }
+    navIdx = next;
+    var key = navStack[navIdx];
+    if (key !== navKey()) location.hash = (key === '#home' ? '' : key);
+    navButtons();
+    [60, 350].forEach(function (ms) { setTimeout(run, ms); });
+  }
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function closeFrame() {
     var o = document.getElementById('ee-frame');
@@ -1216,8 +1258,8 @@
         '@media(prefers-reduced-motion:reduce){#ee-nav-tools,#ee-store-links,' +
         'main.ee-page-in{animation:none}#ee-nav-tools button,#ee-store-links a{transition:none}}';
       bar.appendChild(st);
-      bar.querySelector('[data-ee-tool="back"]').onclick = function () { history.back(); };
-      bar.querySelector('[data-ee-tool="forward"]').onclick = function () { history.forward(); };
+      bar.querySelector('[data-ee-tool="back"]').onclick = function () { navGo(-1); };
+      bar.querySelector('[data-ee-tool="forward"]').onclick = function () { navGo(1); };
       bar.querySelector('[data-ee-tool="search"]').onclick = function () {
         var fab = document.querySelector('.ee-fab');
         if (fab) fab.click();
@@ -1226,6 +1268,7 @@
       };
     }
     show(bar); bar.style.setProperty('display', 'flex', 'important');
+    navButtons();
     if (bar.parentNode !== main || main.firstChild !== bar)
       main.insertBefore(bar, main.firstChild);
     return bar;
@@ -1285,7 +1328,7 @@
     }
   }
   var tick = false;
-  function run() { place(); honourChoice(); }
+  function run() { place(); honourChoice(); navSchedule(); }
   new MutationObserver(function () {
     if (tick) return; tick = true;
     requestAnimationFrame(function () { tick = false; run(); });
