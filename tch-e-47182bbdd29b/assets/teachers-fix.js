@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v58: back/forward enabled and one step at a time; v57: sections-page tiles navigate by each section's verified real route; v56: protected
+/* Easy English teachers platform — companion fixes v59: back never jumps home unless home was truly the previous page; v58: back/forward enabled and one step at a time; v57: sections-page tiles navigate by each section's verified real route; v56: protected
    Grade 5-8 preparation files (both terms) published in Preparation
    Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
@@ -144,8 +144,32 @@
      No synthetic click on any original control is ever made. */
   var SEED_ROUTES = { '1': '#/tbooks' };
   function loadRoutes() {
-    try { return JSON.parse(localStorage.getItem('ee:routes') || '{}') || {}; }
+    var r;
+    try { r = JSON.parse(localStorage.getItem('ee:routes') || '{}') || {}; }
     catch (e) { return {}; }
+    /* v59: purge poisoned learned routes. Before v59 a press on an
+       original circle learned whatever hash was in the address bar
+       afterwards — for a hashless section that was the PREVIOUS
+       page's route, so one route ended up assigned to several
+       sections and back/forward opened that previous page (often
+       home/Guides) instead of the section itself. One real route
+       belongs to one section: drop duplicates (Guides keeps its
+       verified seed), empty and home hashes. */
+    var seen = {}, clean = {}, dirty = false;
+    Object.keys(r).forEach(function (n) {
+      var h = r[n];
+      if (!/^[1-7]$/.test(n) || !h || h === '#' || h === '#home') { dirty = true; return; }
+      if (seen[h] && seen[h] !== n) {
+        dirty = true;
+        if (n === '1' && h === SEED_ROUTES['1']) { delete clean[seen[h]]; clean[n] = h; seen[h] = n; }
+        return;
+      }
+      seen[h] = n; clean[n] = h;
+    });
+    if (dirty) {
+      try { localStorage.setItem('ee:routes', JSON.stringify(clean)); } catch (e) {}
+    }
+    return clean;
   }
   function learnRoute(n, hash) {
     if (!/^[1-7]$/.test(String(n)) || !hash || hash === '#' || hash === '#home') return;
@@ -188,10 +212,15 @@
         el.dataset.ee = '1';
         el.addEventListener('click', function () {
           markActive(t);
-          /* v56: learn this section's real route from the teacher's
-             own press on the original circle */
+          /* v59: learn this section's real route from the teacher's
+             own press on the original circle ONLY if the hash
+             actually changed — an unchanged hash is the previous
+             page's route, and learning it poisoned back/forward */
+          var beforeHash = location.hash || '';
           [120, 450, 1000].forEach(function (ms) {
-            setTimeout(function () { learnRoute(t, location.hash); }, ms);
+            setTimeout(function () {
+              if ((location.hash || '') !== beforeHash) learnRoute(t, location.hash);
+            }, ms);
           });
         });
       }
@@ -1208,19 +1237,40 @@
     today: ['لوحة اليوم · Today Board', hubUrl('today')]
   };
 
-  /* v58: back/forward fixed. Root cause of "buttons disabled, or
-     back jumps straight to the first page": the v55 stack was keyed
-     ONLY on location.hash, but several sections open without the
-     hash changing (or with it reset), so those visits were never
-     recorded — the stack held only home (+ maybe one route), leaving
-     back disabled or jumping straight home. The stack now records
-     each visited PAGE by its real identity: hash + section number
-     read from the page heading (same ordered classifier as v44) or
-     home / page title. Back/forward move exactly one entry and open
-     it by its verified route (its own hash, or the route learned
-     from the teacher's own press on the original circle); with no
-     verified route they guide to the original circle instead of
-     opening the wrong place. No synthetic click is ever made. */
+  /* v59: back STILL jumped home on the teacher's own entry, so the
+     v58 identity/stack had deeper flaws, all fixed here:
+       (a) pageIdentity read the FIRST h1/h2 in DOM order and any
+           .ee-welcome/.ee-greet anywhere in main — hidden sections
+           and a hidden home band therefore classified every page
+           as the same page (often "home"), so intermediate visits
+           were never recorded and every stack entry opened home.
+           Identity now comes only from VISIBLE headings/bands.
+       (b) navCommit seeded a synthetic "home" entry before the
+           first section even when home was never visited (entry
+           goes welcome -> mission -> sections -> section), so
+           back from that section landed home by construction.
+           No synthetic entry any more: back is disabled on the
+           first truly visited page.
+       (c) navCommit collapsed a revisit: arriving at the page
+           equal to stack[idx-1] moved idx back instead of pushing,
+           so home -> A -> B -> A left idx on A with home before
+           it, and back jumped home instead of returning to B.
+           Every fresh visit now pushes; only our own back/forward
+           (or browser popstate) arrival moves the index.
+       (d) recording was blocked forever while body.ee-mismatch
+           was set, and a transient home render while a section
+           loads could be committed as a real home visit between
+           two sections. Recording no longer blocks on mismatch
+           (hidden headings are simply not visible), and after
+           the teacher presses a section circle/tile only that
+           section's identity is committed for a few seconds.
+       (e) learned routes could be poisoned by an unchanged hash
+           (see loadRoutes/labelNav); a recorded hash is trusted
+           only when it belongs to that section.
+     Back/forward move exactly one entry and open it by its
+     verified route; with no verified route they guide to the
+     original circle instead of opening the wrong place. No
+     synthetic click is ever made. */
   var NAV_SECTION_RE = [
     ['5', /record files|ملفات رصد|ملفات الرصد|سجلات جاهزة/],
     ['2', /\bnoor\b|منصة نور|نور/],
@@ -1241,31 +1291,77 @@
       if (NAV_SECTION_RE[i][1].test(t)) return NAV_SECTION_RE[i][0];
     return '';
   }
+  function navVisible(el) {
+    if (!el || !el.getClientRects || !el.getClientRects().length) return false;
+    var node = el;
+    while (node && node !== document.body) {
+      var cs = null;
+      try { cs = getComputedStyle(node); } catch (e) {}
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+      node = node.parentElement;
+    }
+    return true;
+  }
   function pageIdentity() {
     var main = document.querySelector('main');
     if (!main) return null;
     var hash = location.hash || '';
     var sec = '', title = '', home = false;
-    if (main.querySelector('.ee-welcome,.ee-greet')) home = true;
-    var sels = ['h1', 'h2'];
-    for (var q = 0; q < sels.length && !sec && !title; q++) {
-      var heads = main.querySelectorAll(sels[q]);
-      for (var i = 0; i < heads.length; i++) {
-        if (heads[i].closest(NAV_OURS)) continue;
-        var t = navNorm(heads[i].textContent);
-        if (!t) continue;
-        sec = navSectionOf(t);
-        if (NAV_HOME_RE.test(t)) home = true;
-        title = t.slice(0, 80);
-        break;
+    /* v59: only a VISIBLE welcome/greet band means home; a hidden
+       home band kept in the DOM must not label every section home */
+    var bands = main.querySelectorAll('.ee-welcome,.ee-greet');
+    for (var b = 0; b < bands.length; b++)
+      if (navVisible(bands[b])) { home = true; break; }
+    /* v59: only VISIBLE headings decide, h1 first. A visible h1 is
+       the page title: classified section, home, or an unknown page.
+       With no visible h1, scan visible h2s for a section heading. */
+    var h1s = main.querySelectorAll('h1');
+    for (var i = 0; i < h1s.length; i++) {
+      if (h1s[i].closest(NAV_OURS) || !navVisible(h1s[i])) continue;
+      var t1 = navNorm(h1s[i].textContent);
+      if (!t1) continue;
+      sec = navSectionOf(t1);
+      if (NAV_HOME_RE.test(t1)) home = true;
+      title = t1.slice(0, 80);
+      break;
+    }
+    if (!title) {
+      var h2s = main.querySelectorAll('h2');
+      for (var j = 0; j < h2s.length; j++) {
+        if (h2s[j].closest(NAV_OURS) || !navVisible(h2s[j])) continue;
+        var t2 = navNorm(h2s[j].textContent);
+        if (!t2) continue;
+        if (!title) title = t2.slice(0, 80);
+        var s2 = navSectionOf(t2);
+        if (s2) { sec = s2; title = t2.slice(0, 80); break; }
+        if (NAV_HOME_RE.test(t2)) home = true;
       }
     }
     if (home && !sec) sec = 'home';
-    var key = hash + '|' + (sec || ('page:' + title));
-    return { k: key, h: hash, s: sec, t: title };
+    /* v59: trust the address-bar hash as this page's route only
+       when it belongs to this section (or the page is home/an
+       unknown page); a leftover hash from the previous page must
+       never be recorded as this section's route */
+    var trustedHash = hash;
+    if (/^[1-7]$/.test(sec) && hash && hash !== '#home') {
+      var own = window.eeRouteFor ? window.eeRouteFor(sec) : '';
+      if (own && hash.indexOf(own) !== 0) trustedHash = '';
+      else if (!own) {
+        var other = false;
+        for (var n = 1; n <= 7; n++) {
+          if (String(n) === sec) continue;
+          var r = window.eeRouteFor ? window.eeRouteFor(String(n)) : '';
+          if (r && hash.indexOf(r) === 0) { other = true; break; }
+        }
+        if (other) trustedHash = '';
+      }
+    }
+    var key = trustedHash + '|' + (sec || ('page:' + title));
+    return { k: key, h: trustedHash, s: sec, t: title };
   }
   var navStack = [], navIdx = -1, navTimer = null, navPending = '';
   var navGoingUntil = 0, navTargetKey = '';
+  var navIntentSec = '', navIntentUntil = 0, navPopUntil = 0;
   function navButtons() {
     document.querySelectorAll('[data-ee-tool="back"]').forEach(function (b) {
       b.disabled = navIdx <= 0;
@@ -1280,12 +1376,16 @@
     });
   }
   function navCommit(id) {
-    if (navIdx === -1 && id.s !== 'home')
-      { navStack.push({ k: '|home', h: '', s: 'home', t: '' }); navIdx = 0; }
+    /* v59: no synthetic home seed, and no revisit collapse. The
+       first truly visited page starts the stack (back disabled
+       there); every fresh visit pushes, even back to a section
+       visited before, so back always returns to the page the
+       teacher was actually on before this one. Arrival from our
+       own back/forward is handled in navRecord/navGo and never
+       reaches here as a fresh push. */
     if (navStack[navIdx] && navStack[navIdx].k === id.k) { navButtons(); return; }
-    if (navStack[navIdx - 1] && navStack[navIdx - 1].k === id.k) navIdx--;
-    else if (navStack[navIdx + 1] && navStack[navIdx + 1].k === id.k) navIdx++;
-    else { navStack = navStack.slice(0, navIdx + 1); navStack.push(id); navIdx++; }
+    navStack = navStack.slice(0, navIdx + 1);
+    navStack.push(id); navIdx++;
     if (navStack.length > 60) { navStack.shift(); navIdx--; }
     navButtons();
   }
@@ -1293,14 +1393,35 @@
     navTimer = null;
     if (document.getElementById('gate') || document.getElementById('ee-seq')) return;
     if (!document.body.classList.contains('ee-inside')) return;
-    if (document.body.classList.contains('ee-mismatch')) { navSchedule(); return; }
+    /* v59: ee-mismatch no longer blocks recording forever; hidden
+       content simply yields no visible heading below */
     var id = pageIdentity();
-    if (!id) return;
+    if (!id || (!id.s && !id.t)) { navSchedule(); return; }
     /* confirm the same identity twice, 180ms apart, so a transient
        heading mid-render never becomes a stack entry */
     if (id.k !== navPending) { navPending = id.k; navSchedule(); return; }
-    if (Date.now() < navGoingUntil && id.k !== navTargetKey) { navSchedule(); return; }
-    navGoingUntil = 0; navTargetKey = '';
+    /* arrival from our own back/forward: index already moved in
+       navGo; never push it again as a fresh visit */
+    if (Date.now() < navGoingUntil) {
+      if (id.k === navTargetKey) { navGoingUntil = 0; navTargetKey = ''; navButtons(); }
+      else navSchedule();
+      return;
+    }
+    /* browser back/forward arrival: move the index to the matching
+       adjacent entry instead of pushing a duplicate visit */
+    if (Date.now() < navPopUntil) {
+      navPopUntil = 0;
+      if (navStack[navIdx - 1] && navStack[navIdx - 1].k === id.k) { navIdx--; navButtons(); return; }
+      if (navStack[navIdx + 1] && navStack[navIdx + 1].k === id.k) { navIdx++; navButtons(); return; }
+    }
+    /* v59: right after the teacher presses a section circle/tile,
+       only that section may be committed — a transient home or
+       previous-section render while it loads must not become a
+       stack entry that back later lands on */
+    if (navIntentSec && Date.now() < navIntentUntil && id.s !== navIntentSec) {
+      navSchedule(); return;
+    }
+    if (id.s === navIntentSec) { navIntentSec = ''; navIntentUntil = 0; }
     navCommit(id);
   }
   function navSchedule() {
@@ -1344,7 +1465,11 @@
     var prevIdx = navIdx;
     navIdx = next;
     navTargetKey = target.k;
-    navGoingUntil = Date.now() + 1400;
+    /* v59: a section may take longer than the old 1.4s to render
+       (decrypt/render); while travelling, only the target identity
+       may be recorded, never a transient home in between */
+    navGoingUntil = Date.now() + 3000;
+    navIntentSec = ''; navIntentUntil = 0;
     navPending = '';
     if (target.s && target.s !== 'home') window.__eeChosen = target.s;
     if (target.s === 'home') window.__eeChosen = '';
@@ -1361,7 +1486,7 @@
         navButtons();
         if (target.s && target.s !== 'home') navNote(target.s);
       }
-    }, 1500);
+    }, 3200);
   }
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function closeFrame() {
@@ -1563,9 +1688,27 @@
     requestAnimationFrame(function () { tick = false; run(); });
   }).observe(document.body, { childList: true, subtree: true,
     attributes: true, attributeFilter: ['class'] });
-  document.addEventListener('click', function () {
+  document.addEventListener('click', function (e) {
+    /* v59: the teacher's own press on an original circle, a
+       sections tile or a search section result declares the
+       intended section; until it renders, no transient home or
+       previous page may be committed to the visited stack */
+    var el = e.target && e.target.closest ?
+      e.target.closest('[data-ee-nav-real],[data-ee-group],[data-ee-go]') : null;
+    if (el) {
+      var n = el.dataset.eeNum || el.getAttribute('data-ee-group') ||
+        el.getAttribute('data-ee-go') || '';
+      if (/^[1-7]$/.test(n)) {
+        navIntentSec = n; navIntentUntil = Date.now() + 3500;
+        navGoingUntil = 0; navTargetKey = ''; navPending = '';
+      }
+    }
     [0, 150, 450].forEach(function (ms) { setTimeout(run, ms); });
   }, true);
+  window.addEventListener('popstate', function () {
+    navPopUntil = Date.now() + 2500;
+    setTimeout(run, 60); setTimeout(run, 350);
+  });
   window.addEventListener('hashchange', function () {
     setTimeout(run, 60); setTimeout(run, 350);
     if (!reduced) setTimeout(function () {
