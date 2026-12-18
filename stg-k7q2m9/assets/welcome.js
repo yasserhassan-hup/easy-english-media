@@ -301,9 +301,10 @@ continueBtn +
 '</div>' +
 '<div id="wFun">' +
 '<div class="w-mission w-fun"><button type="button" aria-expanded="false">⚡ 1 · Daily Challenge<span class="ar3">تحدّي اليوم — أسئلة قصيرة بنقاط وشارات · اضغط لتفتح</span></button><div class="body"><div id="wDaily"></div><p id="wBadges" style="font-weight:900"></p></div></div>' +
-'<div class="w-mission w-fun"><button type="button" aria-expanded="false">🎮 2 · Unit Games<span class="ar3">ألعاب الوحدة — مفردات وقواعد لكل صف ووحدة · اضغط لتفتح</span></button><div class="body"><label>Grade · الصف <select id="wUG"></select></label><label>Unit · الوحدة <select id="wUU"></select></label><button type="button" class="w-opt" id="wUStart">▶ Play · العب</button><button type="button" class="w-opt" id="wUOpen">Open Grade · افتح الصف في المنصة</button><div id="wUnit"></div></div></div>' +
+'<div class="w-mission w-fun"><button type="button" aria-expanded="false">🎮 2 · Unit Games<span class="ar3">ألعاب الوحدة الأعمق — 6 تحديات: مفردات وتهجئة وقواعد وجمل · اضغط لتفتح</span></button><div class="body"><label>Grade · الصف <select id="wUG"></select></label><label>Unit · الوحدة <select id="wUU"></select></label><button type="button" class="w-opt" id="wUStart">▶ Play · العب</button><button type="button" class="w-opt" id="wUOpen">Open Grade · افتح الصف في المنصة</button><div id="wUnit"></div></div></div>' +
 '<div class="w-mission w-fun"><button type="button" aria-expanded="false">🌴 3 · Story of the Week<span class="ar3">قصة الأسبوع — اسمع بصوت جهازك وأجب · اضغط لتفتح</span></button><div class="body"><h3 dir="ltr" id="wStoryT" style="text-align:left"></h3><p dir="ltr" id="wStory" style="text-align:left;line-height:1.9;font-weight:700"></p><button type="button" class="w-opt" id="wStoryListen">🔊 Listen · اسمع القصة</button><div id="wStoryQ"></div></div></div>' +
 '<div class="w-mission w-fun"><button type="button" aria-expanded="false">🏅 4 · My Certificate<span class="ar3">شهادة إنجازي — باسمك ونقاطك، تُحفظ على جهازك فقط · اضغط لتفتح</span></button><div class="body"><input id="wCertName" dir="ltr" placeholder="Your name · اسمك" aria-label="Your name"><button type="button" class="w-opt" id="wCertMake">Make Certificate · اصنع الشهادة</button><div id="wCertOut" style="margin-top:10px"></div></div></div>' +
+'<div class="w-mission w-fun"><button type="button" aria-expanded="false">🎯 5 · Smart Mistakes<span class="ar3">مراجعة أخطائي الذكية — أخطاؤك ترجع لك حتى تتقنها · اضغط لتفتح</span></button><div class="body"><p id="wMistInfo" style="font-weight:900"></p><button type="button" class="w-opt" id="wMistStart">▶ Review My Mistakes · راجع أخطائي</button><div id="wMist"></div><p style="font-size:13px;font-weight:700">أخطاؤك ونقاطك محفوظة على جهازك فقط، ولا تُرفع أبداً</p></div></div>' +
 '</div>' +
 (continueBtn ? '<div class="w-cta">' + continueBtn + '</div>' : '') +
 '</div>' +
@@ -483,7 +484,10 @@ root.querySelectorAll('.w-fun').forEach(function(x){x.classList.remove('open');x
 if(!open){box.classList.add('open');b.setAttribute('aria-expanded','true');}
 });
 });
-ostate.fun=ostate.fun||{};
+ostate.fun=ostate.fun||{};ostate.mistakes=ostate.mistakes||{};
+function recordMistake(q){var m=ostate.mistakes[q[0]]||{q:q[0],o:q[1],a:q[2],n:0,ok:0};m.n++;m.ok=0;ostate.mistakes[q[0]]=m;omanSave(ostate);mistInfo();}
+function mistInfo(){var el=root.getElementById('wMistInfo');if(!el)return;var c=Object.keys(ostate.mistakes).length;
+el.textContent=c?('🎯 عندك '+c+' سؤال يحتاج مراجعة — أجب صح مرتين ليختفي من قائمتك'):'🌟 لا أخطاء محفوظة بعد! العب التحديات والألعاب، وأي خطأ سيظهر هنا لتراجعه.';}
 function award(key,pts,fb){
 if(!ostate.fun[key]){ostate.fun[key]=1;ostate.pts+=pts;omanSave(ostate);showOmanPts();badges();
 fb.textContent='🎉 أحسنت! +'+pts+' نقاط ⭐';}
@@ -506,7 +510,7 @@ q[1].forEach(function(o){
 var b=document.createElement('button');b.type='button';b.className='w-opt';b.dir='ltr';b.textContent=o;
 b.addEventListener('click',function(){
 if(o===q[2]){b.classList.add('right');award(prefix+'-'+i,5,fb);}
-else{b.classList.add('wrong');fb.textContent='حاول مرة أخرى، أنت قريب! 💪';}
+else{b.classList.add('wrong');recordMistake(q);fb.textContent='حاول مرة أخرى، أنت قريب! 💪 وحُفظ السؤال في مراجعة أخطائك 🎯';}
 });
 d.appendChild(b);
 });
@@ -533,26 +537,36 @@ quiz(root.getElementById('wDaily'),
 badges();
 var VOC=[['water','ماء'],['mountain','جبل'],['garden','حديقة'],['library','مكتبة'],
 ['journey','رحلة'],['brave','شجاع'],['discover','يكتشف'],['protect','يحمي'],
-['market','سوق'],['village','قرية'],['weather','طقس'],['friend','صديق']];
+['market','سوق'],['village','قرية'],['weather','طقس'],['friend','صديق'],
+['harvest','حصاد'],['ancient','قديم'],['curious','فضولي'],['adventure','مغامرة'],
+['treasure','كنز'],['invent','يخترع'],['celebrate','يحتفل'],['environment','بيئة']];
 var GRAM=[
 ['They ___ happy.',['are','is','am'],'are'],
 ['She ___ her homework yesterday.',['did','does','do'],'did'],
 ['If it rains, we ___ at home.',['will stay','stays','stayed'],'will stay'],
 ['This book is ___ than that one.',['better','good','best'],'better'],
 ['He has lived here ___ 2020.',['since','for','from'],'since'],
-['The report ___ by the students.',['was written','writes','write'],'was written']];
+['The report ___ by the students.',['was written','writes','write'],'was written'],
+['We must ___ our falaj clean.',['keep','keeps','kept yesterday'],'keep'],
+['She is good ___ English.',['at','in to','on of'],'at'],
+['___ many stars can you see?',['How','What time','Where is'],'How'],
+['They ___ dates in the market now.',['are buying','buys','buy yesterday'],'are buying']];
 var gSel=root.getElementById('wUG'),uSel=root.getElementById('wUU');
 for(var g=1;g<=12;g++)gSel.innerHTML+='<option>'+g+'</option>';
 for(var u=1;u<=8;u++)uSel.innerHTML+='<option>'+u+'</option>';
 gSel.value='5';
 root.getElementById('wUOpen').addEventListener('click',function(){enterApp('#/g'+gSel.value);});
 root.getElementById('wUStart').addEventListener('click',function(){
-var g=+gSel.value,u=+uSel.value,k=(g*8+u);
-var v=VOC[k%VOC.length];
+var g=+gSel.value,u=+uSel.value,k=(g*8+u),lvl=g<=4?'🌱 Easy · سهل':(g<=8?'⛵ Medium · متوسط':'🏆 Challenge · تحدٍّ');
+var v=VOC[k%VOC.length],v2=VOC[(k+5)%VOC.length];
 var opts=[v[1],VOC[(k+3)%VOC.length][1],VOC[(k+7)%VOC.length][1]];
+var opts2=[v2[0],VOC[(k+9)%VOC.length][0],VOC[(k+13)%VOC.length][0]];
+var spell=v[0].length>4?v[0].slice(0,-1)+v[0].slice(-2,-1):v[0]+'e';
 quiz(root.getElementById('wUnit'),[
-['Grade '+g+' · Unit '+u+' — What does "'+v[0]+'" mean?',opts,v[1]],
-GRAM[k%GRAM.length],
+['Grade '+g+' · Unit '+u+' · '+lvl+' — What does "'+v[0]+'" mean?',opts,v[1]],
+['Grade '+g+' · Unit '+u+' — Which word means "'+v2[1]+'"?',opts2,v2[0]],
+['Grade '+g+' · Unit '+u+' — Choose the correct spelling.',[v[0],spell,v[0]+'s'],v[0]],
+GRAM[k%GRAM.length],GRAM[(k+4)%GRAM.length],
 ['Grade '+g+' · Unit '+u+' — Choose the correct sentence.',
 ['The falaj is beautiful.','Falaj beautiful the is.','Beautiful falaj the.'],
 'The falaj is beautiful.']
@@ -582,6 +596,29 @@ quiz(root.getElementById('wStoryQ'),st[2],'story-'+week);
 root.getElementById('wStoryListen').addEventListener('click',function(){
 try{var ut=new SpeechSynthesisUtterance(st[0]+'. '+st[1]);
 ut.lang='en-GB';ut.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(ut);}catch(e){}
+});
+mistInfo();
+root.getElementById('wMistStart').addEventListener('click',function(){
+var box=root.getElementById('wMist');box.innerHTML='';
+var list=Object.keys(ostate.mistakes).map(function(key){return ostate.mistakes[key];})
+.sort(function(a,b){return b.n-a.n;}).slice(0,5);
+if(!list.length){box.innerHTML='<p style="font-weight:900">🌟 أحسنت! لا أخطاء للمراجعة الآن.</p>';return;}
+list.forEach(function(m,i){
+var d=document.createElement('div');
+d.innerHTML='<p dir="ltr" style="text-align:left;font-weight:900">'+(i+1)+'. '+m.q+'</p>';
+var fb=document.createElement('div');fb.style.fontWeight='900';
+m.o.forEach(function(o){
+var b=document.createElement('button');b.type='button';b.className='w-opt';b.dir='ltr';b.textContent=o;
+b.addEventListener('click',function(){
+if(o===m.a){b.classList.add('right');m.ok=(m.ok||0)+1;
+if(m.ok>=2){delete ostate.mistakes[m.q];omanSave(ostate);mistInfo();
+fb.textContent='🏆 أتقنتها! حُذفت من قائمة أخطائك';}
+else{omanSave(ostate);fb.textContent='🎉 صحيح مرة! أجب صح مرة أخرى في مراجعة قادمة لتتقنها نهائياً';}}
+else{b.classList.add('wrong');m.n++;m.ok=0;omanSave(ostate);mistInfo();
+fb.textContent='حاول مرة أخرى 💪 ما زالت في قائمتك للمراجعة';}
+});
+d.appendChild(b);});
+d.appendChild(fb);box.appendChild(d);});
 });
 root.getElementById('wCertMake').addEventListener('click',function(){
 var name=(root.getElementById('wCertName').value||'').trim()||'My Star Student';
