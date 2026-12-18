@@ -1,4 +1,4 @@
-// Easy English — student welcome page v9 (interactive second page) as entry layer over the SPA.
+// Easy English — student welcome page v10 (enjoy learning hub, English-first icons) as entry layer over the SPA.
 // Step 1: welcome. Step 2: interactive hub page with four big icons
 // (Choose your grade / My Journey / Oman Map / Writing Assistant); each
 // opens its own page, with back / forward / home navigation buttons and a
@@ -144,6 +144,16 @@
     '.w-hint{background:#fff8e1;border-inline-start:6px solid #f2b705;border-radius:10px;padding:11px 14px;margin:9px 0;font-weight:700;text-align:right}',
     '.w-hint.good{background:#e6f7ec;border-inline-start-color:#1a8f4a}',
     '@media(max-width:560px){.w-hub{grid-template-columns:1fr}.w-hub .w-group{padding:26px 12px 20px}.w-hub .ic{font-size:56px}}',
+    '.w-enjoy{max-width:860px;margin:18px auto 0;background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:3px solid #f2b705;border-radius:26px;padding:20px;text-align:center;box-shadow:0 16px 36px rgba(18,53,91,.22)}',
+    '.w-enjoy h2{margin:0;font-size:clamp(26px,4.6vw,40px);font-weight:900;direction:ltr}',
+    '.w-enjoy .ar2{font-size:20px;font-weight:900;color:#ffd84d;margin:2px 0 6px}',
+    '.w-enjoy p{margin:4px auto;color:#eafcff;font-weight:700;line-height:1.8}',
+    '.w-hud{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 4px}',
+    '.w-pill{background:#fff;color:#12355b;border-radius:999px;padding:9px 16px;font-weight:900}',
+    '.w-mission{max-width:860px;margin:16px auto 0;background:#fff;border:3px solid #e1edf0;border-radius:22px;overflow:hidden;text-align:right}',
+    '.w-mission>button{width:100%;border:0;background:#fff8e1;padding:16px;font:inherit;font-weight:900;color:#12355b;cursor:pointer;text-align:right}',
+    '.w-mission .body{display:none;padding:16px}.w-mission.open .body{display:block}',
+    '.w-mission .word{font-size:30px;font-weight:900;direction:ltr;color:#0e7c86}',
     '@media(prefers-reduced-motion:reduce){.w-group,.w-grades.open,.w-flow{animation:none!important;transition:none!important}}'
   ].join('\n');
 
@@ -279,19 +289,30 @@
             '<button type="button" class="w-btn w-start" id="wStart">ابدأ التعلّم الآن · Start Learning ←</button>' +
             continueBtn +
           '</div>' +
-          '<div class="w-chips"><span class="w-chip">🎧 اسمع Listen</span><span class="w-chip">✏️ تدرّب Practise</span><span class="w-chip">🏆 اختبر نفسك Test</span><span class="w-chip">🧭 رحلتي My Journey</span></div>' +
+          '<div class="w-chips"><span class="w-chip">🎧 Listen · اسمع</span><span class="w-chip">✏️ Practise · تدرّب</span><span class="w-chip">🏆 Test · اختبر نفسك</span><span class="w-chip">🧭 My Journey · رحلتي</span></div>' +
           '<p class="w-foot">Easy English with Yasser Hassan · تعليم أوضح… وتعلّم أمتع</p>' +
         '</section>' +
         '<section id="wStep2"' + (step === 2 ? '' : ' hidden') + '>' +
           '<div class="w-nav" role="navigation" aria-label="التنقل بين الصفحات">' +
-            '<button type="button" id="wNavBack">→ رجوع</button>' +
-            '<button type="button" id="wNavHome">⌂ الرئيسية</button>' +
-            '<button type="button" id="wNavFwd">تقدّم ←</button>' +
+            '<button type="button" id="wNavBack">Back · رجوع →</button>' +
+            '<button type="button" id="wNavHome">⌂ Home · الرئيسية</button>' +
+            '<button type="button" id="wNavFwd">← Forward · تقدّم</button>' +
           '</div>' +
           '<p class="w-crumb" id="wCrumb">الرئيسية</p>' +
           '<div id="wPageHub">' +
-            '<h2 class="w-title">ماذا تريد أن تفعل اليوم؟</h2>' +
-            '<p class="w-title-sub">اضغط أي أيقونة لتفتح صفحتها</p>' +
+            '<div class="w-enjoy"><h2>Enjoy Learning! 🎉</h2><div class="ar2">استمتع بالتعلّم</div>' +
+            '<p>Play, earn points and collect stars on the falaj · العب واكسب النقاط واجمع النجوم على الفلج</p>' +
+            '<div class="w-hud"><span class="w-pill">⭐ My Points · نقاطي: <b id="wEnjoyPts">0</b></span>' +
+            '<span class="w-pill">🔥 Days · أيام متتالية: <b id="wEnjoyDays">1</b></span>' +
+            '<span class="w-pill">🏅 Badges · شاراتي: <b id="wEnjoyBadges">0</b></span></div>' +
+            '<p style="font-size:13px">نقاطك وتقدّمك محفوظة على جهازك فقط</p></div>' +
+            '<div class="w-mission" id="wMission"><button type="button" id="wMissionBtn" aria-expanded="false">🌅 Today\'s Mission · مهمة اليوم — اضغط لتفتح</button>' +
+            '<div class="body"><p>Word of the Day · كلمة اليوم:</p><div class="word" id="wWotd"></div>' +
+            '<p id="wWotdQ">ما معناها؟</p><div id="wWotdOpts"></div><div id="wWotdFb" style="font-weight:900;margin-top:8px"></div>' +
+            '<p style="margin-top:16px">Falaj Challenge · تحدّي الفلج: رتّب الجملة <b dir="ltr">falaj / The / Oman / in / flows</b></p>' +
+            '<div id="wFalajOpts"></div><div id="wFalajFb" style="font-weight:900;margin-top:8px"></div></div></div>' +
+            '<h2 class="w-title" dir="ltr">What do you want to do today?</h2>' +
+            '<p class="w-title-sub">ماذا تريد أن تفعل اليوم؟ اضغط أي أيقونة لتفتح صفحتها</p>' +
             '<div class="w-hub">' +
               '<button type="button" class="w-group" data-page="grades" style="--gc:#0e7c86"><span class="ic">🎓</span><span class="range">Choose Your Grade</span><span class="ar" lang="ar">اختر صفك</span><span class="sub">الصفوف ١ – ١٢ · دروسك وفصولك</span></button>' +
               '<button type="button" class="w-group" data-page="journey" style="--gc:#c8102e"><span class="ic">🧭</span><span class="range">My Journey</span><span class="ar" lang="ar">رحلتي</span><span class="sub">مساري ونقاطي ومراجعتي</span></button>' +
@@ -301,19 +322,19 @@
             (continueBtn ? '<div class="w-cta">' + continueBtn + '</div>' : '') +
           '</div>' +
           '<div id="wPageGrades" hidden>' +
-            '<h2 class="w-title">اختر صفّك · Choose Your Grade</h2>' +
+            '<h2 class="w-title" dir="ltr">Choose Your Grade</h2><p class="w-title-sub" style="font-size:19px;color:#0e7c86">اختر صفّك</p>' +
             '<p class="w-title-sub">ثلاث محطات على الفلج، وكل محطة فيها صفوفها</p>' +
             '<div class="w-groups">' + groups + '</div>' + panels +
           '</div>' +
           '<div id="wPageMap" class="w-page" hidden>' +
-            '<h2 class="w-title">🗺️ خريطة عمان التعليمية</h2>' +
+            '<h2 class="w-title" dir="ltr">🗺️ Oman Map</h2><p class="w-title-sub" style="font-size:19px;color:#007a3d">خريطة عمان التعليمية</p>' +
             '<p class="w-title-sub">اضغط على محافظة لتتعلم اسمها بالإنجليزية وكلمات وأماكن مشهورة، ثم أجب واكسب 10 نقاط</p>' +
             '<div class="w-points">⭐ نقاطي: <span id="wOmanPts">0</span></div>' +
             '<div class="w-govs" id="wGovs"></div>' +
             '<div class="w-govcard" id="wGovCard" hidden></div>' +
           '</div>' +
           '<div id="wPageWriting" class="w-page" hidden>' +
-            '<h2 class="w-title">✍️ مساعد الكتابة</h2>' +
+            '<h2 class="w-title" dir="ltr">✍️ Writing Assistant</h2><p class="w-title-sub" style="font-size:19px;color:#805ad5">مساعد الكتابة</p>' +
             '<p class="w-title-sub">اكتب جملة إنجليزية، وسينبّهك المساعد لأخطاء بسيطة ويقترح تحسينًا — دون أن يكتب بدلًا منك</p>' +
             '<div class="w-points">⭐ نقاطي: <span id="wWritePts">0</span></div>' +
             '<div id="wExamples"></div>' +
@@ -394,6 +415,9 @@
     function showOmanPts() {
       root.getElementById('wOmanPts').textContent = ostate.pts;
       root.getElementById('wWritePts').textContent = ostate.pts;
+      var ep=root.getElementById('wEnjoyPts'); if(ep) ep.textContent=ostate.pts;
+      var eb=root.getElementById('wEnjoyBadges');
+      if(eb) eb.textContent=[10,40,80,150].filter(function(t){return ostate.pts>=t;}).length;
     }
     var govSel = -1;
     function renderGovs() {
@@ -434,6 +458,40 @@
       });
     }
     renderGovs(); showOmanPts();
+    // Enjoy Learning: today's mission (closed until clicked), points on device only
+    (function(){
+      var today=new Date().toDateString();
+      ostate.days=ostate.days||[]; ostate.mission=ostate.mission||{};
+      if(ostate.days.indexOf(today)<0){ostate.days.push(today); omanSave(ostate);}
+      var dEl=root.getElementById('wEnjoyDays'); if(dEl) dEl.textContent=ostate.days.length;
+      var m=root.getElementById('wMission'), mb=root.getElementById('wMissionBtn');
+      if(mb) mb.addEventListener('click',function(){
+        var open=m.classList.toggle('open'); mb.setAttribute('aria-expanded',open?'true':'false');
+      });
+      var words=[['curious','فضولي',['فضولي','متعب','جائع']],['journey','رحلة',['رحلة','مدرسة','كتاب']],
+        ['brave','شجاع',['شجاع','بطيء','هادئ']],['discover','يكتشف',['يكتشف','ينام','يرسم']]];
+      var w=words[new Date().getDate()%words.length];
+      var wEl=root.getElementById('wWotd'); if(wEl) wEl.textContent=w[0];
+      function missionQuiz(elId,fbId,options,correct,key,msg){
+        var el=root.getElementById(elId); if(!el) return;
+        options.forEach(function(o){
+          var b=document.createElement('button'); b.type='button'; b.className='w-opt'; b.textContent=o;
+          b.addEventListener('click',function(){
+            var fb=root.getElementById(fbId);
+            if(o===correct){ b.classList.add('right');
+              if(!ostate.mission[key]){ ostate.mission[key]=1; ostate.pts+=10; omanSave(ostate); showOmanPts();
+                fb.textContent=msg+' +10 نقاط ⭐'; }
+              else fb.textContent='🎉 صحيح! أنجزتها من قبل يا بطل';
+            } else { b.classList.add('wrong'); fb.textContent='حاول مرة أخرى، أنت قريب! 💪'; }
+          });
+          el.appendChild(b);
+        });
+      }
+      missionQuiz('wWotdOpts','wWotdFb',w[2],w[1],'wotd-'+today,'أحسنت! تعلّمت كلمة اليوم');
+      missionQuiz('wFalajOpts','wFalajFb',
+        ['The falaj flows in Oman.','Oman flows the in falaj.','Flows falaj Oman the in.'],
+        'The falaj flows in Oman.','falaj-'+today,'أبحرت بنجاح على الفلج ⛵');
+    })();
     // Writing assistant page
     var EXAMPLES = ['he go to the market','i like oman','she play football in muscat','They  goes to the wadi','The falaj is beautiful.'];
     var exEl = root.getElementById('wExamples');
