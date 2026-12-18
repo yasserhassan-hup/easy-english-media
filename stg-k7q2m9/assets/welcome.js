@@ -1,541 +1,655 @@
-// Easy English — student welcome page v10 (enjoy learning hub, English-first icons) as entry layer over the SPA.
-// Step 1: welcome. Step 2: interactive hub page with four big icons
-// (Choose your grade / My Journey / Oman Map / Writing Assistant); each
-// opens its own page, with back / forward / home navigation buttons and a
-// breadcrumb. Grade groups enter the existing app routes (#/g{n} term
-// choice). Direct #/... links, search, lessons and
-// continue-where-you-stopped are untouched.
 (function () {
-  'use strict';
-  function isAppRoute() { var h=location.hash||''; return /^#\//.test(h) && h!=='#/welcome'; }
-  var host = null, entered = false, exploring = false, homeGuard = null;
-
-  var COLORS = {1:'#0e7c86',2:'#0e7c86',3:'#0e7c86',4:'#0e7c86',5:'#f47220',
-    6:'#22a85c',7:'#805ad5',8:'#0e7c86',9:'#2696dc',10:'#12355b',11:'#12355b',12:'#c9930a'};
-  var AR = ['الصف الأول','الصف الثاني','الصف الثالث','الصف الرابع','الصف الخامس',
-    'الصف السادس','الصف السابع','الصف الثامن','الصف التاسع','الصف العاشر',
-    'الصف الحادي عشر','الصف الثاني عشر'];
-  var GROUPS = [
-    {from:1, to:4, color:'#0e7c86', icon:'🌱', ar:'الصفوف ١ – ٤', sub:'البداية الممتعة · A fun start'},
-    {from:5, to:8, color:'#805ad5', icon:'⛵', ar:'الصفوف ٥ – ٨', sub:'رحلة الفلج · The Falaj Journey'},
-    {from:9, to:12, color:'#c9930a', icon:'🏆', ar:'الصفوف ٩ – ١٢', sub:'نحو القمة · Towards the top'}
-  ];
-
-  var KIDS =
-  '<svg class="w-kids" viewBox="0 0 520 240" role="img" aria-label="Boy and girl in Omani dress by the falaj">' +
-    '<path d="M0 196 Q90 168 190 190 T400 186 T520 194 V240 H0 Z" fill="#0e4a63"/>' +
-    '<path d="M0 214 Q110 192 230 210 T520 208 V240 H0 Z" fill="#0e7c86"/>' +
-    '<path class="w-flow" d="M-6 226 C90 208 180 234 280 220 S450 206 526 222" fill="none" stroke="#bfeef3" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 14"/>' +
-    '<g stroke="#0b5a63" stroke-width="6" fill="none" stroke-linecap="round">' +
-      '<path d="M52 198 q4-44-8-66"/><path d="M44 132 q-30-16-46-4 M44 132 q-6-30 12-42 M44 132 q26-20 44-10 M44 132 q30-2 40 16"/>' +
-      '<path d="M472 198 q-4-44 8-66"/><path d="M480 132 q30-16 46-4 M480 132 q6-30-12-42 M480 132 q-26-20-44-10 M480 132 q-30-2-40 16"/></g>' +
-    // boy: white dishdasha + mussar
-    '<g><path d="M196 118 L182 200 h56 L224 118 Z" fill="#ffffff"/>' +
-    '<path d="M196 118 h28 l-4 82 h-20 Z" fill="#eef3f6"/>' +
-    '<circle cx="210" cy="96" r="21" fill="#b5794e"/>' +
-    '<path d="M188 92 a22 22 0 0 1 44 0 l-4-16 a24 14 0 0 0-36 0 Z" fill="#c9930a"/>' +
-    '<path d="M190 84 q20-12 40 0" stroke="#12355b" stroke-width="5" fill="none" stroke-linecap="round"/>' +
-    '<circle cx="203" cy="96" r="2.6" fill="#223"/><circle cx="217" cy="96" r="2.6" fill="#223"/>' +
-    '<path d="M203 106 q7 6 14 0" stroke="#223" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
-    '<path d="M194 128 q-22 14-26 34" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round"/>' +
-    '<path d="M226 128 q24-8 34-26" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round"/>' +
-    '<circle cx="262" cy="100" r="7" fill="#b5794e"/></g>' +
-    // girl: teal dress + hijab
-    '<g><path d="M302 122 L284 200 h64 L330 122 Z" fill="#0e7c86"/>' +
-    '<path d="M302 122 h28 l6 78 h-40 Z" fill="#0a5f67" opacity=".55"/>' +
-    '<path d="M316 66 a26 30 0 0 1 26 30 l4 34 h-60 l4-34 a26 30 0 0 1 26-30Z" fill="#f2b705"/>' +
-    '<circle cx="316" cy="98" r="19" fill="#c98a5a"/>' +
-    '<path d="M297 92 a19 19 0 0 1 38 0 l-2-14 a20 12 0 0 0-34 0 Z" fill="#f2b705"/>' +
-    '<circle cx="310" cy="98" r="2.6" fill="#223"/><circle cx="323" cy="98" r="2.6" fill="#223"/>' +
-    '<path d="M309 108 q7 6 14 0" stroke="#223" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
-    '<path d="M300 134 q-22 8-30 26" stroke="#0e7c86" stroke-width="13" fill="none" stroke-linecap="round"/>' +
-    '<path d="M332 134 q20 12 24 30" stroke="#0e7c86" stroke-width="13" fill="none" stroke-linecap="round"/></g>' +
-    // open book between them
-    '<g><path d="M238 168 q22-12 44 0 v26 q-22-12-44 0 Z" fill="#fff"/>' +
-    '<path d="M260 160 v28" stroke="#d5e3e8" stroke-width="3"/>' +
-    '<path d="M244 172 q8-4 12-2 M244 180 q8-4 12-2 M266 170 q8-2 12 2 M266 178 q8-2 12 2" stroke="#0e7c86" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>' +
-  '</svg>';
-
-  var CSS = [
-    ':host{display:block;font-family:Rubik,system-ui,sans-serif;color:#16324a}',
-    '*{box-sizing:border-box}',
-    '.w-wrap{min-height:100%;background:linear-gradient(180deg,#e8f4f5,#f7fbfb 420px,#fff);padding:18px 16px 88px}',
-    '.w-card{max-width:980px;margin:0 auto}',
-    '.w-logo{display:block;width:min(340px,78vw);height:auto;margin:6px auto 4px;background:#fff;border-radius:18px;padding:8px 14px;box-shadow:0 10px 26px rgba(18,53,91,.12);direction:ltr}',
-    '.w-hero{position:relative;border-radius:28px;overflow:hidden;margin:14px 0 0;background:linear-gradient(150deg,#081a30,#12355b 52%,#0d4a63 82%,#0e7c86 135%);color:#fff;box-shadow:0 20px 44px rgba(10,34,64,.28);text-align:center;padding:34px 20px 0}',
-    '.w-hero::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,#c8102e 0 33.3%,#fff 33.3% 66.6%,#007a3d 66.6% 100%)}',
-    '.w-kicker{display:inline-block;background:#ffffff1c;border:1px solid #ffffff38;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.92rem;color:#ffe9a8}',
-    '.w-hero h1{font-size:clamp(30px,5.6vw,50px);line-height:1.2;margin:16px 0 6px;font-weight:900}',
-    '.w-hero h1 .gold{color:#ffd84d}.w-hero h1 .aqua{color:#5fd3dd}',
-    '.w-ar{font-size:clamp(17px,3vw,22px);font-weight:800;color:#eafcff;margin:4px 0 2px}',
-    '.w-sub{color:#cfeef2;font-weight:600;font-size:clamp(14px,2.4vw,17px);margin:6px auto 4px;max-width:640px}',
-    '.w-kids{display:block;width:min(560px,94%);height:auto;margin:10px auto 0}',
-    '.w-flow{animation:w-flow 2.6s linear infinite}@keyframes w-flow{to{stroke-dashoffset:-32}}',
-    '.w-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:24px 0 6px}',
-    '.w-btn{border:0;cursor:pointer;font:inherit;font-weight:900;border-radius:999px;padding:15px 30px;font-size:18px;min-height:56px;transition:transform .18s,box-shadow .18s}',
-    '.w-btn:focus-visible,.w-group:focus-visible,.w-grade:focus-visible{outline:3px solid #f2b705;outline-offset:2px}',
-    '.w-start{background:linear-gradient(180deg,#ffd84d,#f2b705);color:#3a2a00;box-shadow:0 14px 30px rgba(242,183,5,.4)}',
-    '.w-start:hover{transform:translateY(-3px)}',
-    '.w-ghost{background:#fff;color:#12355b;border:2px solid #d5e3e8;box-shadow:0 8px 20px rgba(18,53,91,.1)}',
-    '.w-ghost:hover{transform:translateY(-3px);border-color:#0e7c86}',
-    '.w-note{text-align:center;color:#55707f;font-weight:600;margin:14px 0 0}',
-    '.w-wrap1{background:linear-gradient(180deg,#0b2748,#12355b 46%,#0e4a63);padding-top:26px}',
-    '.w-step1{position:relative;margin:14px calc(50% - 50vw) -88px;padding:8px 18px 34px;text-align:center;color:#fff;background:radial-gradient(900px 480px at 85% -10%,#1b6f7d 0,transparent 60%),radial-gradient(700px 420px at 8% 0,#274b7a 0,transparent 55%),linear-gradient(180deg,#0b2748,#12355b 46%,#0e4a63);overflow:hidden}',
-    '.w-stars{position:absolute;inset:0;pointer-events:none;opacity:.98;filter:drop-shadow(0 0 7px rgba(255,216,77,.95));background-image:radial-gradient(3.6px 3.6px at 12% 18%,#ffd84d,transparent),radial-gradient(3px 3px at 32% 8%,#fff3c4,transparent),radial-gradient(3.6px 3.6px at 58% 14%,#ffd84d,transparent),radial-gradient(3px 3px at 78% 10%,#fff3c4,transparent),radial-gradient(3.6px 3.6px at 92% 24%,#ffd84d,transparent),radial-gradient(2.8px 2.8px at 44% 26%,#fff3c4,transparent)}',
-    '.w-step1>*{position:relative}',
-    '.w-step1 .w-kicker{margin-top:18px;border-color:rgba(242,183,5,.55);background:rgba(242,183,5,.08);color:#ffe9a8}',
-    '.w-step1 h1{font-size:clamp(34px,6vw,58px);line-height:1.25;margin:14px 0 6px;font-weight:900}',
-    '.w-step1 h1 .gold{color:#f2b705}',
-    '.w-step1 .w-sub{color:#d7e9f2;font-size:clamp(16px,2.4vw,20px);line-height:1.9;font-weight:600}',
-    '.w-arch{max-width:760px;margin:26px auto 0;padding:14px 14px 0;border:2px solid rgba(242,183,5,.65);border-bottom:none;border-radius:240px 240px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));box-shadow:0 -12px 44px rgba(242,183,5,.14) inset}',
-    '.w-arch .w-kids{width:100%;margin:0}',
-    '.w-step1 .w-cta{max-width:760px;margin:0 auto;background:linear-gradient(180deg,#0e4a63,#0b3a4f);border:2px solid rgba(242,183,5,.65);border-top:none;border-radius:0 0 28px 28px;padding:22px 18px 26px;display:block}',
-    '.w-step1 .w-start{display:block;width:min(440px,100%);margin:auto;padding:18px;border-radius:18px;background:linear-gradient(180deg,#ffd34d,#f2b705);color:#12355b;font-size:clamp(20px,3vw,24px);box-shadow:0 14px 30px rgba(242,183,5,.35)}',
-    '.w-step1 .w-ghost{display:block;margin:14px auto 0;background:none;border:none;box-shadow:none;color:#bfeef3;font-size:16px;text-decoration:underline;text-underline-offset:5px;padding:8px 14px;min-height:44px}',
-    '.w-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px auto 0;max-width:820px}',
-    '.w-chip{padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);font-weight:700;font-size:15px}',
-    '.w-foot{margin:26px 0 0;color:#9fc3d4;font-size:14px;font-weight:600}',
-    '@media(max-width:560px){.w-arch{border-radius:150px 150px 0 0;padding:10px 8px 0}.w-step1 .w-cta{padding:18px 14px 22px}}',
-    '.w-title{text-align:center;color:#12355b;font-size:clamp(26px,4.6vw,40px);font-weight:900;margin:26px 0 4px}',
-    '.w-title-sub{text-align:center;color:#55707f;font-weight:700;margin:0 0 20px}',
-    '.w-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:980px;margin:0 auto}',
-    '.w-group{position:relative;cursor:pointer;font:inherit;text-align:center;background:linear-gradient(180deg,#fff,#f4fafa);border:3px solid #e1edf0;border-radius:26px;padding:28px 14px 22px;box-shadow:0 14px 30px rgba(18,53,91,.12);transition:transform .2s,box-shadow .2s,border-color .2s;overflow:hidden;animation:w-rise .55s both}',
-    '.w-group::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:linear-gradient(90deg,var(--gc),#f2b705)}',
-    '.w-group:nth-child(2){animation-delay:.08s}.w-group:nth-child(3){animation-delay:.16s}',
-    '@keyframes w-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}',
-    '.w-group:hover{transform:translateY(-6px);box-shadow:0 24px 44px rgba(18,53,91,.18);border-color:var(--gc)}',
-    '.w-group[aria-expanded="true"]{border-color:var(--gc);box-shadow:0 24px 44px rgba(18,53,91,.2)}',
-    '.w-group .ic{font-size:54px;line-height:1.15;display:block}',
-    '.w-group .range{display:block;font-size:clamp(22px,3.4vw,30px);font-weight:900;color:#12355b;margin-top:6px;direction:ltr}',
-    '.w-group .ar{display:block;font-size:17px;font-weight:800;color:var(--gc);margin-top:2px}',
-    '.w-group .sub{display:block;font-size:13.5px;font-weight:700;color:#55707f;margin-top:8px}',
-    '.w-grades{display:none;grid-template-columns:repeat(4,1fr);gap:14px;max-width:980px;margin:18px auto 0}',
-    '.w-grades.open{display:grid;animation:w-rise .4s both}',
-    '.w-grade{cursor:pointer;font:inherit;text-align:center;background:#fff;border:3px solid var(--gc);border-radius:22px;padding:18px 8px 14px;box-shadow:0 12px 26px rgba(18,53,91,.12);transition:transform .18s,box-shadow .18s}',
-    '.w-grade:hover{transform:translateY(-5px);box-shadow:0 20px 38px rgba(18,53,91,.18)}',
-    '.w-grade .num{display:flex;align-items:center;justify-content:center;width:58px;height:58px;margin:0 auto;border-radius:50% 50% 50% 14px;background:var(--gc);color:#fff;font-size:27px;font-weight:900}',
-    '.w-grade .g{display:block;font-weight:900;color:#12355b;margin-top:9px;font-size:16px;direction:ltr}',
-    '.w-grade .a{display:block;font-weight:700;color:#55707f;font-size:14px;margin-top:1px}',
-    '.w-search{position:fixed;left:14px;bottom:14px;z-index:2147483647;background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:2px solid #f2b705;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 22px rgba(10,34,64,.35)}',
-    '.w-search:hover{transform:translateY(-2px)}',
-    '.w-search:focus-visible{outline:3px solid #f2b705;outline-offset:2px}',
-    '@media(max-width:640px){.w-search{padding:9px 14px;font-size:14px}}',
-    '.w-back{display:block;margin:26px auto 0;background:none;border:0;cursor:pointer;font:inherit;font-weight:800;color:#0e7c86;padding:10px 16px;min-height:44px}',
-    '@media(max-width:720px){.w-groups{grid-template-columns:1fr}.w-grades{grid-template-columns:repeat(2,1fr)}.w-hero{padding-top:28px}}',
-    '.w-hub{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:860px;margin:0 auto}',
-    '.w-hub .w-group{padding:38px 16px 30px}',
-    '.w-hub .ic{font-size:72px}',
-    '.w-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:18px auto 6px;max-width:860px}',
-    '.w-nav button{cursor:pointer;font:inherit;font-weight:900;border-radius:999px;padding:11px 22px;min-height:48px;background:#12355b;color:#fff;border:2px solid #f2b705;box-shadow:0 8px 20px rgba(18,53,91,.18)}',
-    '.w-nav button:disabled{opacity:.35;cursor:default;box-shadow:none}',
-    '.w-crumb{text-align:center;color:#55707f;font-weight:800;margin:8px 0 0}',
-    '.w-page{max-width:860px;margin:0 auto}',
-    '.w-govs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}',
-    '.w-gov{cursor:pointer;font:inherit;font-weight:900;color:#12355b;background:#e6f4f3;border:3px solid #0e7c86;border-radius:16px;padding:16px 6px;min-height:60px;font-size:17px}',
-    '.w-gov.sel{background:#0e7c86;color:#fff}.w-gov.done{border-color:#f2b705}',
-    '.w-govcard{margin-top:16px;border:3px solid #f2b705;border-radius:20px;padding:18px;background:#fffdf4;text-align:right}',
-    '.w-govcard h3{margin:0 0 8px;color:#12355b;font-size:22px}',
-    '.w-chip2{display:inline-block;background:#0e7c86;color:#fff;border-radius:999px;padding:4px 14px;margin:3px;font-weight:700}',
-    '.w-opt{cursor:pointer;font:inherit;font-weight:800;background:#fff;border:3px solid #12355b;border-radius:12px;padding:11px 18px;margin:4px;min-height:50px}',
-    '.w-opt.right{background:#1a8f4a;color:#fff;border-color:#1a8f4a}.w-opt.wrong{background:#c0392b;color:#fff;border-color:#c0392b}',
-    '.w-points{text-align:center;font-weight:900;color:#12355b;background:#fff;border:3px solid #f2b705;border-radius:16px;padding:12px;margin:0 auto 16px;max-width:860px}',
-    '.w-write{width:100%;min-height:96px;font:inherit;font-size:18px;padding:14px;border:3px solid #0e7c86;border-radius:16px;direction:ltr;text-align:left}',
-    '.w-ex{cursor:pointer;font:inherit;background:#fff;border:2px dashed #f2b705;border-radius:999px;padding:9px 16px;margin:4px;direction:ltr}',
-    '.w-hint{background:#fff8e1;border-inline-start:6px solid #f2b705;border-radius:10px;padding:11px 14px;margin:9px 0;font-weight:700;text-align:right}',
-    '.w-hint.good{background:#e6f7ec;border-inline-start-color:#1a8f4a}',
-    '@media(max-width:560px){.w-hub{grid-template-columns:1fr}.w-hub .w-group{padding:26px 12px 20px}.w-hub .ic{font-size:56px}}',
-    '.w-enjoy{max-width:860px;margin:18px auto 0;background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:3px solid #f2b705;border-radius:26px;padding:20px;text-align:center;box-shadow:0 16px 36px rgba(18,53,91,.22)}',
-    '.w-enjoy h2{margin:0;font-size:clamp(26px,4.6vw,40px);font-weight:900;direction:ltr}',
-    '.w-enjoy .ar2{font-size:20px;font-weight:900;color:#ffd84d;margin:2px 0 6px}',
-    '.w-enjoy p{margin:4px auto;color:#eafcff;font-weight:700;line-height:1.8}',
-    '.w-hud{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 4px}',
-    '.w-pill{background:#fff;color:#12355b;border-radius:999px;padding:9px 16px;font-weight:900}',
-    '.w-mission{max-width:860px;margin:16px auto 0;background:#fff;border:3px solid #e1edf0;border-radius:22px;overflow:hidden;text-align:right}',
-    '.w-mission>button{width:100%;border:0;background:#fff8e1;padding:16px;font:inherit;font-weight:900;color:#12355b;cursor:pointer;text-align:right}',
-    '.w-mission .body{display:none;padding:16px}.w-mission.open .body{display:block}',
-    '.w-mission .word{font-size:30px;font-weight:900;direction:ltr;color:#0e7c86}',
-    '@media(prefers-reduced-motion:reduce){.w-group,.w-grades.open,.w-flow{animation:none!important;transition:none!important}}'
-  ].join('\n');
-
-  function lastLesson() {
-    try {
-      var last = JSON.parse(localStorage.getItem('eh:last') || 'null');
-      if (last && /^#\//.test(last.hash || '')) return last;
-    } catch (e) {}
-    return null;
-  }
-
-  function enterApp(hash) {
-    entered = true;
-    if (homeGuard) { homeGuard.disconnect(); homeGuard = null; }
-    if (host) { host.remove(); host = null; }
-    var home = document.getElementById('ee-home');
-    if (home) home.remove();
-    document.documentElement.style.overflow = '';
-    addBackButton();
-    if (location.hash !== hash) location.hash = hash;
-  }
-
-  function addBackButton() {
-    var b = document.getElementById('ee-home-back');
-    if (!b) {
-      b = document.createElement('button');
-      b.id = 'ee-home-back'; b.type = 'button';
-      b.textContent = '⌂ الرئيسية · Home';
-      b.style.cssText = 'position:fixed;bottom:14px;inset-inline-end:14px;z-index:9998;background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.25)';
-      document.body.appendChild(b);
-    }
-    b.onclick = function () {
-      history.pushState(null, '', location.pathname + location.search);
-      entered = false;
-      showWelcome(2);
-    };
-  }
-
-  function groupGrades(g) {
-    var html = '';
-    for (var n = g.from; n <= g.to; n++) {
-      html += '<button type="button" class="w-grade" data-grade="' + n + '" style="--gc:' + COLORS[n] + '"' +
-        ' aria-label="Grade ' + n + ' ' + AR[n - 1] + '">' +
-        '<span class="num">' + n + '</span><span class="g">Grade ' + n + '</span>' +
-        '<span class="a" lang="ar">' + AR[n - 1] + '</span></button>';
-    }
-    return html;
-  }
-
-
-  var GOVS=[
-    ['مسقط','Muscat','capital = عاصمة|sea = بحر|port = ميناء','Sultan Qaboos Grand Mosque, Muttrah Corniche, Royal Opera House','Muscat is the ______ of Oman.','capital|desert|mountain',0],
-    ['ظفار','Dhofar','rain = مطر|green = أخضر|camel = جمل','Salalah, Al Mughsail Beach, Frankincense trees','Salalah is famous for ______ in summer (Khareef).','snow|rain and green hills|ice',1],
-    ['مسندم','Musandam','fjord = خليج ضيق|boat = قارب|dolphin = دلفين','Khasab, Telegraph Island, fjords','In Musandam, you can see ______ in the sea.','dolphins|penguins|bears',0],
-    ['البريمي','Al Buraimi','oasis = واحة|fort = حصن|date palm = نخلة تمر','Al Buraimi Oasis, Al Hillah Fort','An oasis has water and ______ trees.','pine|palm|apple',1],
-    ['الداخلية','Ad Dakhiliyah','mountain = جبل|castle = قلعة|falaj = فلج','Nizwa Fort, Jabal Akhdar, Bahla Fort','Nizwa is famous for its old ______.','fort|airport|beach',0],
-    ['شمال الباطنة','North Al Batinah','farm = مزرعة|fish = سمك|coast = ساحل','Sohar, Sohar Fort, farms and beaches','Sohar is a city on the ______.','coast|desert only|snow',0],
-    ['جنوب الباطنة','South Al Batinah','hot spring = عين حارة|wadi = وادي|village = قرية','Rustaq, Al Hazm Castle, Ain Al Kasfah','Ain Al Kasfah is a hot ______.','spring|mountain|market',0],
-    ['جنوب الشرقية','South Ash Sharqiyah','turtle = سلحفاة|sand = رمل|island = جزيرة','Sur, Ras Al Jinz turtles, Masirah Island','At Ras Al Jinz, ______ come to the beach.','turtles|lions|wolves',0],
-    ['شمال الشرقية','North Ash Sharqiyah','desert = صحراء|dune = كثيب رملي|pool = بركة','Wahiba Sands, Wadi Bani Khalid, Ibra','Wahiba Sands has big sand ______.','dunes|lakes|forests',0],
-    ['الظاهرة','Ad Dhahirah','heritage = تراث|tower = برج|valley = وادي','Ibri, Bat tombs, old towers','Bat is famous for very old ______.','tombs|towers of glass|trains',0],
-    ['الوسطى','Al Wusta','empty = خالٍ|gazelle = غزال|rock garden = حديقة صخرية','Duqm, Al Huqf, Arabian Oryx Sanctuary','The Arabian ______ lives in Al Wusta.','oryx|elephant|tiger',0]
-  ];
-  var VERBS={go:'goes',play:'plays',like:'likes',watch:'watches',read:'reads',write:'writes',run:'runs',eat:'eats',drink:'drinks',live:'lives',study:'studies',speak:'speaks',swim:'swims',visit:'visits',love:'loves',need:'needs',want:'wants',work:'works',teach:'teaches',fly:'flies',wash:'washes',fix:'fixes',try:'tries',carry:'carries',sing:'sings',dance:'dances',cook:'cooks',help:'helps'};
-  function omanState(){ try{return JSON.parse(localStorage.getItem('ee:oman')||'{}');}catch(e){return{};} }
-  function omanSave(s){ try{localStorage.setItem('ee:oman',JSON.stringify(s));}catch(e){} }
-  function checkSentence(s){
-    var hints=[],t=s.trim();
-    if(!t)return['اكتب جملة أولاً ثم اضغط «افحص جملتي».'];
-    if(!/^[A-Z]/.test(t))hints.push('🔠 ابدأ الجملة بحرف كبير (Capital letter). مثال: <span dir="ltr">The sun is hot.</span>');
-    if(!/[.!?]$/.test(t))hints.push('⏺️ أنهِ الجملة بنقطة أو علامة مناسبة (. أو ! أو ?).');
-    if(/ {2,}/.test(s))hints.push('↔️ توجد مسافات زائدة بين الكلمات؛ اجعلها مسافة واحدة.');
-    if(/(^| )i( |$|[.,!?])/.test(t))hints.push('🙋 كلمة <b dir="ltr">I</b> (أنا) تُكتب دائمًا بحرف كبير.');
-    var m=t.match(/\b(he|she|it)\s+([a-z]+)\b/i);
-    if(m&&VERBS[m[2].toLowerCase()]&&m[2].toLowerCase()!==VERBS[m[2].toLowerCase()])
-      hints.push('⚙️ مع <b dir="ltr">he / she / it</b> نضيف <b dir="ltr">-s</b> أو <b dir="ltr">-es</b> للفعل: <span dir="ltr">he '+m[2].toLowerCase()+' → he '+VERBS[m[2].toLowerCase()]+'</span>. جرّب تعديلها بنفسك!');
-    var m2=t.match(/\b(they|we|you)\s+([a-z]+(?:s|es))\b/i);
-    if(m2&&Object.keys(VERBS).some(function(v){return VERBS[v]===m2[2].toLowerCase();}))
-      hints.push('⚙️ مع <b dir="ltr">they / we / you</b> يبقى الفعل بدون <b dir="ltr">-s</b>. راجع الفعل في جملتك وحاول إصلاحه.');
-    var pn=t.match(/\b(oman|muscat|salalah|nizwa|sohar|sur|duqm)\b/);
-    if(pn)hints.push('📍 أسماء الأماكن تبدأ بحرف كبير: <span dir="ltr">'+pn[1].charAt(0).toUpperCase()+pn[1].slice(1)+'</span>.');
-    if(/\b(\w+)\s+\1\b/i.test(t))hints.push('🔁 توجد كلمة مكررة مرتين متتاليتين؛ احذف واحدة.');
-    if(!hints.length)hints.push('✅ جملة سليمة من الأخطاء البسيطة التي أفحصها. أحسنت!');
-    hints.push('🌟 اقتراح تحسين: أضف كلمة وصف مثل <span dir="ltr">beautiful / big / happy</span>، أو سببًا بـ <span dir="ltr">because</span>، لتجعل جملتك أغنى — بصياغتك أنت.');
-    return hints;
-  }
-
-  function showWelcome(step) {
-    if (host || isAppRoute()) return;
-    exploring = false;
-    host = document.createElement('div');
-    host.id = 'ee-welcome';
-    host.style.cssText = 'position:fixed;inset:0;z-index:2147483000;overflow-y:auto;background:#f4f8fa';
-    document.body.appendChild(host);
-    document.documentElement.style.overflow = 'hidden';
-    var hideHome = function () {
-      var home = document.getElementById('ee-home');
-      if (home && !exploring) home.style.display = 'none';
-    };
-    hideHome();
-    if (!homeGuard && 'MutationObserver' in window) {
-      homeGuard = new MutationObserver(hideHome);
-      homeGuard.observe(document.body, { childList: true });
-    }
-    var root = host.attachShadow({ mode: 'open' });
-    var last = lastLesson();
-    var continueBtn = last
-      ? '<button type="button" class="w-btn w-ghost w-continue">▶ أكمل من حيث توقفت · Continue</button>' : '';
-
-    var groups = GROUPS.map(function (g, i) {
-      return '<button type="button" class="w-group" data-group="' + i + '" style="--gc:' + g.color + '"' +
-        ' aria-expanded="false" aria-label="Grades ' + g.from + ' to ' + g.to + '">' +
-        '<span class="ic" aria-hidden="true">' + g.icon + '</span>' +
-        '<span class="range">Grades ' + g.from + '–' + g.to + '</span>' +
-        '<span class="ar" lang="ar">' + g.ar + '</span>' +
-        '<span class="sub">' + g.sub + '</span></button>';
-    }).join('');
-    var panels = GROUPS.map(function (g, i) {
-      return '<div class="w-grades" id="wGrades' + i + '">' + groupGrades(g) + '</div>';
-    }).join('');
-
-    root.innerHTML =
-      '<style>' + CSS + '</style>' +
-      '<div class="w-wrap" dir="rtl" lang="ar"><div class="w-card">' +
-        '<img class="w-logo" src="./assets/logo-horizontal.svg" alt="Easy English with Yasser Hassan" width="340" height="136">' +
-        '<section id="wStep1" class="w-step1"' + (step === 2 ? ' hidden' : '') + '>' +
-          '<div class="w-stars" aria-hidden="true"></div>' +
-          '<span class="w-kicker">🇴🇲 منصة الإنجليزية لطلاب سلطنة عمان · الصفوف 1 – 12</span>' +
-          '<h1>أهلاً بكم في <span class="gold">رحلة الفلج!</span></h1>' +
-          '<p class="w-sub">تعلّم الإنجليزية خطوة خطوة على ضفاف الفلج: شرح واضح، تدريبات ممتعة، ونقاط وشارات في رحلتك كل يوم.</p>' +
-          '<div class="w-arch">' + KIDS + '</div>' +
-          '<div class="w-cta">' +
-            '<button type="button" class="w-btn w-start" id="wStart">ابدأ التعلّم الآن · Start Learning ←</button>' +
-            continueBtn +
-          '</div>' +
-          '<div class="w-chips"><span class="w-chip">🎧 Listen · اسمع</span><span class="w-chip">✏️ Practise · تدرّب</span><span class="w-chip">🏆 Test · اختبر نفسك</span><span class="w-chip">🧭 My Journey · رحلتي</span></div>' +
-          '<p class="w-foot">Easy English with Yasser Hassan · تعليم أوضح… وتعلّم أمتع</p>' +
-        '</section>' +
-        '<section id="wStep2"' + (step === 2 ? '' : ' hidden') + '>' +
-          '<div class="w-nav" role="navigation" aria-label="التنقل بين الصفحات">' +
-            '<button type="button" id="wNavBack">Back · رجوع →</button>' +
-            '<button type="button" id="wNavHome">⌂ Home · الرئيسية</button>' +
-            '<button type="button" id="wNavFwd">← Forward · تقدّم</button>' +
-          '</div>' +
-          '<p class="w-crumb" id="wCrumb">الرئيسية</p>' +
-          '<div id="wPageHub">' +
-            '<div class="w-enjoy"><h2>Enjoy Learning! 🎉</h2><div class="ar2">استمتع بالتعلّم</div>' +
-            '<p>Play, earn points and collect stars on the falaj · العب واكسب النقاط واجمع النجوم على الفلج</p>' +
-            '<div class="w-hud"><span class="w-pill">⭐ My Points · نقاطي: <b id="wEnjoyPts">0</b></span>' +
-            '<span class="w-pill">🔥 Days · أيام متتالية: <b id="wEnjoyDays">1</b></span>' +
-            '<span class="w-pill">🏅 Badges · شاراتي: <b id="wEnjoyBadges">0</b></span></div>' +
-            '<p style="font-size:13px">نقاطك وتقدّمك محفوظة على جهازك فقط</p></div>' +
-            '<div class="w-mission" id="wMission"><button type="button" id="wMissionBtn" aria-expanded="false">🌅 Today\'s Mission · مهمة اليوم — اضغط لتفتح</button>' +
-            '<div class="body"><p>Word of the Day · كلمة اليوم:</p><div class="word" id="wWotd"></div>' +
-            '<p id="wWotdQ">ما معناها؟</p><div id="wWotdOpts"></div><div id="wWotdFb" style="font-weight:900;margin-top:8px"></div>' +
-            '<p style="margin-top:16px">Falaj Challenge · تحدّي الفلج: رتّب الجملة <b dir="ltr">falaj / The / Oman / in / flows</b></p>' +
-            '<div id="wFalajOpts"></div><div id="wFalajFb" style="font-weight:900;margin-top:8px"></div></div></div>' +
-            '<h2 class="w-title" dir="ltr">What do you want to do today?</h2>' +
-            '<p class="w-title-sub">ماذا تريد أن تفعل اليوم؟ اضغط أي أيقونة لتفتح صفحتها</p>' +
-            '<div class="w-hub">' +
-              '<button type="button" class="w-group" data-page="grades" style="--gc:#0e7c86"><span class="ic">🎓</span><span class="range">Choose Your Grade</span><span class="ar" lang="ar">اختر صفك</span><span class="sub">الصفوف ١ – ١٢ · دروسك وفصولك</span></button>' +
-              '<button type="button" class="w-group" data-page="journey" style="--gc:#c8102e"><span class="ic">🧭</span><span class="range">My Journey</span><span class="ar" lang="ar">رحلتي</span><span class="sub">مساري ونقاطي ومراجعتي</span></button>' +
-              '<button type="button" class="w-group" data-page="map" style="--gc:#007a3d"><span class="ic">🗺️</span><span class="range">Oman Map</span><span class="ar" lang="ar">خريطة عمان</span><span class="sub">محافظات سلطنة عمان بالإنجليزية</span></button>' +
-              '<button type="button" class="w-group" data-page="writing" style="--gc:#805ad5"><span class="ic">✍️</span><span class="range">Writing Assistant</span><span class="ar" lang="ar">مساعد الكتابة</span><span class="sub">اكتب جملة وسننبهك لأخطائك</span></button>' +
-            '</div>' +
-            (continueBtn ? '<div class="w-cta">' + continueBtn + '</div>' : '') +
-          '</div>' +
-          '<div id="wPageGrades" hidden>' +
-            '<h2 class="w-title" dir="ltr">Choose Your Grade</h2><p class="w-title-sub" style="font-size:19px;color:#0e7c86">اختر صفّك</p>' +
-            '<p class="w-title-sub">ثلاث محطات على الفلج، وكل محطة فيها صفوفها</p>' +
-            '<div class="w-groups">' + groups + '</div>' + panels +
-          '</div>' +
-          '<div id="wPageMap" class="w-page" hidden>' +
-            '<h2 class="w-title" dir="ltr">🗺️ Oman Map</h2><p class="w-title-sub" style="font-size:19px;color:#007a3d">خريطة عمان التعليمية</p>' +
-            '<p class="w-title-sub">اضغط على محافظة لتتعلم اسمها بالإنجليزية وكلمات وأماكن مشهورة، ثم أجب واكسب 10 نقاط</p>' +
-            '<div class="w-points">⭐ نقاطي: <span id="wOmanPts">0</span></div>' +
-            '<div class="w-govs" id="wGovs"></div>' +
-            '<div class="w-govcard" id="wGovCard" hidden></div>' +
-          '</div>' +
-          '<div id="wPageWriting" class="w-page" hidden>' +
-            '<h2 class="w-title" dir="ltr">✍️ Writing Assistant</h2><p class="w-title-sub" style="font-size:19px;color:#805ad5">مساعد الكتابة</p>' +
-            '<p class="w-title-sub">اكتب جملة إنجليزية، وسينبّهك المساعد لأخطاء بسيطة ويقترح تحسينًا — دون أن يكتب بدلًا منك</p>' +
-            '<div class="w-points">⭐ نقاطي: <span id="wWritePts">0</span></div>' +
-            '<div id="wExamples"></div>' +
-            '<textarea class="w-write" id="wWriteTxt" placeholder="Write your sentence here..." aria-label="اكتب جملتك بالإنجليزية"></textarea>' +
-            '<div class="w-cta"><button type="button" class="w-btn w-start" id="wWriteCheck">افحص جملتي 🔍</button></div>' +
-            '<div id="wWriteOut"></div>' +
-          '</div>' +
-        '</section>' +
-      '</div></div>' +
-      '<button type="button" class="w-search" id="wSearch" aria-label="بحث شامل · Global search">🔍 بحث · Search</button>';
-
-    var PAGES = {welcome:'الترحيب', hub:'الرئيسية', grades:'الرئيسية › اختر صفك',
-      journey:'الرئيسية › رحلتي', map:'الرئيسية › خريطة عمان', writing:'الرئيسية › مساعد الكتابة'};
-    var stack = [step === 2 ? 'hub' : 'welcome'], idx = 0;
-    function renderPage() {
-      var page = stack[idx];
-      root.getElementById('wStep1').hidden = page !== 'welcome';
-      root.getElementById('wStep2').hidden = page === 'welcome';
-      root.getElementById('wPageHub').hidden = page !== 'hub' && page !== 'journey';
-      root.getElementById('wPageGrades').hidden = page !== 'grades';
-      root.getElementById('wPageMap').hidden = page !== 'map';
-      root.getElementById('wPageWriting').hidden = page !== 'writing';
-      root.getElementById('wCrumb').textContent = PAGES[page] || 'الرئيسية';
-      root.getElementById('wNavBack').disabled = idx <= 0;
-      root.getElementById('wNavFwd').disabled = idx >= stack.length - 1;
-      var wrap = root.querySelector('.w-wrap');
-      if (wrap) wrap.classList.toggle('w-wrap1', page === 'welcome');
-      if (page === 'journey') { if (window.__eeOpenJourney) window.__eeOpenJourney(); }
-      else if (window.__eeCloseJourney) window.__eeCloseJourney();
-      host.scrollTop = 0;
-    }
-    function navigate(page) {
-      if (stack[idx] === page) { renderPage(); return; }
-      stack = stack.slice(0, idx + 1); stack.push(page); idx++;
-      renderPage();
-    }
-    function goNav(delta) {
-      var n = idx + delta;
-      if (n < 0 || n >= stack.length) return;
-      idx = n; renderPage();
-    }
-    window.__eeNav = {
-      back: function () { goNav(-1); },
-      forward: function () { goNav(1); },
-      home: function () { navigate('hub'); }
-    };
-    root.getElementById('wSearch').addEventListener('click', function () {
-      if (window.__eeOpenSearch) { window.__eeOpenSearch(); return; }
-      var b = document.getElementById('ee-search-btn');
-      if (b) b.click();
-    });
-    root.getElementById('wStart').addEventListener('click', function () { navigate('hub'); });
-    root.getElementById('wNavBack').addEventListener('click', function () { goNav(-1); });
-    root.getElementById('wNavFwd').addEventListener('click', function () { goNav(1); });
-    root.getElementById('wNavHome').addEventListener('click', function () { navigate('hub'); });
-    root.querySelectorAll('[data-page]').forEach(function (btn) {
-      btn.addEventListener('click', function () { navigate(btn.dataset.page); });
-    });
-    root.querySelectorAll('.w-continue').forEach(function (b) {
-      b.addEventListener('click', function () { enterApp(last.hash); });
-    });
-    root.querySelectorAll('.w-group[data-group]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var i = btn.dataset.group;
-        var panel = root.getElementById('wGrades' + i);
-        var open = panel.classList.contains('open');
-        root.querySelectorAll('.w-grades').forEach(function (p) { p.classList.remove('open'); });
-        root.querySelectorAll('.w-group[data-group]').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
-        if (!open) {
-          panel.classList.add('open');
-          btn.setAttribute('aria-expanded', 'true');
-          panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-      });
-    });
-    // Oman map page
-    var ostate = omanState(); ostate.pts = ostate.pts || 0; ostate.done = ostate.done || {}; ostate.clean = ostate.clean || {};
-    function showOmanPts() {
-      root.getElementById('wOmanPts').textContent = ostate.pts;
-      root.getElementById('wWritePts').textContent = ostate.pts;
-      var ep=root.getElementById('wEnjoyPts'); if(ep) ep.textContent=ostate.pts;
-      var eb=root.getElementById('wEnjoyBadges');
-      if(eb) eb.textContent=[10,40,80,150].filter(function(t){return ostate.pts>=t;}).length;
-    }
-    var govSel = -1;
-    function renderGovs() {
-      var el = root.getElementById('wGovs'); el.innerHTML = '';
-      GOVS.forEach(function (g, i) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'w-gov' + (i === govSel ? ' sel' : '') + (ostate.done[g[1]] ? ' done' : '');
-        b.textContent = g[0] + (ostate.done[g[1]] ? ' ✓' : '');
-        b.addEventListener('click', function () { govSel = i; renderGovs(); showGov(g); });
-        el.appendChild(b);
-      });
-    }
-    function showGov(g) {
-      var card = root.getElementById('wGovCard');
-      card.hidden = false;
-      card.innerHTML = '<h3>' + g[0] + ' — <span dir="ltr">' + g[1] + '</span></h3><div>' +
-        g[2].split('|').map(function (x) { return '<span class="w-chip2">' + x + '</span>'; }).join('') +
-        '</div><p dir="ltr" style="text-align:left;font-weight:700">📍 Famous places: ' + g[3] + '</p>' +
-        '<p dir="ltr" style="text-align:left;font-weight:800">❓ ' + g[4] + '</p><div>' +
-        g[5].split('|').map(function (o, i) {
-          return '<button type="button" class="w-opt" data-i="' + i + '" dir="ltr">' + o + '</button>';
-        }).join('') + '</div><div id="wGovFb" style="font-weight:800;margin-top:8px"></div>';
-      card.querySelectorAll('.w-opt').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var fb = root.getElementById('wGovFb');
-          if (+b.dataset.i === g[6]) {
-            b.classList.add('right');
-            if (!ostate.done[g[1]]) {
-              ostate.done[g[1]] = 1; ostate.pts += 10; omanSave(ostate); showOmanPts(); renderGovs();
-              fb.textContent = '🎉 أحسنت! +10 نقاط';
-            } else fb.textContent = '🎉 صحيح! (أخذت نقاط هذه المحافظة من قبل)';
-          } else {
-            b.classList.add('wrong');
-            fb.textContent = 'حاول مرة أخرى 💪 تلميح: اقرأ الكلمات والأماكن بالأعلى.';
-          }
-        });
-      });
-    }
-    renderGovs(); showOmanPts();
-    // Enjoy Learning: today's mission (closed until clicked), points on device only
-    (function(){
-      var today=new Date().toDateString();
-      ostate.days=ostate.days||[]; ostate.mission=ostate.mission||{};
-      if(ostate.days.indexOf(today)<0){ostate.days.push(today); omanSave(ostate);}
-      var dEl=root.getElementById('wEnjoyDays'); if(dEl) dEl.textContent=ostate.days.length;
-      var m=root.getElementById('wMission'), mb=root.getElementById('wMissionBtn');
-      if(mb) mb.addEventListener('click',function(){
-        var open=m.classList.toggle('open'); mb.setAttribute('aria-expanded',open?'true':'false');
-      });
-      var words=[['curious','فضولي',['فضولي','متعب','جائع']],['journey','رحلة',['رحلة','مدرسة','كتاب']],
-        ['brave','شجاع',['شجاع','بطيء','هادئ']],['discover','يكتشف',['يكتشف','ينام','يرسم']]];
-      var w=words[new Date().getDate()%words.length];
-      var wEl=root.getElementById('wWotd'); if(wEl) wEl.textContent=w[0];
-      function missionQuiz(elId,fbId,options,correct,key,msg){
-        var el=root.getElementById(elId); if(!el) return;
-        options.forEach(function(o){
-          var b=document.createElement('button'); b.type='button'; b.className='w-opt'; b.textContent=o;
-          b.addEventListener('click',function(){
-            var fb=root.getElementById(fbId);
-            if(o===correct){ b.classList.add('right');
-              if(!ostate.mission[key]){ ostate.mission[key]=1; ostate.pts+=10; omanSave(ostate); showOmanPts();
-                fb.textContent=msg+' +10 نقاط ⭐'; }
-              else fb.textContent='🎉 صحيح! أنجزتها من قبل يا بطل';
-            } else { b.classList.add('wrong'); fb.textContent='حاول مرة أخرى، أنت قريب! 💪'; }
-          });
-          el.appendChild(b);
-        });
-      }
-      missionQuiz('wWotdOpts','wWotdFb',w[2],w[1],'wotd-'+today,'أحسنت! تعلّمت كلمة اليوم');
-      missionQuiz('wFalajOpts','wFalajFb',
-        ['The falaj flows in Oman.','Oman flows the in falaj.','Flows falaj Oman the in.'],
-        'The falaj flows in Oman.','falaj-'+today,'أبحرت بنجاح على الفلج ⛵');
-    })();
-    // Writing assistant page
-    var EXAMPLES = ['he go to the market','i like oman','she play football in muscat','They  goes to the wadi','The falaj is beautiful.'];
-    var exEl = root.getElementById('wExamples');
-    EXAMPLES.forEach(function (e) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'w-ex'; b.textContent = e;
-      b.addEventListener('click', function () { root.getElementById('wWriteTxt').value = e; });
-      exEl.appendChild(b);
-    });
-    root.getElementById('wWriteCheck').addEventListener('click', function () {
-      var s = root.getElementById('wWriteTxt').value;
-      var hints = checkSentence(s);
-      var out = root.getElementById('wWriteOut');
-      var clean = hints.length === 2 && hints[0].indexOf('✅') === 0;
-      out.innerHTML = hints.map(function (h) {
-        return '<div class="w-hint' + (h.indexOf('✅') === 0 ? ' good' : '') + '">' + h + '</div>';
-      }).join('');
-      if (clean && !ostate.clean[s.trim().toLowerCase()]) {
-        ostate.clean[s.trim().toLowerCase()] = 1; ostate.pts += 5; omanSave(ostate); showOmanPts();
-        out.innerHTML += '<div class="w-hint good">⭐ +5 نقاط لكتابة جملة سليمة!</div>';
-      }
-    });
-    renderPage();
-    root.querySelectorAll('.w-grade').forEach(function (btn) {
-      btn.addEventListener('click', function () { enterApp('#/g' + btn.dataset.grade); });
-    });
-  }
-
-  window.addEventListener('hashchange', function () {
-    if (isAppRoute() && host) { entered = true; host.remove(); host = null; document.documentElement.style.overflow = ''; addBackButton(); }
-    else if (!isAppRoute() && entered && !exploring && !host) { entered = false; showWelcome(2); }
-  });
-
-  function boot() { if (!isAppRoute() && !entered) showWelcome(1); }
-  boot();
-  document.addEventListener('DOMContentLoaded', boot);
-  window.addEventListener('load', boot);
-  var tries = 0;
-  var heal = setInterval(function () {
-    tries++;
-    if (entered || isAppRoute() || tries > 40) { clearInterval(heal); return; }
-    if (!host || !document.body.contains(host)) { host = null; showWelcome(1); }
-    var home = document.getElementById('ee-home');
-    if (home) home.style.display = 'none';
-    if (host) host.style.zIndex = '2147483000';
-  }, 250);
+'use strict';
+function isAppRoute() { var h=location.hash||''; return /^#\//.test(h) && h!=='#/welcome'; }
+var host = null, entered = false, exploring = false, homeGuard = null;
+var COLORS = {1:'#0e7c86',2:'#0e7c86',3:'#0e7c86',4:'#0e7c86',5:'#f47220',
+6:'#22a85c',7:'#805ad5',8:'#0e7c86',9:'#2696dc',10:'#12355b',11:'#12355b',12:'#c9930a'};
+var AR = ['الصف الأول','الصف الثاني','الصف الثالث','الصف الرابع','الصف الخامس',
+'الصف السادس','الصف السابع','الصف الثامن','الصف التاسع','الصف العاشر',
+'الصف الحادي عشر','الصف الثاني عشر'];
+var GROUPS = [
+{from:1, to:4, color:'#0e7c86', icon:'🌱', ar:'الصفوف ١ – ٤', sub:'البداية الممتعة · A fun start'},
+{from:5, to:8, color:'#805ad5', icon:'⛵', ar:'الصفوف ٥ – ٨', sub:'رحلة الفلج · The Falaj Journey'},
+{from:9, to:12, color:'#c9930a', icon:'🏆', ar:'الصفوف ٩ – ١٢', sub:'نحو القمة · Towards the top'}
+];
+var KIDS =
+'<svg class="w-kids" viewBox="0 0 520 240" role="img" aria-label="Boy and girl in Omani dress by the falaj">' +
+'<path d="M0 196 Q90 168 190 190 T400 186 T520 194 V240 H0 Z" fill="#0e4a63"/>' +
+'<path d="M0 214 Q110 192 230 210 T520 208 V240 H0 Z" fill="#0e7c86"/>' +
+'<path class="w-flow" d="M-6 226 C90 208 180 234 280 220 S450 206 526 222" fill="none" stroke="#bfeef3" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 14"/>' +
+'<g stroke="#0b5a63" stroke-width="6" fill="none" stroke-linecap="round">' +
+'<path d="M52 198 q4-44-8-66"/><path d="M44 132 q-30-16-46-4 M44 132 q-6-30 12-42 M44 132 q26-20 44-10 M44 132 q30-2 40 16"/>' +
+'<path d="M472 198 q-4-44 8-66"/><path d="M480 132 q30-16 46-4 M480 132 q6-30-12-42 M480 132 q-26-20-44-10 M480 132 q-30-2-40 16"/></g>' +
+'<g><path d="M196 118 L182 200 h56 L224 118 Z" fill="#ffffff"/>' +
+'<path d="M196 118 h28 l-4 82 h-20 Z" fill="#eef3f6"/>' +
+'<circle cx="210" cy="96" r="21" fill="#b5794e"/>' +
+'<path d="M188 92 a22 22 0 0 1 44 0 l-4-16 a24 14 0 0 0-36 0 Z" fill="#c9930a"/>' +
+'<path d="M190 84 q20-12 40 0" stroke="#12355b" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+'<circle cx="203" cy="96" r="2.6" fill="#223"/><circle cx="217" cy="96" r="2.6" fill="#223"/>' +
+'<path d="M203 106 q7 6 14 0" stroke="#223" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+'<path d="M194 128 q-22 14-26 34" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round"/>' +
+'<path d="M226 128 q24-8 34-26" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round"/>' +
+'<circle cx="262" cy="100" r="7" fill="#b5794e"/></g>' +
+'<g><path d="M302 122 L284 200 h64 L330 122 Z" fill="#0e7c86"/>' +
+'<path d="M302 122 h28 l6 78 h-40 Z" fill="#0a5f67" opacity=".55"/>' +
+'<path d="M316 66 a26 30 0 0 1 26 30 l4 34 h-60 l4-34 a26 30 0 0 1 26-30Z" fill="#f2b705"/>' +
+'<circle cx="316" cy="98" r="19" fill="#c98a5a"/>' +
+'<path d="M297 92 a19 19 0 0 1 38 0 l-2-14 a20 12 0 0 0-34 0 Z" fill="#f2b705"/>' +
+'<circle cx="310" cy="98" r="2.6" fill="#223"/><circle cx="323" cy="98" r="2.6" fill="#223"/>' +
+'<path d="M309 108 q7 6 14 0" stroke="#223" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+'<path d="M300 134 q-22 8-30 26" stroke="#0e7c86" stroke-width="13" fill="none" stroke-linecap="round"/>' +
+'<path d="M332 134 q20 12 24 30" stroke="#0e7c86" stroke-width="13" fill="none" stroke-linecap="round"/></g>' +
+'<g><path d="M238 168 q22-12 44 0 v26 q-22-12-44 0 Z" fill="#fff"/>' +
+'<path d="M260 160 v28" stroke="#d5e3e8" stroke-width="3"/>' +
+'<path d="M244 172 q8-4 12-2 M244 180 q8-4 12-2 M266 170 q8-2 12 2 M266 178 q8-2 12 2" stroke="#0e7c86" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>' +
+'</svg>';
+var CSS = [
+':host{display:block;font-family:Rubik,system-ui,sans-serif;color:#16324a}',
+'*{box-sizing:border-box}',
+'.w-wrap{min-height:100%;background:linear-gradient(180deg,#e8f4f5,#f7fbfb 420px,#fff);padding:18px 16px 88px}',
+'.w-card{max-width:980px;margin:0 auto}',
+'.w-logo{display:block;width:min(340px,78vw);height:auto;margin:6px auto 4px;background:#fff;border-radius:18px;padding:8px 14px;box-shadow:0 10px 26px rgba(18,53,91,.12);direction:ltr}',
+'.w-hero{position:relative;border-radius:28px;overflow:hidden;margin:14px 0 0;background:linear-gradient(150deg,#081a30,#12355b 52%,#0d4a63 82%,#0e7c86 135%);color:#fff;box-shadow:0 20px 44px rgba(10,34,64,.28);text-align:center;padding:34px 20px 0}',
+'.w-hero::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,#c8102e 0 33.3%,#fff 33.3% 66.6%,#007a3d 66.6% 100%)}',
+'.w-kicker{display:inline-block;background:#ffffff1c;border:1px solid #ffffff38;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.92rem;color:#ffe9a8}',
+'.w-hero h1{font-size:clamp(30px,5.6vw,50px);line-height:1.2;margin:16px 0 6px;font-weight:900}',
+'.w-hero h1 .gold{color:#ffd84d}.w-hero h1 .aqua{color:#5fd3dd}',
+'.w-ar{font-size:clamp(17px,3vw,22px);font-weight:800;color:#eafcff;margin:4px 0 2px}',
+'.w-sub{color:#cfeef2;font-weight:600;font-size:clamp(14px,2.4vw,17px);margin:6px auto 4px;max-width:640px}',
+'.w-kids{display:block;width:min(560px,94%);height:auto;margin:10px auto 0}',
+'.w-flow{animation:w-flow 2.6s linear infinite}@keyframes w-flow{to{stroke-dashoffset:-32}}',
+'.w-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:24px 0 6px}',
+'.w-btn{border:0;cursor:pointer;font:inherit;font-weight:900;border-radius:999px;padding:15px 30px;font-size:18px;min-height:56px;transition:transform .18s,box-shadow .18s}',
+'.w-btn:focus-visible,.w-group:focus-visible,.w-grade:focus-visible{outline:3px solid #f2b705;outline-offset:2px}',
+'.w-start{background:linear-gradient(180deg,#ffd84d,#f2b705);color:#3a2a00;box-shadow:0 14px 30px rgba(242,183,5,.4)}',
+'.w-start:hover{transform:translateY(-3px)}',
+'.w-ghost{background:#fff;color:#12355b;border:2px solid #d5e3e8;box-shadow:0 8px 20px rgba(18,53,91,.1)}',
+'.w-ghost:hover{transform:translateY(-3px);border-color:#0e7c86}',
+'.w-note{text-align:center;color:#55707f;font-weight:600;margin:14px 0 0}',
+'.w-wrap1{background:linear-gradient(180deg,#0b2748,#12355b 46%,#0e4a63);padding-top:26px}',
+'.w-step1{position:relative;margin:14px calc(50% - 50vw) -88px;padding:8px 18px 34px;text-align:center;color:#fff;background:radial-gradient(900px 480px at 85% -10%,#1b6f7d 0,transparent 60%),radial-gradient(700px 420px at 8% 0,#274b7a 0,transparent 55%),linear-gradient(180deg,#0b2748,#12355b 46%,#0e4a63);overflow:hidden}',
+'.w-stars{position:absolute;inset:0;pointer-events:none;opacity:.98;filter:drop-shadow(0 0 7px rgba(255,216,77,.95));background-image:radial-gradient(3.6px 3.6px at 12% 18%,#ffd84d,transparent),radial-gradient(3px 3px at 32% 8%,#fff3c4,transparent),radial-gradient(3.6px 3.6px at 58% 14%,#ffd84d,transparent),radial-gradient(3px 3px at 78% 10%,#fff3c4,transparent),radial-gradient(3.6px 3.6px at 92% 24%,#ffd84d,transparent),radial-gradient(2.8px 2.8px at 44% 26%,#fff3c4,transparent)}',
+'.w-step1>*{position:relative}',
+'.w-step1 .w-kicker{margin-top:18px;border-color:rgba(242,183,5,.55);background:rgba(242,183,5,.08);color:#ffe9a8}',
+'.w-step1 h1{font-size:clamp(34px,6vw,58px);line-height:1.25;margin:14px 0 6px;font-weight:900}',
+'.w-step1 h1 .gold{color:#f2b705}',
+'.w-step1 .w-sub{color:#d7e9f2;font-size:clamp(16px,2.4vw,20px);line-height:1.9;font-weight:600}',
+'.w-arch{max-width:760px;margin:26px auto 0;padding:14px 14px 0;border:2px solid rgba(242,183,5,.65);border-bottom:none;border-radius:240px 240px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));box-shadow:0 -12px 44px rgba(242,183,5,.14) inset}',
+'.w-arch .w-kids{width:100%;margin:0}',
+'.w-step1 .w-cta{max-width:760px;margin:0 auto;background:linear-gradient(180deg,#0e4a63,#0b3a4f);border:2px solid rgba(242,183,5,.65);border-top:none;border-radius:0 0 28px 28px;padding:22px 18px 26px;display:block}',
+'.w-step1 .w-start{display:block;width:min(440px,100%);margin:auto;padding:18px;border-radius:18px;background:linear-gradient(180deg,#ffd34d,#f2b705);color:#12355b;font-size:clamp(20px,3vw,24px);box-shadow:0 14px 30px rgba(242,183,5,.35)}',
+'.w-step1 .w-ghost{display:block;margin:14px auto 0;background:none;border:none;box-shadow:none;color:#bfeef3;font-size:16px;text-decoration:underline;text-underline-offset:5px;padding:8px 14px;min-height:44px}',
+'.w-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:26px auto 0;max-width:820px}',
+'.w-chip{padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);font-weight:700;font-size:15px}',
+'.w-foot{margin:26px 0 0;color:#9fc3d4;font-size:14px;font-weight:600}',
+'@media(max-width:560px){.w-arch{border-radius:150px 150px 0 0;padding:10px 8px 0}.w-step1 .w-cta{padding:18px 14px 22px}}',
+'.w-title{text-align:center;color:#12355b;font-size:clamp(26px,4.6vw,40px);font-weight:900;margin:26px 0 4px}',
+'.w-title-sub{text-align:center;color:#55707f;font-weight:700;margin:0 0 20px}',
+'.w-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:980px;margin:0 auto}',
+'.w-group{position:relative;cursor:pointer;font:inherit;text-align:center;background:linear-gradient(180deg,#fff,#f4fafa);border:3px solid #e1edf0;border-radius:26px;padding:28px 14px 22px;box-shadow:0 14px 30px rgba(18,53,91,.12);transition:transform .2s,box-shadow .2s,border-color .2s;overflow:hidden;animation:w-rise .55s both}',
+'.w-group::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:linear-gradient(90deg,var(--gc),#f2b705)}',
+'.w-group:nth-child(2){animation-delay:.08s}.w-group:nth-child(3){animation-delay:.16s}',
+'@keyframes w-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}',
+'.w-group:hover{transform:translateY(-6px);box-shadow:0 24px 44px rgba(18,53,91,.18);border-color:var(--gc)}',
+'.w-group[aria-expanded="true"]{border-color:var(--gc);box-shadow:0 24px 44px rgba(18,53,91,.2)}',
+'.w-group .ic{font-size:54px;line-height:1.15;display:block}',
+'.w-group .range{display:block;font-size:clamp(22px,3.4vw,30px);font-weight:900;color:#12355b;margin-top:6px;direction:ltr}',
+'.w-group .ar{display:block;font-size:17px;font-weight:800;color:var(--gc);margin-top:2px}',
+'.w-group .sub{display:block;font-size:13.5px;font-weight:700;color:#55707f;margin-top:8px}',
+'.w-grades{display:none;grid-template-columns:repeat(4,1fr);gap:14px;max-width:980px;margin:18px auto 0}',
+'.w-grades.open{display:grid;animation:w-rise .4s both}',
+'.w-grade{cursor:pointer;font:inherit;text-align:center;background:#fff;border:3px solid var(--gc);border-radius:22px;padding:18px 8px 14px;box-shadow:0 12px 26px rgba(18,53,91,.12);transition:transform .18s,box-shadow .18s}',
+'.w-grade:hover{transform:translateY(-5px);box-shadow:0 20px 38px rgba(18,53,91,.18)}',
+'.w-grade .num{display:flex;align-items:center;justify-content:center;width:58px;height:58px;margin:0 auto;border-radius:50% 50% 50% 14px;background:var(--gc);color:#fff;font-size:27px;font-weight:900}',
+'.w-grade .g{display:block;font-weight:900;color:#12355b;margin-top:9px;font-size:16px;direction:ltr}',
+'.w-grade .a{display:block;font-weight:700;color:#55707f;font-size:14px;margin-top:1px}',
+'.w-search{position:fixed;left:14px;bottom:14px;z-index:2147483647;background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:2px solid #f2b705;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 8px 22px rgba(10,34,64,.35)}',
+'.w-search:hover{transform:translateY(-2px)}',
+'.w-search:focus-visible{outline:3px solid #f2b705;outline-offset:2px}',
+'@media(max-width:640px){.w-search{padding:9px 14px;font-size:14px}}',
+'.w-back{display:block;margin:26px auto 0;background:none;border:0;cursor:pointer;font:inherit;font-weight:800;color:#0e7c86;padding:10px 16px;min-height:44px}',
+'@media(max-width:720px){.w-groups{grid-template-columns:1fr}.w-grades{grid-template-columns:repeat(2,1fr)}.w-hero{padding-top:28px}}',
+'.w-hub{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;max-width:860px;margin:0 auto}',
+'.w-hub .w-group{padding:38px 16px 30px}',
+'.w-hub .ic{font-size:72px}',
+'.w-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:18px auto 6px;max-width:860px}',
+'.w-nav button{cursor:pointer;font:inherit;font-weight:900;border-radius:999px;padding:11px 22px;min-height:48px;background:#12355b;color:#fff;border:2px solid #f2b705;box-shadow:0 8px 20px rgba(18,53,91,.18)}',
+'.w-nav button:disabled{opacity:.35;cursor:default;box-shadow:none}',
+'.w-crumb{text-align:center;color:#55707f;font-weight:800;margin:8px 0 0}',
+'.w-page{max-width:860px;margin:0 auto}',
+'.w-govs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}',
+'.w-gov{cursor:pointer;font:inherit;font-weight:900;color:#12355b;background:#e6f4f3;border:3px solid #0e7c86;border-radius:16px;padding:16px 6px;min-height:60px;font-size:17px}',
+'.w-gov.sel{background:#0e7c86;color:#fff}.w-gov.done{border-color:#f2b705}',
+'.w-govcard{margin-top:16px;border:3px solid #f2b705;border-radius:20px;padding:18px;background:#fffdf4;text-align:right}',
+'.w-govcard h3{margin:0 0 8px;color:#12355b;font-size:22px}',
+'.w-chip2{display:inline-block;background:#0e7c86;color:#fff;border-radius:999px;padding:4px 14px;margin:3px;font-weight:700}',
+'.w-opt{cursor:pointer;font:inherit;font-weight:800;background:#fff;border:3px solid #12355b;border-radius:12px;padding:11px 18px;margin:4px;min-height:50px}',
+'.w-opt.right{background:#1a8f4a;color:#fff;border-color:#1a8f4a}.w-opt.wrong{background:#c0392b;color:#fff;border-color:#c0392b}',
+'.w-points{text-align:center;font-weight:900;color:#12355b;background:#fff;border:3px solid #f2b705;border-radius:16px;padding:12px;margin:0 auto 16px;max-width:860px}',
+'.w-write{width:100%;min-height:96px;font:inherit;font-size:18px;padding:14px;border:3px solid #0e7c86;border-radius:16px;direction:ltr;text-align:left}',
+'.w-ex{cursor:pointer;font:inherit;background:#fff;border:2px dashed #f2b705;border-radius:999px;padding:9px 16px;margin:4px;direction:ltr}',
+'.w-hint{background:#fff8e1;border-inline-start:6px solid #f2b705;border-radius:10px;padding:11px 14px;margin:9px 0;font-weight:700;text-align:right}',
+'.w-hint.good{background:#e6f7ec;border-inline-start-color:#1a8f4a}',
+'@media(max-width:560px){.w-hub{grid-template-columns:1fr}.w-hub .w-group{padding:26px 12px 20px}.w-hub .ic{font-size:56px}}',
+'.w-enjoy{max-width:860px;margin:18px auto 0;background:linear-gradient(135deg,#12355b,#0e7c86);color:#fff;border:3px solid #f2b705;border-radius:26px;padding:20px;text-align:center;box-shadow:0 16px 36px rgba(18,53,91,.22)}',
+'.w-enjoy h2{margin:0;font-size:clamp(26px,4.6vw,40px);font-weight:900;direction:ltr}',
+'.w-enjoy .ar2{font-size:20px;font-weight:900;color:#ffd84d;margin:2px 0 6px}',
+'.w-enjoy p{margin:4px auto;color:#eafcff;font-weight:700;line-height:1.8}',
+'.w-hud{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 4px}',
+'.w-pill{background:#fff;color:#12355b;border-radius:999px;padding:9px 16px;font-weight:900}',
+'.w-mission{max-width:860px;margin:16px auto 0;background:#fff;border:3px solid #e1edf0;border-radius:22px;overflow:hidden;text-align:right}',
+'.w-mission>button{width:100%;border:0;background:#fff8e1;padding:16px;font:inherit;font-weight:900;color:#12355b;cursor:pointer;text-align:right}',
+'.w-mission .body{display:none;padding:16px}.w-mission.open .body{display:block}',
+'.w-mission .word{font-size:30px;font-weight:900;direction:ltr;color:#0e7c86}',
+'.w-fun{margin-top:14px}.w-fun>button{direction:ltr;text-align:left}.w-fun .ar3{display:block;direction:rtl;text-align:right;color:#0e7c86;font-size:15px}'+
+'.w-fun select,.w-fun input{font:inherit;font-weight:800;padding:10px;border:3px solid #0e7c86;border-radius:12px;margin:4px}.w-fun canvas{max-width:100%;height:auto;border:3px solid #f2b705;border-radius:14px}',
+'@media(prefers-reduced-motion:reduce){.w-group,.w-grades.open,.w-flow{animation:none!important;transition:none!important}}'
+].join('\n');
+function lastLesson() {
+try {
+var last = JSON.parse(localStorage.getItem('eh:last') || 'null');
+if (last && /^#\//.test(last.hash || '')) return last;
+} catch (e) {}
+return null;
+}
+function enterApp(hash) {
+entered = true;
+if (homeGuard) { homeGuard.disconnect(); homeGuard = null; }
+if (host) { host.remove(); host = null; }
+var home = document.getElementById('ee-home');
+if (home) home.remove();
+document.documentElement.style.overflow = '';
+addBackButton();
+if (location.hash !== hash) location.hash = hash;
+}
+function addBackButton() {
+var b = document.getElementById('ee-home-back');
+if (!b) {
+b = document.createElement('button');
+b.id = 'ee-home-back'; b.type = 'button';
+b.textContent = '⌂ الرئيسية · Home';
+b.style.cssText = 'position:fixed;bottom:14px;inset-inline-end:14px;z-index:9998;background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.25)';
+document.body.appendChild(b);
+}
+b.onclick = function () {
+history.pushState(null, '', location.pathname + location.search);
+entered = false;
+showWelcome(2);
+};
+}
+function groupGrades(g) {
+var html = '';
+for (var n = g.from; n <= g.to; n++) {
+html += '<button type="button" class="w-grade" data-grade="' + n + '" style="--gc:' + COLORS[n] + '"' +
+' aria-label="Grade ' + n + ' ' + AR[n - 1] + '">' +
+'<span class="num">' + n + '</span><span class="g">Grade ' + n + '</span>' +
+'<span class="a" lang="ar">' + AR[n - 1] + '</span></button>';
+}
+return html;
+}
+var GOVS=[
+['مسقط','Muscat','capital = عاصمة|sea = بحر|port = ميناء','Sultan Qaboos Grand Mosque, Muttrah Corniche, Royal Opera House','Muscat is the ______ of Oman.','capital|desert|mountain',0],
+['ظفار','Dhofar','rain = مطر|green = أخضر|camel = جمل','Salalah, Al Mughsail Beach, Frankincense trees','Salalah is famous for ______ in summer (Khareef).','snow|rain and green hills|ice',1],
+['مسندم','Musandam','fjord = خليج ضيق|boat = قارب|dolphin = دلفين','Khasab, Telegraph Island, fjords','In Musandam, you can see ______ in the sea.','dolphins|penguins|bears',0],
+['البريمي','Al Buraimi','oasis = واحة|fort = حصن|date palm = نخلة تمر','Al Buraimi Oasis, Al Hillah Fort','An oasis has water and ______ trees.','pine|palm|apple',1],
+['الداخلية','Ad Dakhiliyah','mountain = جبل|castle = قلعة|falaj = فلج','Nizwa Fort, Jabal Akhdar, Bahla Fort','Nizwa is famous for its old ______.','fort|airport|beach',0],
+['شمال الباطنة','North Al Batinah','farm = مزرعة|fish = سمك|coast = ساحل','Sohar, Sohar Fort, farms and beaches','Sohar is a city on the ______.','coast|desert only|snow',0],
+['جنوب الباطنة','South Al Batinah','hot spring = عين حارة|wadi = وادي|village = قرية','Rustaq, Al Hazm Castle, Ain Al Kasfah','Ain Al Kasfah is a hot ______.','spring|mountain|market',0],
+['جنوب الشرقية','South Ash Sharqiyah','turtle = سلحفاة|sand = رمل|island = جزيرة','Sur, Ras Al Jinz turtles, Masirah Island','At Ras Al Jinz, ______ come to the beach.','turtles|lions|wolves',0],
+['شمال الشرقية','North Ash Sharqiyah','desert = صحراء|dune = كثيب رملي|pool = بركة','Wahiba Sands, Wadi Bani Khalid, Ibra','Wahiba Sands has big sand ______.','dunes|lakes|forests',0],
+['الظاهرة','Ad Dhahirah','heritage = تراث|tower = برج|valley = وادي','Ibri, Bat tombs, old towers','Bat is famous for very old ______.','tombs|towers of glass|trains',0],
+['الوسطى','Al Wusta','empty = خالٍ|gazelle = غزال|rock garden = حديقة صخرية','Duqm, Al Huqf, Arabian Oryx Sanctuary','The Arabian ______ lives in Al Wusta.','oryx|elephant|tiger',0]
+];
+var VERBS={go:'goes',play:'plays',like:'likes',watch:'watches',read:'reads',write:'writes',run:'runs',eat:'eats',drink:'drinks',live:'lives',study:'studies',speak:'speaks',swim:'swims',visit:'visits',love:'loves',need:'needs',want:'wants',work:'works',teach:'teaches',fly:'flies',wash:'washes',fix:'fixes',try:'tries',carry:'carries',sing:'sings',dance:'dances',cook:'cooks',help:'helps'};
+function omanState(){ try{return JSON.parse(localStorage.getItem('ee:oman')||'{}');}catch(e){return{};} }
+function omanSave(s){ try{localStorage.setItem('ee:oman',JSON.stringify(s));}catch(e){} }
+function checkSentence(s){
+var hints=[],t=s.trim();
+if(!t)return['اكتب جملة أولاً ثم اضغط «افحص جملتي».'];
+if(!/^[A-Z]/.test(t))hints.push('🔠 ابدأ الجملة بحرف كبير (Capital letter). مثال: <span dir="ltr">The sun is hot.</span>');
+if(!/[.!?]$/.test(t))hints.push('⏺️ أنهِ الجملة بنقطة أو علامة مناسبة (. أو ! أو ?).');
+if(/ {2,}/.test(s))hints.push('↔️ توجد مسافات زائدة بين الكلمات؛ اجعلها مسافة واحدة.');
+if(/(^| )i( |$|[.,!?])/.test(t))hints.push('🙋 كلمة <b dir="ltr">I</b> (أنا) تُكتب دائمًا بحرف كبير.');
+var m=t.match(/\b(he|she|it)\s+([a-z]+)\b/i);
+if(m&&VERBS[m[2].toLowerCase()]&&m[2].toLowerCase()!==VERBS[m[2].toLowerCase()])
+hints.push('⚙️ مع <b dir="ltr">he / she / it</b> نضيف <b dir="ltr">-s</b> أو <b dir="ltr">-es</b> للفعل: <span dir="ltr">he '+m[2].toLowerCase()+' → he '+VERBS[m[2].toLowerCase()]+'</span>. جرّب تعديلها بنفسك!');
+var m2=t.match(/\b(they|we|you)\s+([a-z]+(?:s|es))\b/i);
+if(m2&&Object.keys(VERBS).some(function(v){return VERBS[v]===m2[2].toLowerCase();}))
+hints.push('⚙️ مع <b dir="ltr">they / we / you</b> يبقى الفعل بدون <b dir="ltr">-s</b>. راجع الفعل في جملتك وحاول إصلاحه.');
+var pn=t.match(/\b(oman|muscat|salalah|nizwa|sohar|sur|duqm)\b/);
+if(pn)hints.push('📍 أسماء الأماكن تبدأ بحرف كبير: <span dir="ltr">'+pn[1].charAt(0).toUpperCase()+pn[1].slice(1)+'</span>.');
+if(/\b(\w+)\s+\1\b/i.test(t))hints.push('🔁 توجد كلمة مكررة مرتين متتاليتين؛ احذف واحدة.');
+if(!hints.length)hints.push('✅ جملة سليمة من الأخطاء البسيطة التي أفحصها. أحسنت!');
+hints.push('🌟 اقتراح تحسين: أضف كلمة وصف مثل <span dir="ltr">beautiful / big / happy</span>، أو سببًا بـ <span dir="ltr">because</span>، لتجعل جملتك أغنى — بصياغتك أنت.');
+return hints;
+}
+function showWelcome(step) {
+if (host || isAppRoute()) return;
+exploring = false;
+host = document.createElement('div');
+host.id = 'ee-welcome';
+host.style.cssText = 'position:fixed;inset:0;z-index:2147483000;overflow-y:auto;background:#f4f8fa';
+document.body.appendChild(host);
+document.documentElement.style.overflow = 'hidden';
+var hideHome = function () {
+var home = document.getElementById('ee-home');
+if (home && !exploring) home.style.display = 'none';
+};
+hideHome();
+if (!homeGuard && 'MutationObserver' in window) {
+homeGuard = new MutationObserver(hideHome);
+homeGuard.observe(document.body, { childList: true });
+}
+var root = host.attachShadow({ mode: 'open' });
+var last = lastLesson();
+var continueBtn = last
+? '<button type="button" class="w-btn w-ghost w-continue">▶ أكمل من حيث توقفت · Continue</button>' : '';
+var groups = GROUPS.map(function (g, i) {
+return '<button type="button" class="w-group" data-group="' + i + '" style="--gc:' + g.color + '"' +
+' aria-expanded="false" aria-label="Grades ' + g.from + ' to ' + g.to + '">' +
+'<span class="ic" aria-hidden="true">' + g.icon + '</span>' +
+'<span class="range">Grades ' + g.from + '–' + g.to + '</span>' +
+'<span class="ar" lang="ar">' + g.ar + '</span>' +
+'<span class="sub">' + g.sub + '</span></button>';
+}).join('');
+var panels = GROUPS.map(function (g, i) {
+return '<div class="w-grades" id="wGrades' + i + '">' + groupGrades(g) + '</div>';
+}).join('');
+root.innerHTML =
+'<style>' + CSS + '</style>' +
+'<div class="w-wrap" dir="rtl" lang="ar"><div class="w-card">' +
+'<img class="w-logo" src="./assets/logo-horizontal.svg" alt="Easy English with Yasser Hassan" width="340" height="136">' +
+'<section id="wStep1" class="w-step1"' + (step === 2 ? ' hidden' : '') + '>' +
+'<div class="w-stars" aria-hidden="true"></div>' +
+'<span class="w-kicker">🇴🇲 منصة الإنجليزية لطلاب سلطنة عمان · الصفوف 1 – 12</span>' +
+'<h1>أهلاً بكم في <span class="gold">رحلة الفلج!</span></h1>' +
+'<p class="w-sub">تعلّم الإنجليزية خطوة خطوة على ضفاف الفلج: شرح واضح، تدريبات ممتعة، ونقاط وشارات في رحلتك كل يوم.</p>' +
+'<div class="w-arch">' + KIDS + '</div>' +
+'<div class="w-cta">' +
+'<button type="button" class="w-btn w-start" id="wStart">ابدأ التعلّم الآن · Start Learning ←</button>' +
+continueBtn +
+'</div>' +
+'<div class="w-chips"><span class="w-chip">🎧 Listen · اسمع</span><span class="w-chip">✏️ Practise · تدرّب</span><span class="w-chip">🏆 Test · اختبر نفسك</span><span class="w-chip">🧭 My Journey · رحلتي</span></div>' +
+'<p class="w-foot">Easy English with Yasser Hassan · تعليم أوضح… وتعلّم أمتع</p>' +
+'</section>' +
+'<section id="wStep2"' + (step === 2 ? '' : ' hidden') + '>' +
+'<div class="w-nav" role="navigation" aria-label="التنقل بين الصفحات">' +
+'<button type="button" id="wNavBack">Back · رجوع →</button>' +
+'<button type="button" id="wNavHome">⌂ Home · الرئيسية</button>' +
+'<button type="button" id="wNavFwd">← Forward · تقدّم</button>' +
+'</div>' +
+'<p class="w-crumb" id="wCrumb">الرئيسية</p>' +
+'<div id="wPageHub">' +
+'<div class="w-enjoy"><h2>Enjoy Learning! 🎉</h2><div class="ar2">استمتع بالتعلّم</div>' +
+'<p>Play, earn points and collect stars on the falaj · العب واكسب النقاط واجمع النجوم على الفلج</p>' +
+'<div class="w-hud"><span class="w-pill">⭐ My Points · نقاطي: <b id="wEnjoyPts">0</b></span>' +
+'<span class="w-pill">🔥 Days · أيام متتالية: <b id="wEnjoyDays">1</b></span>' +
+'<span class="w-pill">🏅 Badges · شاراتي: <b id="wEnjoyBadges">0</b></span></div>' +
+'<p style="font-size:13px">نقاطك وتقدّمك محفوظة على جهازك فقط</p></div>' +
+'<div class="w-mission" id="wMission"><button type="button" id="wMissionBtn" aria-expanded="false">🌅 Today\'s Mission · مهمة اليوم — اضغط لتفتح</button>' +
+'<div class="body"><p>Word of the Day · كلمة اليوم:</p><div class="word" id="wWotd"></div>' +
+'<p id="wWotdQ">ما معناها؟</p><div id="wWotdOpts"></div><div id="wWotdFb" style="font-weight:900;margin-top:8px"></div>' +
+'<p style="margin-top:16px">Falaj Challenge · تحدّي الفلج: رتّب الجملة <b dir="ltr">falaj / The / Oman / in / flows</b></p>' +
+'<div id="wFalajOpts"></div><div id="wFalajFb" style="font-weight:900;margin-top:8px"></div></div></div>' +
+'<h2 class="w-title" dir="ltr">What do you want to do today?</h2>' +
+'<p class="w-title-sub">ماذا تريد أن تفعل اليوم؟ اضغط أي أيقونة لتفتح صفحتها</p>' +
+'<div class="w-hub">' +
+'<button type="button" class="w-group" data-page="grades" style="--gc:#0e7c86"><span class="ic">🎓</span><span class="range">Choose Your Grade</span><span class="ar" lang="ar">اختر صفك</span><span class="sub">الصفوف ١ – ١٢ · دروسك وفصولك</span></button>' +
+'<button type="button" class="w-group" data-page="journey" style="--gc:#c8102e"><span class="ic">🧭</span><span class="range">My Journey</span><span class="ar" lang="ar">رحلتي</span><span class="sub">مساري ونقاطي ومراجعتي</span></button>' +
+'<button type="button" class="w-group" data-page="map" style="--gc:#007a3d"><span class="ic">🗺️</span><span class="range">Oman Map</span><span class="ar" lang="ar">خريطة عمان</span><span class="sub">محافظات سلطنة عمان بالإنجليزية</span></button>' +
+'<button type="button" class="w-group" data-page="writing" style="--gc:#805ad5"><span class="ic">✍️</span><span class="range">Writing Assistant</span><span class="ar" lang="ar">مساعد الكتابة</span><span class="sub">اكتب جملة وسننبهك لأخطائك</span></button>' +
+'</div>' +
+'<div id="wFun">' +
+'<div class="w-mission w-fun"><button type="button" aria-expanded="false">⚡ 1 · Daily Challenge<span class="ar3">تحدّي اليوم — أسئلة قصيرة بنقاط وشارات · اضغط لتفتح</span></button><div class="body"><div id="wDaily"></div><p id="wBadges" style="font-weight:900"></p></div></div>' +
+'<div class="w-mission w-fun"><button type="button" aria-expanded="false">🎮 2 · Unit Games<span class="ar3">ألعاب الوحدة — مفردات وقواعد لكل صف ووحدة · اضغط لتفتح</span></button><div class="body"><label>Grade · الصف <select id="wUG"></select></label><label>Unit · الوحدة <select id="wUU"></select></label><button type="button" class="w-opt" id="wUStart">▶ Play · العب</button><button type="button" class="w-opt" id="wUOpen">Open Grade · افتح الصف في المنصة</button><div id="wUnit"></div></div></div>' +
+'<div class="w-mission w-fun"><button type="button" aria-expanded="false">🌴 3 · Story of the Week<span class="ar3">قصة الأسبوع — اسمع بصوت جهازك وأجب · اضغط لتفتح</span></button><div class="body"><h3 dir="ltr" id="wStoryT" style="text-align:left"></h3><p dir="ltr" id="wStory" style="text-align:left;line-height:1.9;font-weight:700"></p><button type="button" class="w-opt" id="wStoryListen">🔊 Listen · اسمع القصة</button><div id="wStoryQ"></div></div></div>' +
+'<div class="w-mission w-fun"><button type="button" aria-expanded="false">🏅 4 · My Certificate<span class="ar3">شهادة إنجازي — باسمك ونقاطك، تُحفظ على جهازك فقط · اضغط لتفتح</span></button><div class="body"><input id="wCertName" dir="ltr" placeholder="Your name · اسمك" aria-label="Your name"><button type="button" class="w-opt" id="wCertMake">Make Certificate · اصنع الشهادة</button><div id="wCertOut" style="margin-top:10px"></div></div></div>' +
+'</div>' +
+(continueBtn ? '<div class="w-cta">' + continueBtn + '</div>' : '') +
+'</div>' +
+'<div id="wPageGrades" hidden>' +
+'<h2 class="w-title" dir="ltr">Choose Your Grade</h2><p class="w-title-sub" style="font-size:19px;color:#0e7c86">اختر صفّك</p>' +
+'<p class="w-title-sub">ثلاث محطات على الفلج، وكل محطة فيها صفوفها</p>' +
+'<div class="w-groups">' + groups + '</div>' + panels +
+'</div>' +
+'<div id="wPageMap" class="w-page" hidden>' +
+'<h2 class="w-title" dir="ltr">🗺️ Oman Map</h2><p class="w-title-sub" style="font-size:19px;color:#007a3d">خريطة عمان التعليمية</p>' +
+'<p class="w-title-sub">اضغط على محافظة لتتعلم اسمها بالإنجليزية وكلمات وأماكن مشهورة، ثم أجب واكسب 10 نقاط</p>' +
+'<div class="w-points">⭐ نقاطي: <span id="wOmanPts">0</span></div>' +
+'<div class="w-govs" id="wGovs"></div>' +
+'<div class="w-govcard" id="wGovCard" hidden></div>' +
+'</div>' +
+'<div id="wPageWriting" class="w-page" hidden>' +
+'<h2 class="w-title" dir="ltr">✍️ Writing Assistant</h2><p class="w-title-sub" style="font-size:19px;color:#805ad5">مساعد الكتابة</p>' +
+'<p class="w-title-sub">اكتب جملة إنجليزية، وسينبّهك المساعد لأخطاء بسيطة ويقترح تحسينًا — دون أن يكتب بدلًا منك</p>' +
+'<div class="w-points">⭐ نقاطي: <span id="wWritePts">0</span></div>' +
+'<div id="wExamples"></div>' +
+'<textarea class="w-write" id="wWriteTxt" placeholder="Write your sentence here..." aria-label="اكتب جملتك بالإنجليزية"></textarea>' +
+'<div class="w-cta"><button type="button" class="w-btn w-start" id="wWriteCheck">افحص جملتي 🔍</button></div>' +
+'<div id="wWriteOut"></div>' +
+'</div>' +
+'</section>' +
+'</div></div>' +
+'<button type="button" class="w-search" id="wSearch" aria-label="بحث شامل · Global search">🔍 بحث · Search</button>';
+var PAGES = {welcome:'الترحيب', hub:'الرئيسية', grades:'الرئيسية › اختر صفك',
+journey:'الرئيسية › رحلتي', map:'الرئيسية › خريطة عمان', writing:'الرئيسية › مساعد الكتابة'};
+var stack = [step === 2 ? 'hub' : 'welcome'], idx = 0;
+function renderPage() {
+var page = stack[idx];
+root.getElementById('wStep1').hidden = page !== 'welcome';
+root.getElementById('wStep2').hidden = page === 'welcome';
+root.getElementById('wPageHub').hidden = page !== 'hub' && page !== 'journey';
+root.getElementById('wPageGrades').hidden = page !== 'grades';
+root.getElementById('wPageMap').hidden = page !== 'map';
+root.getElementById('wPageWriting').hidden = page !== 'writing';
+root.getElementById('wCrumb').textContent = PAGES[page] || 'الرئيسية';
+root.getElementById('wNavBack').disabled = idx <= 0;
+root.getElementById('wNavFwd').disabled = idx >= stack.length - 1;
+var wrap = root.querySelector('.w-wrap');
+if (wrap) wrap.classList.toggle('w-wrap1', page === 'welcome');
+if (page === 'journey') { if (window.__eeOpenJourney) window.__eeOpenJourney(); }
+else if (window.__eeCloseJourney) window.__eeCloseJourney();
+host.scrollTop = 0;
+}
+function navigate(page) {
+if (stack[idx] === page) { renderPage(); return; }
+stack = stack.slice(0, idx + 1); stack.push(page); idx++;
+renderPage();
+}
+function goNav(delta) {
+var n = idx + delta;
+if (n < 0 || n >= stack.length) return;
+idx = n; renderPage();
+}
+window.__eeNav = {
+back: function () { goNav(-1); },
+forward: function () { goNav(1); },
+home: function () { navigate('hub'); }
+};
+root.getElementById('wSearch').addEventListener('click', function () {
+if (window.__eeOpenSearch) { window.__eeOpenSearch(); return; }
+var b = document.getElementById('ee-search-btn');
+if (b) b.click();
+});
+root.getElementById('wStart').addEventListener('click', function () { navigate('hub'); });
+root.getElementById('wNavBack').addEventListener('click', function () { goNav(-1); });
+root.getElementById('wNavFwd').addEventListener('click', function () { goNav(1); });
+root.getElementById('wNavHome').addEventListener('click', function () { navigate('hub'); });
+root.querySelectorAll('[data-page]').forEach(function (btn) {
+btn.addEventListener('click', function () { navigate(btn.dataset.page); });
+});
+root.querySelectorAll('.w-continue').forEach(function (b) {
+b.addEventListener('click', function () { enterApp(last.hash); });
+});
+root.querySelectorAll('.w-group[data-group]').forEach(function (btn) {
+btn.addEventListener('click', function () {
+var i = btn.dataset.group;
+var panel = root.getElementById('wGrades' + i);
+var open = panel.classList.contains('open');
+root.querySelectorAll('.w-grades').forEach(function (p) { p.classList.remove('open'); });
+root.querySelectorAll('.w-group[data-group]').forEach(function (x) { x.setAttribute('aria-expanded', 'false'); });
+if (!open) {
+panel.classList.add('open');
+btn.setAttribute('aria-expanded', 'true');
+panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+});
+});
+var ostate = omanState(); ostate.pts = ostate.pts || 0; ostate.done = ostate.done || {}; ostate.clean = ostate.clean || {};
+function showOmanPts() {
+root.getElementById('wOmanPts').textContent = ostate.pts;
+root.getElementById('wWritePts').textContent = ostate.pts;
+var ep=root.getElementById('wEnjoyPts'); if(ep) ep.textContent=ostate.pts;
+var eb=root.getElementById('wEnjoyBadges');
+if(eb) eb.textContent=[10,40,80,150].filter(function(t){return ostate.pts>=t;}).length;
+}
+var govSel = -1;
+function renderGovs() {
+var el = root.getElementById('wGovs'); el.innerHTML = '';
+GOVS.forEach(function (g, i) {
+var b = document.createElement('button');
+b.type = 'button';
+b.className = 'w-gov' + (i === govSel ? ' sel' : '') + (ostate.done[g[1]] ? ' done' : '');
+b.textContent = g[0] + (ostate.done[g[1]] ? ' ✓' : '');
+b.addEventListener('click', function () { govSel = i; renderGovs(); showGov(g); });
+el.appendChild(b);
+});
+}
+function showGov(g) {
+var card = root.getElementById('wGovCard');
+card.hidden = false;
+card.innerHTML = '<h3>' + g[0] + ' — <span dir="ltr">' + g[1] + '</span></h3><div>' +
+g[2].split('|').map(function (x) { return '<span class="w-chip2">' + x + '</span>'; }).join('') +
+'</div><p dir="ltr" style="text-align:left;font-weight:700">📍 Famous places: ' + g[3] + '</p>' +
+'<p dir="ltr" style="text-align:left;font-weight:800">❓ ' + g[4] + '</p><div>' +
+g[5].split('|').map(function (o, i) {
+return '<button type="button" class="w-opt" data-i="' + i + '" dir="ltr">' + o + '</button>';
+}).join('') + '</div><div id="wGovFb" style="font-weight:800;margin-top:8px"></div>';
+card.querySelectorAll('.w-opt').forEach(function (b) {
+b.addEventListener('click', function () {
+var fb = root.getElementById('wGovFb');
+if (+b.dataset.i === g[6]) {
+b.classList.add('right');
+if (!ostate.done[g[1]]) {
+ostate.done[g[1]] = 1; ostate.pts += 10; omanSave(ostate); showOmanPts(); renderGovs();
+fb.textContent = '🎉 أحسنت! +10 نقاط';
+} else fb.textContent = '🎉 صحيح! (أخذت نقاط هذه المحافظة من قبل)';
+} else {
+b.classList.add('wrong');
+fb.textContent = 'حاول مرة أخرى 💪 تلميح: اقرأ الكلمات والأماكن بالأعلى.';
+}
+});
+});
+}
+renderGovs(); showOmanPts();
+(function(){
+var today=new Date().toDateString();
+ostate.days=ostate.days||[]; ostate.mission=ostate.mission||{};
+if(ostate.days.indexOf(today)<0){ostate.days.push(today); omanSave(ostate);}
+var dEl=root.getElementById('wEnjoyDays'); if(dEl) dEl.textContent=ostate.days.length;
+var m=root.getElementById('wMission'), mb=root.getElementById('wMissionBtn');
+if(mb) mb.addEventListener('click',function(){
+var open=m.classList.toggle('open'); mb.setAttribute('aria-expanded',open?'true':'false');
+});
+var words=[['curious','فضولي',['فضولي','متعب','جائع']],['journey','رحلة',['رحلة','مدرسة','كتاب']],
+['brave','شجاع',['شجاع','بطيء','هادئ']],['discover','يكتشف',['يكتشف','ينام','يرسم']]];
+var w=words[new Date().getDate()%words.length];
+var wEl=root.getElementById('wWotd'); if(wEl) wEl.textContent=w[0];
+function missionQuiz(elId,fbId,options,correct,key,msg){
+var el=root.getElementById(elId); if(!el) return;
+options.forEach(function(o){
+var b=document.createElement('button'); b.type='button'; b.className='w-opt'; b.textContent=o;
+b.addEventListener('click',function(){
+var fb=root.getElementById(fbId);
+if(o===correct){ b.classList.add('right');
+if(!ostate.mission[key]){ ostate.mission[key]=1; ostate.pts+=10; omanSave(ostate); showOmanPts();
+fb.textContent=msg+' +10 نقاط ⭐'; }
+else fb.textContent='🎉 صحيح! أنجزتها من قبل يا بطل';
+} else { b.classList.add('wrong'); fb.textContent='حاول مرة أخرى، أنت قريب! 💪'; }
+});
+el.appendChild(b);
+});
+}
+missionQuiz('wWotdOpts','wWotdFb',w[2],w[1],'wotd-'+today,'أحسنت! تعلّمت كلمة اليوم');
+missionQuiz('wFalajOpts','wFalajFb',
+['The falaj flows in Oman.','Oman flows the in falaj.','Flows falaj Oman the in.'],
+'The falaj flows in Oman.','falaj-'+today,'أبحرت بنجاح على الفلج ⛵');
+})();
+(function(){
+root.querySelectorAll('.w-fun>button').forEach(function(b){
+b.addEventListener('click',function(){
+var box=b.parentElement, open=box.classList.contains('open');
+root.querySelectorAll('.w-fun').forEach(function(x){x.classList.remove('open');x.querySelector('button').setAttribute('aria-expanded','false');});
+if(!open){box.classList.add('open');b.setAttribute('aria-expanded','true');}
+});
+});
+ostate.fun=ostate.fun||{};
+function award(key,pts,fb){
+if(!ostate.fun[key]){ostate.fun[key]=1;ostate.pts+=pts;omanSave(ostate);showOmanPts();badges();
+fb.textContent='🎉 أحسنت! +'+pts+' نقاط ⭐';}
+else fb.textContent='🎉 صحيح! أخذت نقاطها من قبل يا بطل';
+}
+function badges(){
+var names=[[10,'🌱 Falaj Starter · بداية الفلج'],[40,'⛵ Falaj Sailor · بحّار الفلج'],
+[80,'⭐ English Star · نجم الإنجليزية'],[150,'🏆 Falaj Champion · بطل الفلج']];
+var got=names.filter(function(n){return ostate.pts>=n[0];}).map(function(n){return n[1];});
+var el=root.getElementById('wBadges');
+if(el)el.textContent='🏅 My Badges · شاراتي: '+(got.length?got.join(' · '):'اكسب 10 نقاط لأول شارة');
+}
+function quiz(el,qs,prefix){
+el.innerHTML='';
+qs.forEach(function(q,i){
+var d=document.createElement('div');
+d.innerHTML='<p dir="ltr" style="text-align:left;font-weight:900">'+(i+1)+'. '+q[0]+'</p>';
+var fb=document.createElement('div');fb.style.fontWeight='900';
+q[1].forEach(function(o){
+var b=document.createElement('button');b.type='button';b.className='w-opt';b.dir='ltr';b.textContent=o;
+b.addEventListener('click',function(){
+if(o===q[2]){b.classList.add('right');award(prefix+'-'+i,5,fb);}
+else{b.classList.add('wrong');fb.textContent='حاول مرة أخرى، أنت قريب! 💪';}
+});
+d.appendChild(b);
+});
+d.appendChild(fb);el.appendChild(d);
+});
+}
+var now=new Date(), day=now.toDateString(),
+seed=now.getFullYear()*372+(now.getMonth()+1)*31+now.getDate();
+var DAILY=[
+['She ___ happy today.',['is','are','am'],'is'],
+['The opposite of hot is ___.',['cold','big','fast'],'cold'],
+['We ___ to school every day.',['go','goes','going'],'go'],
+['I see a ___ in the sky.',['bird','book','chair'],'bird'],
+['He ___ football on Friday.',['plays','play','playing'],'plays'],
+['A place to borrow books is a ___.',['library','market','garden'],'library'],
+['Yesterday, we ___ to the wadi.',['went','go','goes'],'went'],
+['The falaj carries ___ to farms.',['water','sand','snow'],'water'],
+['Choose: I like apples ___ oranges.',['and','but','because'],'and'],
+['She is ___ than her brother.',['taller','tall','tallest'],'taller'],
+['___ you like dates? Yes, I do.',['Do','Does','Is'],'Do'],
+['The camel lives in the ___.',['desert','sea','sky'],'desert']];
+quiz(root.getElementById('wDaily'),
+[0,1,2].map(function(i){return DAILY[(seed+i*4)%DAILY.length];}),'daily-'+day);
+badges();
+var VOC=[['water','ماء'],['mountain','جبل'],['garden','حديقة'],['library','مكتبة'],
+['journey','رحلة'],['brave','شجاع'],['discover','يكتشف'],['protect','يحمي'],
+['market','سوق'],['village','قرية'],['weather','طقس'],['friend','صديق']];
+var GRAM=[
+['They ___ happy.',['are','is','am'],'are'],
+['She ___ her homework yesterday.',['did','does','do'],'did'],
+['If it rains, we ___ at home.',['will stay','stays','stayed'],'will stay'],
+['This book is ___ than that one.',['better','good','best'],'better'],
+['He has lived here ___ 2020.',['since','for','from'],'since'],
+['The report ___ by the students.',['was written','writes','write'],'was written']];
+var gSel=root.getElementById('wUG'),uSel=root.getElementById('wUU');
+for(var g=1;g<=12;g++)gSel.innerHTML+='<option>'+g+'</option>';
+for(var u=1;u<=8;u++)uSel.innerHTML+='<option>'+u+'</option>';
+gSel.value='5';
+root.getElementById('wUOpen').addEventListener('click',function(){enterApp('#/g'+gSel.value);});
+root.getElementById('wUStart').addEventListener('click',function(){
+var g=+gSel.value,u=+uSel.value,k=(g*8+u);
+var v=VOC[k%VOC.length];
+var opts=[v[1],VOC[(k+3)%VOC.length][1],VOC[(k+7)%VOC.length][1]];
+quiz(root.getElementById('wUnit'),[
+['Grade '+g+' · Unit '+u+' — What does "'+v[0]+'" mean?',opts,v[1]],
+GRAM[k%GRAM.length],
+['Grade '+g+' · Unit '+u+' — Choose the correct sentence.',
+['The falaj is beautiful.','Falaj beautiful the is.','Beautiful falaj the.'],
+'The falaj is beautiful.']
+],'unit-'+g+'-'+u);
+});
+var STORIES=[
+['The Little Falaj Keeper',
+'Salim lived near a falaj. Every morning he opened the water gate for the farms. One day, a small bird could not fly. Salim gave it water and kept it safe. A week later, the bird flew over the palm trees. Salim smiled: helping others makes the falaj of kindness flow.',
+[['What did Salim open every morning?',['The water gate','A shop','A school'],'The water gate'],
+['How did Salim help the bird?',['He gave it water','He hid it','He sold it'],'He gave it water']]],
+['Mariam and the Library',
+'Mariam loved stories. Every Thursday she borrowed a book from the library. One day she read about the sea turtles of Ras Al Jinz. She told her class, and together they made a poster: Keep our beaches clean for the turtles!',
+[['When did Mariam borrow a book?',['Every Thursday','Every Monday','Never'],'Every Thursday'],
+['What was the poster about?',['Clean beaches for turtles','A football match','A market'],'Clean beaches for turtles']]],
+['The Brave Camel',
+'In the desert, a young camel walked with his mother. The wind blew the sand everywhere. The little camel stayed close and did not stop. At last they reached an oasis with cool water and palm trees. "You are brave," said his mother.',
+[['Where did the camels walk?',['In the desert','In the sea','In a city'],'In the desert'],
+['What did they find at the oasis?',['Cool water and palms','Snow','A train'],'Cool water and palms']]],
+['A Garden at School',
+'The students planted tomatoes and mint in their school garden. They watered the plants from the falaj channel. After two months, they picked red tomatoes and shared them with their teachers. Working together made the garden grow.',
+[['What did the students plant?',['Tomatoes and mint','Apples','Rice'],'Tomatoes and mint'],
+['Where did the water come from?',['The falaj channel','The sea','A bottle'],'The falaj channel']]]];
+var week=Math.floor(seed/7), st=STORIES[week%STORIES.length];
+root.getElementById('wStoryT').textContent='🌴 '+st[0];
+root.getElementById('wStory').textContent=st[1];
+quiz(root.getElementById('wStoryQ'),st[2],'story-'+week);
+root.getElementById('wStoryListen').addEventListener('click',function(){
+try{var ut=new SpeechSynthesisUtterance(st[0]+'. '+st[1]);
+ut.lang='en-GB';ut.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(ut);}catch(e){}
+});
+root.getElementById('wCertMake').addEventListener('click',function(){
+var name=(root.getElementById('wCertName').value||'').trim()||'My Star Student';
+var c=document.createElement('canvas');c.width=900;c.height=600;
+var x=c.getContext('2d');
+x.fillStyle='#12355b';x.fillRect(0,0,900,600);
+x.fillStyle='#fffdf4';x.fillRect(28,28,844,544);
+x.strokeStyle='#f2b705';x.lineWidth=8;x.strokeRect(48,48,804,504);
+x.textAlign='center';x.fillStyle='#0e7c86';
+x.font='900 44px system-ui';x.fillText('🏅 Certificate of Achievement',450,140);
+x.fillStyle='#55707f';x.font='700 24px system-ui';
+x.fillText('Easy English with Yasser Hassan',450,185);
+x.fillStyle='#12355b';x.font='900 54px system-ui';x.fillText(name,450,285);
+x.font='700 27px system-ui';x.fillStyle='#0e7c86';
+x.fillText('⭐ '+ostate.pts+' points · '+(ostate.days?ostate.days.length:1)+' learning days',450,355);
+x.fillStyle='#55707f';x.font='700 23px system-ui';
+x.fillText('Enjoy Learning · استمتع بالتعلّم',450,420);
+x.fillText(new Date().toLocaleDateString('en-GB'),450,475);
+var out=root.getElementById('wCertOut');out.innerHTML='';
+out.appendChild(c);
+var a=document.createElement('a');
+a.href=c.toDataURL('image/png');a.download='easy-english-certificate.png';
+a.className='w-opt';a.style.display='inline-block';a.style.textDecoration='none';
+a.textContent='⬇ Save Certificate · احفظ الشهادة على جهازك';
+out.appendChild(document.createElement('br'));out.appendChild(a);
+});
+})();
+var EXAMPLES = ['he go to the market','i like oman','she play football in muscat','They  goes to the wadi','The falaj is beautiful.'];
+var exEl = root.getElementById('wExamples');
+EXAMPLES.forEach(function (e) {
+var b = document.createElement('button');
+b.type = 'button'; b.className = 'w-ex'; b.textContent = e;
+b.addEventListener('click', function () { root.getElementById('wWriteTxt').value = e; });
+exEl.appendChild(b);
+});
+root.getElementById('wWriteCheck').addEventListener('click', function () {
+var s = root.getElementById('wWriteTxt').value;
+var hints = checkSentence(s);
+var out = root.getElementById('wWriteOut');
+var clean = hints.length === 2 && hints[0].indexOf('✅') === 0;
+out.innerHTML = hints.map(function (h) {
+return '<div class="w-hint' + (h.indexOf('✅') === 0 ? ' good' : '') + '">' + h + '</div>';
+}).join('');
+if (clean && !ostate.clean[s.trim().toLowerCase()]) {
+ostate.clean[s.trim().toLowerCase()] = 1; ostate.pts += 5; omanSave(ostate); showOmanPts();
+out.innerHTML += '<div class="w-hint good">⭐ +5 نقاط لكتابة جملة سليمة!</div>';
+}
+});
+renderPage();
+root.querySelectorAll('.w-grade').forEach(function (btn) {
+btn.addEventListener('click', function () { enterApp('#/g' + btn.dataset.grade); });
+});
+}
+window.addEventListener('hashchange', function () {
+if (isAppRoute() && host) { entered = true; host.remove(); host = null; document.documentElement.style.overflow = ''; addBackButton(); }
+else if (!isAppRoute() && entered && !exploring && !host) { entered = false; showWelcome(2); }
+});
+function boot() { if (!isAppRoute() && !entered) showWelcome(1); }
+boot();
+document.addEventListener('DOMContentLoaded', boot);
+window.addEventListener('load', boot);
+var tries = 0;
+var heal = setInterval(function () {
+tries++;
+if (entered || isAppRoute() || tries > 40) { clearInterval(heal); return; }
+if (!host || !document.body.contains(host)) { host = null; showWelcome(1); }
+var home = document.getElementById('ee-home');
+if (home) home.style.display = 'none';
+if (host) host.style.zIndex = '2147483000';
+}, 250);
 })();
