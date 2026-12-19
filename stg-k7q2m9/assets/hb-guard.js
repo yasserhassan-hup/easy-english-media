@@ -1,9 +1,10 @@
-/* Withdrawn on 18 Dec 2026: the four Term-2 Revision Treasure handbooks are off the
-   platform while their texts are rewritten. This closes any card that still points
-   at one of them, wherever it renders. Delete this file and the link in index.html
-   when the books come back. */
+/* Withdrawn on 18 Dec 2026: the Term-2 Revision Treasure handbooks are off the
+   platform while their reading and listening texts are rewritten as our own.
+   Grades 5, 6 and 7 came back on 19 Dec 2026 with rewritten texts and are no longer
+   guarded; Grade 8 Term 2 (hb-grade8b.pdf) stays withdrawn. Delete this file and the
+   link in index.html when Grade 8 comes back. */
 (function () {
-  var DEAD = ['hb-grade5b.pdf', 'hb-grade6b.pdf', 'hb-grade7b.pdf', 'hb-grade8b.pdf'];
+  var DEAD = ['hb-grade8b.pdf'];
   function isDead(href) {
     if (!href) return false;
     for (var i = 0; i < DEAD.length; i++) if (href.indexOf(DEAD[i]) > -1) return true;
