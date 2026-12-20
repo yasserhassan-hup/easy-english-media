@@ -159,6 +159,10 @@ var CSS = [
 '@media(max-width:720px){.w-hub{grid-template-columns:repeat(2,1fr)}.w-hub .w-group,.w-hub .w-group:nth-child(4){grid-column:auto}.w-hub .w-group:nth-child(5){grid-column:span 2}}'+
 '@media(max-width:560px){.w-hub{grid-template-columns:repeat(2,1fr);gap:12px}.w-hub .w-group{padding:22px 8px 18px}.w-hub .ic{width:68px;height:68px;font-size:40px}.w-hub .range{font-size:19px}.w-hub .ar{font-size:15px}.w-hub .sub{font-size:12px}}',
 
+'.w-main2{grid-template-columns:repeat(2,1fr);max-width:880px}.w-main2 .w-group{grid-column:auto;padding:46px 18px 36px}'+
+'.w-main2 .w-group:nth-child(2){border-color:#f2b705;background:linear-gradient(160deg,#fffdf2,#e8f7f5)}'+
+'.w-explore{grid-template-columns:repeat(2,1fr);max-width:880px}.w-explore .w-group{grid-column:auto}'+
+'.w-explore .w-group:nth-child(4){grid-column:auto;border-color:#f2b705;background:linear-gradient(160deg,#fffdf2,#e8f7f5)}'+
 '@media(prefers-reduced-motion:reduce){.w-group,.w-grades.open,.w-flow,.w-hub .ic,.w-pagein{animation:none!important;transition:none!important}}'
 ].join('\n');
 function lastLesson() {
@@ -313,9 +317,16 @@ continueBtn +
 '<p class="w-crumb" id="wCrumb">الرئيسية</p>' +
 '<div id="wPageHub">' +
 '<h2 class="w-title" dir="ltr">What do you want to do today?</h2>' +
-'<p class="w-title-sub">ماذا تريد أن تفعل اليوم؟ اضغط أي أيقونة لتفتح صفحتها</p>' +
-'<div class="w-hub">' +
+'<p class="w-title-sub">ابدأ بصفك في البداية، أو استكشف واستمتع بباقي الأيقونات</p>' +
+'<div class="w-hub w-main2">' +
 '<button type="button" class="w-group" data-page="grades" style="--gc:#0e7c86"><span class="ic">🎓</span><span class="range">Choose Your Grade</span><span class="ar" lang="ar">اختر صفك</span><span class="sub">الصفوف ١ – ١٢ · دروسك وفصولك</span></button>' +
+'<button type="button" class="w-group" data-page="explore" style="--gc:#e08a00"><span class="ic">🌟</span><span class="range">Explore &amp; Enjoy</span><span class="ar" lang="ar">استكشف واستمتع</span><span class="sub">رحلتي · خريطة عمان · مساعد الكتابة · استمتع بالتعلّم</span></button>' +
+'</div>' +
+'</div>' +
+'<div id="wPageExplore" class="w-page" hidden>' +
+'<h2 class="w-title" dir="ltr">Explore &amp; Enjoy 🌟</h2>' +
+'<p class="w-title-sub">استكشف واستمتع · اضغط أي أيقونة لتفتح صفحتها</p>' +
+'<div class="w-hub w-explore">' +
 '<button type="button" class="w-group" data-page="journey" style="--gc:#c8102e"><span class="ic">🧭</span><span class="range">My Journey</span><span class="ar" lang="ar">رحلتي</span><span class="sub">مساري ونقاطي ومراجعتي</span></button>' +
 '<button type="button" class="w-group" data-page="map" style="--gc:#007a3d"><span class="ic">🗺️</span><span class="range">Oman Map</span><span class="ar" lang="ar">خريطة عمان</span><span class="sub">Explore 11 governorates in English · استكشف ١١ محافظة</span></button>' +
 '<button type="button" class="w-group" data-page="writing" style="--gc:#805ad5"><span class="ic">✍️</span><span class="range">Writing Assistant</span><span class="ar" lang="ar">مساعد الكتابة</span><span class="sub">اكتب جملة وسننبهك لأخطائك</span></button>' +
@@ -381,13 +392,14 @@ continueBtn +
 '</div></div>' +
 '<button type="button" class="w-search" id="wSearch" aria-label="بحث شامل · Global search">🔍 بحث · Search</button>';
 var PAGES = {welcome:'الترحيب', hub:'الرئيسية', grades:'الرئيسية › اختر صفك',
-journey:'الرئيسية › رحلتي', enjoy:'الرئيسية › استمتع بالتعلّم', map:'الرئيسية › خريطة عمان', writing:'الرئيسية › مساعد الكتابة'};
+explore:'الرئيسية › استكشف واستمتع', journey:'الرئيسية › استكشف واستمتع › رحلتي', enjoy:'الرئيسية › استكشف واستمتع › استمتع بالتعلّم', map:'الرئيسية › استكشف واستمتع › خريطة عمان', writing:'الرئيسية › استكشف واستمتع › مساعد الكتابة'};
 var stack = [step === 2 ? 'hub' : 'welcome'], idx = 0;
 function renderPage() {
 var page = stack[idx];
 root.getElementById('wStep1').hidden = page !== 'welcome';
 root.getElementById('wStep2').hidden = page === 'welcome';
-root.getElementById('wPageHub').hidden = page !== 'hub' && page !== 'journey';
+root.getElementById('wPageHub').hidden = page !== 'hub';
+root.getElementById('wPageExplore').hidden = page !== 'explore' && page !== 'journey';
 root.getElementById('wPageEnjoy').hidden = page !== 'enjoy';
 root.getElementById('wPageGrades').hidden = page !== 'grades';
 root.getElementById('wPageMap').hidden = page !== 'map';
@@ -395,7 +407,7 @@ root.getElementById('wPageWriting').hidden = page !== 'writing';
 root.getElementById('wCrumb').textContent = PAGES[page] || 'الرئيسية';
 root.getElementById('wNavBack').disabled = idx <= 0;
 root.getElementById('wNavFwd').disabled = idx >= stack.length - 1;
-['wPageHub','wPageEnjoy','wPageGrades','wPageMap','wPageWriting'].forEach(function(id){var el=root.getElementById(id);if(el&&!el.hidden){el.classList.remove('w-pagein');void el.offsetWidth;el.classList.add('w-pagein');}});
+['wPageHub','wPageExplore','wPageEnjoy','wPageGrades','wPageMap','wPageWriting'].forEach(function(id){var el=root.getElementById(id);if(el&&!el.hidden){el.classList.remove('w-pagein');void el.offsetWidth;el.classList.add('w-pagein');}});
 var wrap = root.querySelector('.w-wrap');
 if (wrap) wrap.classList.toggle('w-wrap1', page === 'welcome');
 if (page === 'journey') { if (window.__eeOpenJourney) window.__eeOpenJourney(); }
