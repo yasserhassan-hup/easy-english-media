@@ -1223,7 +1223,11 @@
   sync();
 })();
 
-/* v55: back/forward walk the platform's own visited-page stack
+/* v62: back no longer goes dead after a quick press or a reload
+   (leaving page recorded at press time; stack kept for the tab
+   session), plus an always-on Home button and a you-are-here
+   chip so navigation is as easy as the student platform.
+   v55: back/forward walk the platform's own visited-page stack
    one step at a time (browser history alone sometimes jumped
    straight home because section changes replace history entries).
    v54: smooth navigation motion — press/hover feedback, gentle
@@ -1375,7 +1379,35 @@
   var navStack = [], navIdx = -1, navTimer = null, navPending = '';
   var navGoingUntil = 0, navTargetKey = '';
   var navIntentSec = '', navIntentUntil = 0, navPopUntil = 0;
+  /* v62: the visited stack survives a reload/re-entry in the same
+     tab session, so back does not suddenly go dead mid-journey */
+  try {
+    var savedNav = JSON.parse(sessionStorage.getItem('ee:nav62') || 'null');
+    if (savedNav && Array.isArray(savedNav.s) && savedNav.s.length &&
+        savedNav.s.every(function (e) { return e && e.k; })) {
+      navStack = savedNav.s.slice(-60);
+      navIdx = Math.min(Math.max(savedNav.i | 0, 0), navStack.length - 1);
+    }
+  } catch (e) {}
+  var NAV_NAMES = { home: '🏠 الرئيسية', '1': '1 · Guides · الأدلة',
+    '2': '2 · Noor · نور', '3': '3 · Preparation · التحضير',
+    '4': '4 · Records · الرصد', '5': '5 · Record Files · ملفات الرصد',
+    '6': '6 · Writing · الكتابة', '7': '7 · Students · الطلاب' };
+  function navSave() {
+    try {
+      sessionStorage.setItem('ee:nav62',
+        JSON.stringify({ s: navStack, i: navIdx }));
+    } catch (e) {}
+  }
   function navButtons() {
+    navSave();
+    var chip = document.getElementById('ee-nav-here');
+    if (chip) {
+      var cur = navStack[navIdx];
+      var label = cur ? (NAV_NAMES[cur.s] || cur.t || 'المنصة') : 'المنصة';
+      var text = '📍 أنت هنا: ' + label;
+      if (chip.textContent !== text) chip.textContent = text;
+    }
     document.querySelectorAll('[data-ee-tool="back"]').forEach(function (b) {
       b.disabled = navIdx <= 0;
       b.style.opacity = navIdx <= 0 ? '.45' : '1';
@@ -1581,12 +1613,18 @@
       bar.setAttribute('aria-label', 'التنقل والبحث');
       bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:center;' +
         'margin:12px 0;padding:0;background:transparent;border:0;box-shadow:none';
-      var btn = 'background:#fff;color:#12355b;border:2px solid #0e7c86;border-radius:999px;' +
-        'padding:9px 18px;font-weight:900;font-size:15px;cursor:pointer;font-family:inherit;min-height:44px';
+      var btn = 'background:linear-gradient(135deg,#fff,#eef7f7);color:#12355b;' +
+        'border:2px solid #0e7c86;border-radius:999px;padding:11px 20px;' +
+        'font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;' +
+        'min-height:48px;box-shadow:0 6px 16px rgba(18,53,91,.12)';
       bar.innerHTML =
-        '<button type="button" data-ee-tool="back" style="' + btn + '">→ رجوع</button>' +
-        '<button type="button" data-ee-tool="forward" style="' + btn + '">أمام ←</button>' +
-        '<button type="button" data-ee-tool="search" style="' + btn + '">🔍 بحث</button>';
+        '<button type="button" data-ee-tool="back" style="' + btn + '">↩️ رجوع</button>' +
+        '<button type="button" data-ee-tool="home" style="' + btn +
+          ';border-color:#f2b705;background:linear-gradient(135deg,#fff8e1,#fff)">🏠 الرئيسية</button>' +
+        '<button type="button" data-ee-tool="forward" style="' + btn + '">أمام ↪️</button>' +
+        '<button type="button" data-ee-tool="search" style="' + btn + '">🔍 بحث</button>' +
+        '<span id="ee-nav-here" style="align-self:center;background:#12355b;color:#fff;' +
+          'border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px"></span>';
       var st = document.createElement('style');
       st.textContent = '@keyframes eeNavIn{from{opacity:0;transform:translateY(8px)}' +
         'to{opacity:1;transform:none}}#ee-nav-tools{animation:eeNavIn .3s ease both}' +
@@ -1603,6 +1641,20 @@
       bar.appendChild(st);
       bar.querySelector('[data-ee-tool="back"]').onclick = function () { navGo(-1); };
       bar.querySelector('[data-ee-tool="forward"]').onclick = function () { navGo(1); };
+      bar.querySelector('[data-ee-tool="home"]').onclick = function () {
+        var id = pageIdentity();
+        if (id && id.s === 'home') {
+          window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+          return;
+        }
+        if (id && (id.s || id.t)) navCommit(id);
+        navIntentSec = 'home'; navIntentUntil = Date.now() + 3500;
+        navGoingUntil = 0; navTargetKey = ''; navPending = '';
+        window.__eeChosen = '';
+        if (location.hash) location.hash = '';
+        else window.dispatchEvent(new HashChangeEvent('hashchange'));
+        [60, 350, 800].forEach(function (ms) { setTimeout(run, ms); });
+      };
       bar.querySelector('[data-ee-tool="search"]').onclick = function () {
         if (window.eeOpenSearch) { window.eeOpenSearch(); return; }
         var fab = document.querySelector('.ee-fab');
@@ -1715,6 +1767,17 @@
       var n = el.dataset.eeNum || el.getAttribute('data-ee-group') ||
         el.getAttribute('data-ee-go') || '';
       if (/^[1-7]$/.test(n)) {
+        /* v62: record the page being left right now. It needed two
+           confirmations 180ms apart, so a quick press could leave
+           it unrecorded and back stayed disabled on the next page */
+        if (Date.now() >= navGoingUntil &&
+            !document.getElementById('gate') &&
+            !document.getElementById('ee-seq') &&
+            document.body.classList.contains('ee-inside')) {
+          var leaving = pageIdentity();
+          if (leaving && (leaving.s || leaving.t) && leaving.s !== n)
+            navCommit(leaving);
+        }
         navIntentSec = n; navIntentUntil = Date.now() + 3500;
         navGoingUntil = 0; navTargetKey = ''; navPending = '';
       }
