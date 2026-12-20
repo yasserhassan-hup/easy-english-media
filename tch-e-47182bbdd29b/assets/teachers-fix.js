@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v59: back never jumps home unless home was truly the previous page; v58: back/forward enabled and one step at a time; v57: sections-page tiles navigate by each section's verified real route; v56: protected
+/* Easy English teachers platform — companion fixes v60: visible-only home/search; v59: back never jumps home unless home was truly the previous page; v58: back/forward enabled and one step at a time; v57: sections-page tiles navigate by each section's verified real route; v56: protected
    Grade 5-8 preparation files (both terms) published in Preparation
    Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
@@ -381,6 +381,11 @@
     {n:'',act:'lessons',t:'Interactive Lessons · الدروس التفاعلية',k:'interactive lessons دروس تفاعلية grade 8 unit',c:'#e07b1f'}
   ];
   function norm(x){return (x||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
+  function searchVisible(el){if(!el||!el.getClientRects||!el.getClientRects().length)return false;
+    for(var n=el;n&&n!==document.body;n=n.parentElement){var cs=null;
+      try{cs=getComputedStyle(n);}catch(e){}
+      if(cs&&(cs.display==='none'||cs.visibility==='hidden'))return false;}
+    return true;}
   /* v39: never press a numbered element ourselves — simulations did
      not match the real decrypted page and tiles landed elsewhere.
      Guide the teacher to tap the original icon himself: that is the
@@ -420,7 +425,7 @@
     function pageItems(){
       var seen={},out=[];
       document.querySelectorAll('main a,main button,main h1,main h2,main h3').forEach(function(el){
-        if(el.closest('.ee-search-ov')||el.dataset.eeNavReal==='1')return;
+        if(el.closest('.ee-search-ov,#ee-nav-tools,#ee-store-links,#ee-seq')||el.dataset.eeNavReal==='1'||!searchVisible(el))return;
         var t=(el.textContent||'').replace(/\s+/g,' ').trim();
         if(!t||t.length<3||t.length>90||seen[t])return;seen[t]=1;
         out.push({t:t,k:t,c:'#0e7c86',el:el,sub:'في هذه الصفحة · On this page'});
@@ -447,6 +452,7 @@
     }
     inp.addEventListener('input',render);render();inp.focus();
   }
+  window.eeOpenSearch=openSearch;
   function v7ui(){
     var inside=!document.getElementById('gate');
     var fab=document.querySelector('.ee-fab'),top=document.querySelector('.ee-top');
@@ -1538,17 +1544,20 @@
   window.eeCloseFrame = closeFrame;
   window.addEventListener('ee:open-frame', function (e) { openFrame(e.detail); });
 
-  var SECTION_RE = /guides|teacher library|أدلة|مكتبة المعلم|\bnoor\b|منصة نور|preparation|التحضير|التحاضير|record files|ملفات رصد|records|رصد|writing|الكتابة|students|منصة الطالب|الطلاب/;
+  /* v60: same visible-only identity as v59 back/forward, so hidden
+     home/section nodes cannot misplace the store/today card. */
   function knownSection(main) {
     var heads = main.querySelectorAll('h1,h2');
     for (var i = 0; i < heads.length; i++) {
-      if (heads[i].closest('#ee-store-links,#ee-lessons,#ee-coverage,#ee-g5-prep,#ee-prep-groups,#ee-chosen-note')) continue;
-      if (SECTION_RE.test((heads[i].textContent || '').toLowerCase())) return true;
+      if (heads[i].closest(NAV_OURS) || !navVisible(heads[i])) continue;
+      if (navSectionOf(heads[i].textContent)) return true;
     }
     return false;
   }
   function isHome(main) {
-    if (main.querySelector('.ee-welcome,.ee-greet')) return true;
+    var bands = main.querySelectorAll('.ee-welcome,.ee-greet');
+    for (var i = 0; i < bands.length; i++)
+      if (navVisible(bands[i]) && !knownSection(main)) return true;
     return !knownSection(main);
   }
   function show(el) {
@@ -1588,10 +1597,9 @@
       bar.querySelector('[data-ee-tool="back"]').onclick = function () { navGo(-1); };
       bar.querySelector('[data-ee-tool="forward"]').onclick = function () { navGo(1); };
       bar.querySelector('[data-ee-tool="search"]').onclick = function () {
+        if (window.eeOpenSearch) { window.eeOpenSearch(); return; }
         var fab = document.querySelector('.ee-fab');
         if (fab) fab.click();
-        else document.dispatchEvent(new KeyboardEvent('keydown',
-          { key: 'k', ctrlKey: true, bubbles: true }));
       };
     }
     show(bar); bar.style.setProperty('display', 'flex', 'important');
