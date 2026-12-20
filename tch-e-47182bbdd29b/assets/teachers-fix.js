@@ -171,25 +171,20 @@
     }
     return clean;
   }
-  function learnRoute(n, hash) {
-    if (!/^[1-7]$/.test(String(n)) || !hash || hash === '#' || hash === '#home') return;
-    var r = loadRoutes();
-    if (r[n] === hash) return;
-    r[n] = hash;
-    try { localStorage.setItem('ee:routes', JSON.stringify(r)); } catch (e) {}
+  function learnRoute() {
+    /* v63 root fix: learned routes are abolished. A press followed
+       quickly by another press taught the first section the second
+       section's hash, so tiles/search/back opened a random wrong
+       section. Purge every learned route; only the documented
+       Guides seed below may ever be navigated to by us. Every
+       other section is opened by the teacher's own press on the
+       original circle, which he confirmed works. */
+    try { localStorage.removeItem('ee:routes'); } catch (e) {}
   }
   window.eeLearnRoute = learnRoute;
   window.eeRouteFor = function (n) {
-    n = String(n);
-    var d = document.querySelector('[data-ee-nav-real][data-ee-num="' + n + '"]');
-    var href = d && d.getAttribute && d.getAttribute('href');
-    if (href && href.charAt(0) === '#' && href.length > 1) {
-      learnRoute(n, href);
-      return href;
-    }
-    var r = loadRoutes();
-    if (r[n]) return r[n];
-    return SEED_ROUTES[n] || '';
+    learnRoute();
+    return SEED_ROUTES[String(n)] || '';
   };
   function labelNav() {
     /* v52 restore: identify the platform's own numbered icons only.
@@ -877,7 +872,7 @@
        Only our prep groups / chosen note stay visible. */
     'body.ee-mismatch #ee-lessons,body.ee-mismatch #ee-coverage,' +
     'body.ee-mismatch .ee-greet,body.ee-mismatch .ee-quote,body.ee-mismatch .ee-tools-row{display:none !important}' +
-    'body.ee-mismatch main>*:not(#ee-prep-groups):not(#ee-chosen-note){display:none !important}' +
+
     '#ee-chosen-note{background:#fff;border:3px solid #f2b705;border-radius:24px;padding:26px 22px;margin:16px 0;text-align:center;direction:rtl;box-shadow:0 14px 32px rgba(18,53,91,.16)}' +
     '#ee-chosen-note h3{margin:0 0 8px;color:#12355b;font-size:24px}' +
     '#ee-chosen-note p{margin:0;color:#43586b;font-size:17px;line-height:1.9}';
@@ -1033,7 +1028,7 @@
       /* v49: only a KNOWN different section counts as mismatch.
          An unknown heading must never hide the section's own
          content — that made whole sections look empty. */
-      var mismatch = !!(chosen && hsec && hsec !== chosen);
+      var mismatch = false; /* v63: never hide the page under a stale chosen section */
       if (chosen && !hsec) { window.__eeChosen = ''; chosen = ''; }
       document.body.classList.toggle('ee-mismatch', mismatch);
       chosenNote(main, mismatch && chosen !== '3' ? chosen : '');
@@ -1057,13 +1052,8 @@
       if (go) intent = (go === '3') ? 'prep' : 'other';
       else if (el.classList && el.dataset.eeNavReal==='1' && el.dataset.eeNum) {
         intent = (el.dataset.eeNum === '3') ? 'prep' : 'other';
-      } else {
-        var t = norm(el.textContent);
-        if (el.id === 'ee-back-btn') intent = 'home';
-        else if (t.length <= 140 && sectionOf(t) === '3') intent = 'prep';
-        else if (t.length <= 140 && sectionOf(t)) intent = 'other';
-        else if (t.length <= 140 && HOME_RE.test(t)) intent = 'home';
-      }
+      } else if (el.id === 'ee-back-btn') intent = 'home';
+      /* v63: no intent guessed from arbitrary button text */
     }
     [0, 80, 300, 800].forEach(function (ms) { setTimeout(sync, ms); });
   }, true);
@@ -1382,7 +1372,7 @@
   /* v62: the visited stack survives a reload/re-entry in the same
      tab session, so back does not suddenly go dead mid-journey */
   try {
-    var savedNav = JSON.parse(sessionStorage.getItem('ee:nav62') || 'null');
+    var savedNav = JSON.parse(sessionStorage.getItem('ee:nav63') || 'null');
     if (savedNav && Array.isArray(savedNav.s) && savedNav.s.length &&
         savedNav.s.every(function (e) { return e && e.k; })) {
       navStack = savedNav.s.slice(-60);
@@ -1395,7 +1385,7 @@
     '6': '6 · Writing · الكتابة', '7': '7 · Students · الطلاب' };
   function navSave() {
     try {
-      sessionStorage.setItem('ee:nav62',
+      sessionStorage.setItem('ee:nav63',
         JSON.stringify({ s: navStack, i: navIdx }));
     } catch (e) {}
   }
@@ -1409,8 +1399,8 @@
       if (chip.textContent !== text) chip.textContent = text;
     }
     document.querySelectorAll('[data-ee-tool="back"]').forEach(function (b) {
-      b.disabled = navIdx <= 0;
-      b.style.opacity = navIdx <= 0 ? '.45' : '1';
+      b.disabled = false; /* v63: back always works; at the first page it goes home */
+      b.style.opacity = '1';
       b.style.pointerEvents = 'auto';
     });
     document.querySelectorAll('[data-ee-tool="forward"]').forEach(function (f) {
@@ -1491,6 +1481,12 @@
   }
   function navGo(delta) {
     var next = navIdx + delta;
+    if (delta < 0 && next < 0) {
+      window.__eeChosen = '';
+      if (location.hash) location.hash = '';
+      else window.dispatchEvent(new HashChangeEvent('hashchange'));
+      navButtons(); return;
+    }
     if (next < 0 || next >= navStack.length) { navButtons(); return; }
     var target = navStack[next];
     var before = pageIdentity();
@@ -1501,10 +1497,12 @@
          belonged to the previous page (hashless section changes) */
       var verified = (target.s && window.eeRouteFor) ?
         window.eeRouteFor(target.s) : '';
-      if (verified && (!target.h || target.h.indexOf(verified) !== 0))
-        route = verified;
-      else if (target.h && target.h !== '#home') route = target.h;
-      else route = verified;
+      if (verified) route = verified;
+      else if (!/^[2-7]$/.test(target.s || '') &&
+               target.h && target.h !== '#home') route = target.h;
+      /* v63: sections 2-7 have no documented route; a recorded
+         hash may belong to another page, so guide to the original
+         circle instead of opening a wrong section */
     }
     if (target.s !== 'home' && !route) { navNote(target.s); navButtons(); return; }
     var prevIdx = navIdx;
@@ -1737,7 +1735,7 @@
       note.id = 'ee-guide-note'; note.setAttribute('role', 'status');
       note.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
       note.innerHTML = 'اضغط الرقم الدائري الأصلي <b dir="ltr">' + guide +
-        '</b> مرة واحدة لفتح القسم، وبعدها تفتحه البلاطة مباشرة ' +
+        '</b> لفتح القسم في مكانه الطبيعي ' +
         '<button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
       note.querySelector('button').onclick = function () { note.remove(); };
       document.body.appendChild(note);
