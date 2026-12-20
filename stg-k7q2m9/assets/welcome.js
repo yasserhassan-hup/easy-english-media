@@ -323,6 +323,7 @@ continueBtn +
 '<div class="w-mission w-fun"><button type="button" aria-expanded="false">🌴 3 · Story of the Week<span class="ar3">قصة الأسبوع — اسمع بصوت جهازك وأجب · اضغط لتفتح</span></button><div class="body"><h3 dir="ltr" id="wStoryT" style="text-align:left"></h3><p dir="ltr" id="wStory" style="text-align:left;line-height:1.9;font-weight:700"></p><button type="button" class="w-opt" id="wStoryListen">🔊 Listen · اسمع القصة</button><div id="wStoryQ"></div></div></div>' +
 '<div class="w-mission w-fun"><button type="button" aria-expanded="false">🏅 4 · My Certificate<span class="ar3">شهادة إنجازي — باسمك ونقاطك، تُحفظ على جهازك فقط · اضغط لتفتح</span></button><div class="body"><input id="wCertName" dir="ltr" placeholder="Your name · اسمك" aria-label="Your name"><button type="button" class="w-opt" id="wCertMake">Make Certificate · اصنع الشهادة</button><div id="wCertOut" style="margin-top:10px"></div></div></div>' +
 '<div class="w-mission w-fun"><button type="button" aria-expanded="false">🎯 5 · Smart Mistakes<span class="ar3">مراجعة أخطائي الذكية — أخطاؤك ترجع لك حتى تتقنها · اضغط لتفتح</span></button><div class="body"><p id="wMistInfo" style="font-weight:900"></p><button type="button" class="w-opt" id="wMistStart">▶ Review My Mistakes · راجع أخطائي</button><div id="wMist"></div><p style="font-size:13px;font-weight:700">أخطاؤك ونقاطك محفوظة على جهازك فقط، ولا تُرفع أبداً</p></div></div>' +
+'<div class="w-mission w-fun"><button type="button" aria-expanded="false">🧡 6 · Grade 5 Adventure<span class="ar3">مغامرة الصف الخامس — وحدات الفصلين: كلمات وقواعد وتحديات · اضغط لتفتح</span></button><div class="body"><p dir="ltr" style="text-align:left;font-weight:900">Term 1 and Term 2 · الفصل الأول والفصل الثاني — اختر الفصل ثم الوحدة، اسمع الكلمات، تعلّم القاعدة، واكسب النقاط!</p><p id="wG5Prog" style="font-weight:900"></p><div id="wG5Terms"></div><div id="wG5Units" style="margin-top:8px"></div><div id="wG5Card"></div><p style="font-size:13px;font-weight:700">نقاطك وتقدّمك محفوظة على جهازك فقط، ولا تُرفع أبداً</p></div></div>' +
 '</div>' +
 (continueBtn ? '<div class="w-cta">' + continueBtn + '</div>' : '') +
 '</div>' +
@@ -698,6 +699,68 @@ a.className='w-opt';a.style.display='inline-block';a.style.textDecoration='none'
 a.textContent='⬇ Save Certificate · احفظ الشهادة على جهازك';
 out.appendChild(document.createElement('br'));out.appendChild(a);
 });
+
+var G5=[
+[1,1,'🎭','Talent Show','عرض المواهب',[['shy','خجول'],['confident','واثق'],['friendly','ودود'],['polite','مؤدّب'],['tidy','مرتّب'],['juggle','يتلاعب بالكرات']],'Comparative & Superlative · be good at','shorter than … · the shortest … · I\'m good at + verb-ing','My mum is shorter than me. She\'s the shortest person in our family!',
+[['What does "confident" mean?',['واثق','خجول','كسول'],'واثق'],['She is ___ than me.',['shorter','short','shortest'],'shorter'],['I\'m good at ___ cakes.',['baking','bake','bakes'],'baking']]],
+[1,2,'🕰️','Then and Now','الماضي والحاضر',[['computer','حاسوب'],['keyboard','لوحة مفاتيح'],['tablet','جهاز لوحي'],['email','بريد إلكتروني'],['mobile phone','هاتف محمول'],['letter','رسالة']],'Past Simple · could / couldn\'t','Did you have …? · I could / couldn\'t … when I was five.','Did you have a phone ten years ago?',
+[['What does "keyboard" mean?',['لوحة مفاتيح','شاشة','طابعة'],'لوحة مفاتيح'],['Yesterday, we ___ an email.',['sent','send','sends'],'sent'],['___ you swim when you were five?',['Could','Do','Are'],'Could']]],
+[1,3,'🚀','Let\'s Explore!','هيا نستكشف',[['planet','كوكب'],['telescope','تلسكوب'],['rocket','صاروخ'],['comet','مذنّب'],['satellite','قمر صناعي'],['spacesuit','بدلة فضاء']],'Will / Won\'t','I\'ll … · I won\'t … (future plans and promises)','I\'ll get him a present. I won\'t get him a book.',
+[['What does "telescope" mean?',['تلسكوب','صاروخ','كوكب'],'تلسكوب'],['Tomorrow, we ___ visit the science fair.',['will','will to','wills'],'will'],['I promise: I ___ forget my homework.',['won\'t','willn\'t','not will'],'won\'t']]],
+[1,4,'🛍️','Off to the Shops','إلى المحلات',[['pharmacy','صيدلية'],['gift shop','محل هدايا'],['toy shop','محل ألعاب'],['wallet','محفظة'],['save','يوفّر'],['spend','ينفق']],'Relative Clauses · have to','the man who … · the shop where … · You have to …','We\'re in the shop where my brother works.',
+[['What does "pharmacy" mean?',['صيدلية','مخبز','مكتبة'],'صيدلية'],['This is the man ___ helps us.',['who','which','where'],'who'],['You ___ save your pocket money.',['have to','has to','haves to'],'have to']]],
+[2,5,'🐢','Animals in Danger','الحيوانات المهددة',[['whale','حوت'],['dolphin','دولفين'],['shark','قرش'],['jellyfish','قنديل البحر'],['octopus','أخطبوط'],['turtle','سلحفاة']],'Past Continuous','was / were + verb-ing · What was … doing?','What was the shark doing? It was looking for small sea animals.',
+[['What does "octopus" mean?',['أخطبوط','حوت','قرش'],'أخطبوط'],['The turtle ___ swimming in the sea.',['was','were','are'],'was'],['What ___ the dolphins doing?',['were','was','is'],'were']]],
+[2,6,'🍎','Staying Healthy','الحفاظ على الصحة',[['headache','صداع'],['toothache','ألم أسنان'],['cough','سعال'],['dizzy','يشعر بالدوار'],['stomachache','ألم بطن'],['sore throat','التهاب حلق']],'Should / Shouldn\'t','You should … · You shouldn\'t … + verb','You should go to the doctor\'s! You shouldn\'t go to school!',
+[['What does "dizzy" mean?',['يشعر بالدوار','جائع','سعيد'],'يشعر بالدوار'],['I\'ve got a toothache. You ___ see a dentist.',['should','shouldn\'t','should to'],'should'],['You ___ eat too many sweets.',['shouldn\'t','should','shoulds'],'shouldn\'t']]],
+[2,7,'🎨','Let\'s Get Creative!','هيا نبدع',[['fridge','ثلاجة'],['kettle','غلاية'],['washing machine','غسالة'],['blender','خلّاط'],['toaster','محمّصة'],['vacuum cleaner','مكنسة كهربائية']],'Present Perfect with Ever','Have you ever …? Yes, I have. / No, I haven\'t.','Have you ever made chocolates?',
+[['What does "washing machine" mean?',['غسالة','ثلاجة','غلاية'],'غسالة'],['Have you ever ___ a cake?',['made','make','makes'],'made'],['Has he ever decorated a box? Yes, he ___.',['has','have','does'],'has']]],
+[2,8,'🌍','Into the Wild','في البرية',[['desert','صحراء'],['jungle','غابة استوائية'],['ocean','محيط'],['coast','ساحل'],['cave','كهف'],['stream','جدول ماء']],'Present Perfect & Past Simple · Zero Conditional','I\'ve been to … I went there … · If + present, present','I\'ve been to Italy. I went there last month.',
+[['What does "cave" mean?',['كهف','ساحل','محيط'],'كهف'],['I ___ to Qatar. I went there a year ago.',['have been','has been','am been'],'have been'],['If it doesn\'t rain, the land ___ a desert.',['becomes','become yesterday','becoming'],'becomes']]]
+];
+var g5Term=1,g5Unit=0;
+function g5Done(){return G5.filter(function(u){return [0,1,2].every(function(i){return ostate.fun['g5-u'+u[1]+'-'+i];});}).length;}
+function g5Prog(){var el=root.getElementById('wG5Prog');if(el)el.textContent='🧡 Grade 5: أكملت '+g5Done()+' من 8 وحدات في الفصلين · كل تحدٍّ +5 نقاط';}
+function g5Render(){
+var tEl=root.getElementById('wG5Terms'),uEl=root.getElementById('wG5Units');
+tEl.innerHTML='';uEl.innerHTML='';g5Prog();
+[1,2].forEach(function(t){
+var b=document.createElement('button');b.type='button';b.className='w-opt'+(t===g5Term?' right':'');
+b.textContent=t===1?'📘 Term 1 · الفصل الأول':'📗 Term 2 · الفصل الثاني';
+b.setAttribute('aria-expanded',t===g5Term?'true':'false');
+b.addEventListener('click',function(){g5Term=t;g5Unit=0;root.getElementById('wG5Card').innerHTML='';g5Render();});
+tEl.appendChild(b);});
+G5.filter(function(u){return u[0]===g5Term;}).forEach(function(u){
+var done=[0,1,2].every(function(i){return ostate.fun['g5-u'+u[1]+'-'+i];});
+var b=document.createElement('button');b.type='button';b.className='w-opt'+(u[1]===g5Unit?' right':'');
+b.innerHTML=u[2]+' Unit '+u[1]+' · '+u[3]+(done?' ✓':'')+'<br><small>'+u[4]+'</small>';
+b.setAttribute('aria-expanded',u[1]===g5Unit?'true':'false');
+b.addEventListener('click',function(){g5Unit=u[1];g5Render();g5Card(u);});
+uEl.appendChild(b);});
+}
+function g5Card(u){
+var card=root.getElementById('wG5Card');
+card.innerHTML='<h3 dir="ltr" style="text-align:left">'+u[2]+' Unit '+u[1]+' · '+u[3]+' <span lang="ar" style="font-size:15px;color:#f47220">· '+u[4]+' · Term '+u[0]+'</span></h3>'+
+'<p dir="ltr" style="text-align:left;font-weight:900">✏️ New Words · كلمات الوحدة — اضغط كلمة لتسمعها</p><div id="wG5Words"></div>'+
+'<button type="button" class="w-opt" id="wG5Listen" dir="ltr">🔊 Listen · اسمع الكلمات والجملة</button>'+
+'<div class="w-hint good" dir="ltr" style="text-align:left">📐 <b>'+u[6]+'</b><br>'+u[7]+'<br><i>“'+u[8]+'”</i></div>'+
+'<p dir="ltr" style="text-align:left;font-weight:900">🎯 3 Challenges · ٣ تحديات (+5 ⭐ لكل تحدٍّ)</p><div id="wG5Quiz"></div>'+
+'<button type="button" class="w-opt" id="wG5Open">Open Grade 5 · افتح الصف الخامس في المنصة</button>';
+var wEl=root.getElementById('wG5Words');
+u[5].forEach(function(w){
+var b=document.createElement('button');b.type='button';b.className='w-chip2';b.dir='ltr';
+b.innerHTML='🔊 '+w[0]+' <span lang="ar">· '+w[1]+'</span>';
+b.addEventListener('click',function(){try{speechSynthesis.cancel();var x=new SpeechSynthesisUtterance(w[0]);x.lang='en-GB';x.rate=.9;speechSynthesis.speak(x);}catch(e){}});
+wEl.appendChild(b);});
+root.getElementById('wG5Listen').addEventListener('click',function(){
+try{speechSynthesis.cancel();var x=new SpeechSynthesisUtterance(u[3]+'. '+u[5].map(function(w){return w[0];}).join(', ')+'. '+u[8]);
+x.lang='en-GB';x.rate=.9;speechSynthesis.speak(x);}catch(e){}});
+quiz(root.getElementById('wG5Quiz'),u[9],'g5-u'+u[1]);
+root.getElementById('wG5Quiz').addEventListener('click',function(){setTimeout(function(){g5Prog();},50);});
+root.getElementById('wG5Open').addEventListener('click',function(){enterApp('#/g5');});
+card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+g5Render();
 })();
 var EXAMPLES = ['he go to the market','i like oman','she play football in muscat','They  goes to the wadi','The falaj is beautiful.'];
 var exEl = root.getElementById('wExamples');
