@@ -148,7 +148,18 @@ var CSS = [
 '.w-mission .word{font-size:30px;font-weight:900;direction:ltr;color:#0e7c86}',
 '.w-fun{margin-top:14px}.w-fun>button{direction:ltr;text-align:left}.w-fun .ar3{display:block;direction:rtl;text-align:right;color:#0e7c86;font-size:15px}'+
 '.w-fun select,.w-fun input{font:inherit;font-weight:800;padding:10px;border:3px solid #0e7c86;border-radius:12px;margin:4px}.w-fun canvas{max-width:100%;height:auto;border:3px solid #f2b705;border-radius:14px}',
-'@media(prefers-reduced-motion:reduce){.w-group,.w-grades.open,.w-flow{animation:none!important;transition:none!important}}'
+'.w-hub{grid-template-columns:repeat(6,1fr);max-width:1040px}.w-hub .w-group{grid-column:span 2;padding:34px 16px 28px;border-radius:34px;background:linear-gradient(160deg,#fff 55%,#eef8f8)}'+
+'.w-hub .w-group:nth-child(4){grid-column:2/span 2;animation-delay:.24s}.w-hub .w-group:nth-child(5){grid-column:4/span 2;animation-delay:.32s;border-color:#f2b705;background:linear-gradient(160deg,#fffdf2,#e8f7f5)}'+
+'.w-hub .ic{width:98px;height:98px;margin:0 auto;display:grid;place-items:center;font-size:58px;border-radius:34% 66% 62% 38%/42% 38% 62% 58%;background:radial-gradient(circle at 30% 25%,#fff9,var(--gc) 58%);box-shadow:0 16px 30px #12355b2e,inset 0 -8px 16px #0002;animation:w-float 3.6s ease-in-out infinite}'+
+'.w-hub .w-group:nth-child(2) .ic{animation-delay:.5s}.w-hub .w-group:nth-child(3) .ic{animation-delay:1s}.w-hub .w-group:nth-child(4) .ic{animation-delay:1.5s}.w-hub .w-group:nth-child(5) .ic{animation-delay:2s}'+
+'@keyframes w-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}'+
+'.w-hub .w-group:hover{transform:translateY(-9px) scale(1.02)}.w-hub .w-group:active{transform:scale(.97)}.w-hub .w-group:hover .ic{animation-duration:1.2s}'+
+'.w-pagein{animation:w-pagein .45s cubic-bezier(.2,.9,.3,1) both}@keyframes w-pagein{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}'+
+'.w-nav button{transition:transform .18s,box-shadow .18s}.w-nav button:not(:disabled):hover{transform:translateY(-3px)}.w-nav button:not(:disabled):active{transform:scale(.96)}'+
+'@media(max-width:720px){.w-hub{grid-template-columns:repeat(2,1fr)}.w-hub .w-group,.w-hub .w-group:nth-child(4){grid-column:auto}.w-hub .w-group:nth-child(5){grid-column:span 2}}'+
+'@media(max-width:560px){.w-hub{grid-template-columns:repeat(2,1fr);gap:12px}.w-hub .w-group{padding:22px 8px 18px}.w-hub .ic{width:68px;height:68px;font-size:40px}.w-hub .range{font-size:19px}.w-hub .ar{font-size:15px}.w-hub .sub{font-size:12px}}',
+
+'@media(prefers-reduced-motion:reduce){.w-group,.w-grades.open,.w-flow,.w-hub .ic,.w-pagein{animation:none!important;transition:none!important}}'
 ].join('\n');
 function lastLesson() {
 try {
@@ -301,6 +312,17 @@ continueBtn +
 '</div>' +
 '<p class="w-crumb" id="wCrumb">الرئيسية</p>' +
 '<div id="wPageHub">' +
+'<h2 class="w-title" dir="ltr">What do you want to do today?</h2>' +
+'<p class="w-title-sub">ماذا تريد أن تفعل اليوم؟ اضغط أي أيقونة لتفتح صفحتها</p>' +
+'<div class="w-hub">' +
+'<button type="button" class="w-group" data-page="grades" style="--gc:#0e7c86"><span class="ic">🎓</span><span class="range">Choose Your Grade</span><span class="ar" lang="ar">اختر صفك</span><span class="sub">الصفوف ١ – ١٢ · دروسك وفصولك</span></button>' +
+'<button type="button" class="w-group" data-page="journey" style="--gc:#c8102e"><span class="ic">🧭</span><span class="range">My Journey</span><span class="ar" lang="ar">رحلتي</span><span class="sub">مساري ونقاطي ومراجعتي</span></button>' +
+'<button type="button" class="w-group" data-page="map" style="--gc:#007a3d"><span class="ic">🗺️</span><span class="range">Oman Map</span><span class="ar" lang="ar">خريطة عمان</span><span class="sub">Explore 11 governorates in English · استكشف ١١ محافظة</span></button>' +
+'<button type="button" class="w-group" data-page="writing" style="--gc:#805ad5"><span class="ic">✍️</span><span class="range">Writing Assistant</span><span class="ar" lang="ar">مساعد الكتابة</span><span class="sub">اكتب جملة وسننبهك لأخطائك</span></button>' +
+'<button type="button" class="w-group" data-page="enjoy" style="--gc:#e08a00"><span class="ic">🎉</span><span class="range">Enjoy Learning</span><span class="ar" lang="ar">استمتع بالتعلّم</span><span class="sub">كلمة اليوم والمهام والتحديات والشهادة</span></button>' +
+'</div>' +
+'</div>' +
+'<div id="wPageEnjoy" class="w-page" hidden>' +
 '<div class="w-enjoy"><h2>Enjoy Learning! 🎉</h2><div class="ar2">استمتع بالتعلّم</div>' +
 '<p>Play, earn points and collect stars on the falaj · العب واكسب النقاط واجمع النجوم على الفلج</p>' +
 '<div class="w-hud"><span class="w-pill">⭐ My Points · نقاطي: <b id="wEnjoyPts">0</b></span>' +
@@ -315,14 +337,6 @@ continueBtn +
 '<div class="w-mission" id="wMission"><button type="button" id="wMissionBtn" aria-expanded="false">🌅 Today\'s Mission · مهمة اليوم — اضغط لتفتح</button>' +
 '<div class="body"><p>Falaj Challenge · تحدّي الفلج: رتّب الجملة <b dir="ltr">falaj / The / Oman / in / flows</b></p>' +
 '<div id="wFalajOpts"></div><div id="wFalajFb" style="font-weight:900;margin-top:8px"></div></div></div>' +
-'<h2 class="w-title" dir="ltr">What do you want to do today?</h2>' +
-'<p class="w-title-sub">ماذا تريد أن تفعل اليوم؟ اضغط أي أيقونة لتفتح صفحتها</p>' +
-'<div class="w-hub">' +
-'<button type="button" class="w-group" data-page="grades" style="--gc:#0e7c86"><span class="ic">🎓</span><span class="range">Choose Your Grade</span><span class="ar" lang="ar">اختر صفك</span><span class="sub">الصفوف ١ – ١٢ · دروسك وفصولك</span></button>' +
-'<button type="button" class="w-group" data-page="journey" style="--gc:#c8102e"><span class="ic">🧭</span><span class="range">My Journey</span><span class="ar" lang="ar">رحلتي</span><span class="sub">مساري ونقاطي ومراجعتي</span></button>' +
-'<button type="button" class="w-group" data-page="map" style="--gc:#007a3d"><span class="ic">🗺️</span><span class="range">Oman Map</span><span class="ar" lang="ar">خريطة عمان</span><span class="sub">Explore 11 governorates in English · استكشف ١١ محافظة</span></button>' +
-'<button type="button" class="w-group" data-page="writing" style="--gc:#805ad5"><span class="ic">✍️</span><span class="range">Writing Assistant</span><span class="ar" lang="ar">مساعد الكتابة</span><span class="sub">اكتب جملة وسننبهك لأخطائك</span></button>' +
-'</div>' +
 '<div id="wFun">' +
 '<div class="w-mission w-fun" style="border:3px solid #f47220"><button type="button" aria-expanded="false">🧡 1 · Grade 5 Adventure<span class="ar3">مغامرة الصف الخامس — وحدات الفصلين: كلمات وقواعد وتحديات · اضغط لتفتح</span></button><div class="body"><p dir="ltr" style="text-align:left;font-weight:900">Term 1 and Term 2 · الفصل الأول والفصل الثاني — اختر الفصل ثم الوحدة، اسمع الكلمات، تعلّم القاعدة، واكسب النقاط!</p><p id="wG5Prog" style="font-weight:900"></p><div id="wG5Terms"></div><div id="wG5Units" style="margin-top:8px"></div><div id="wG5Card"></div><p style="font-size:13px;font-weight:700">نقاطك وتقدّمك محفوظة على جهازك فقط، ولا تُرفع أبداً</p></div></div>' +
 '<div class="w-mission w-fun"><button type="button" aria-expanded="false">⚡ 2 · Daily Challenge<span class="ar3">تحدّي اليوم — أسئلة قصيرة بنقاط وشارات · اضغط لتفتح</span></button><div class="body"><div id="wDaily"></div><p id="wBadges" style="font-weight:900"></p></div></div>' +
@@ -367,19 +381,21 @@ continueBtn +
 '</div></div>' +
 '<button type="button" class="w-search" id="wSearch" aria-label="بحث شامل · Global search">🔍 بحث · Search</button>';
 var PAGES = {welcome:'الترحيب', hub:'الرئيسية', grades:'الرئيسية › اختر صفك',
-journey:'الرئيسية › رحلتي', map:'الرئيسية › خريطة عمان', writing:'الرئيسية › مساعد الكتابة'};
+journey:'الرئيسية › رحلتي', enjoy:'الرئيسية › استمتع بالتعلّم', map:'الرئيسية › خريطة عمان', writing:'الرئيسية › مساعد الكتابة'};
 var stack = [step === 2 ? 'hub' : 'welcome'], idx = 0;
 function renderPage() {
 var page = stack[idx];
 root.getElementById('wStep1').hidden = page !== 'welcome';
 root.getElementById('wStep2').hidden = page === 'welcome';
 root.getElementById('wPageHub').hidden = page !== 'hub' && page !== 'journey';
+root.getElementById('wPageEnjoy').hidden = page !== 'enjoy';
 root.getElementById('wPageGrades').hidden = page !== 'grades';
 root.getElementById('wPageMap').hidden = page !== 'map';
 root.getElementById('wPageWriting').hidden = page !== 'writing';
 root.getElementById('wCrumb').textContent = PAGES[page] || 'الرئيسية';
 root.getElementById('wNavBack').disabled = idx <= 0;
 root.getElementById('wNavFwd').disabled = idx >= stack.length - 1;
+['wPageHub','wPageEnjoy','wPageGrades','wPageMap','wPageWriting'].forEach(function(id){var el=root.getElementById(id);if(el&&!el.hidden){el.classList.remove('w-pagein');void el.offsetWidth;el.classList.add('w-pagein');}});
 var wrap = root.querySelector('.w-wrap');
 if (wrap) wrap.classList.toggle('w-wrap1', page === 'welcome');
 if (page === 'journey') { if (window.__eeOpenJourney) window.__eeOpenJourney(); }
