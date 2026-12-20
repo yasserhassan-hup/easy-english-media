@@ -120,6 +120,8 @@ var CSS = [
 '.w-govs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}',
 '.w-gov{cursor:pointer;font:inherit;font-weight:900;color:#12355b;background:#e6f4f3;border:3px solid #0e7c86;border-radius:16px;padding:16px 6px;min-height:60px;font-size:17px}',
 '.w-gov.sel{background:#0e7c86;color:#fff}.w-gov.done{border-color:#f2b705}',
+'.w-gov small{display:block;font-size:13px;font-weight:700;opacity:.85;margin-top:2px}',
+'.w-govcard .fact{font-weight:700;line-height:1.8;text-align:left}',
 '.w-govcard{margin-top:16px;border:3px solid #f2b705;border-radius:20px;padding:18px;background:#fffdf4;text-align:right}',
 '.w-govcard h3{margin:0 0 8px;color:#12355b;font-size:22px}',
 '.w-chip2{display:inline-block;background:#0e7c86;color:#fff;border-radius:999px;padding:4px 14px;margin:3px;font-weight:700}',
@@ -188,17 +190,17 @@ html += '<button type="button" class="w-grade" data-grade="' + n + '" style="--g
 return html;
 }
 var GOVS=[
-['مسقط','Muscat','capital = عاصمة|sea = بحر|port = ميناء','Sultan Qaboos Grand Mosque, Muttrah Corniche, Royal Opera House','Muscat is the ______ of Oman.','capital|desert|mountain',0],
-['ظفار','Dhofar','rain = مطر|green = أخضر|camel = جمل','Salalah, Al Mughsail Beach, Frankincense trees','Salalah is famous for ______ in summer (Khareef).','snow|rain and green hills|ice',1],
-['مسندم','Musandam','fjord = خليج ضيق|boat = قارب|dolphin = دلفين','Khasab, Telegraph Island, fjords','In Musandam, you can see ______ in the sea.','dolphins|penguins|bears',0],
-['البريمي','Al Buraimi','oasis = واحة|fort = حصن|date palm = نخلة تمر','Al Buraimi Oasis, Al Hillah Fort','An oasis has water and ______ trees.','pine|palm|apple',1],
-['الداخلية','Ad Dakhiliyah','mountain = جبل|castle = قلعة|falaj = فلج','Nizwa Fort, Jabal Akhdar, Bahla Fort','Nizwa is famous for its old ______.','fort|airport|beach',0],
-['شمال الباطنة','North Al Batinah','farm = مزرعة|fish = سمك|coast = ساحل','Sohar, Sohar Fort, farms and beaches','Sohar is a city on the ______.','coast|desert only|snow',0],
-['جنوب الباطنة','South Al Batinah','hot spring = عين حارة|wadi = وادي|village = قرية','Rustaq, Al Hazm Castle, Ain Al Kasfah','Ain Al Kasfah is a hot ______.','spring|mountain|market',0],
-['جنوب الشرقية','South Ash Sharqiyah','turtle = سلحفاة|sand = رمل|island = جزيرة','Sur, Ras Al Jinz turtles, Masirah Island','At Ras Al Jinz, ______ come to the beach.','turtles|lions|wolves',0],
-['شمال الشرقية','North Ash Sharqiyah','desert = صحراء|dune = كثيب رملي|pool = بركة','Wahiba Sands, Wadi Bani Khalid, Ibra','Wahiba Sands has big sand ______.','dunes|lakes|forests',0],
-['الظاهرة','Ad Dhahirah','heritage = تراث|tower = برج|valley = وادي','Ibri, Bat tombs, old towers','Bat is famous for very old ______.','tombs|towers of glass|trains',0],
-['الوسطى','Al Wusta','empty = خالٍ|gazelle = غزال|rock garden = حديقة صخرية','Duqm, Al Huqf, Arabian Oryx Sanctuary','The Arabian ______ lives in Al Wusta.','oryx|elephant|tiger',0]
+['مسقط','Muscat','capital = عاصمة|sea = بحر|port = ميناء|market = سوق|museum = متحف','Sultan Qaboos Grand Mosque, Muttrah Corniche, Royal Opera House, National Museum','Muscat is the ______ of Oman.','capital|desert|mountain',0,'Muscat','Muscat is the capital and largest city of Oman. Old Muscat has a famous corniche, a busy souq and two old forts by the sea.','Which place in Muscat is by the sea?','Muttrah Corniche|Jabal Akhdar|Wahiba Sands',0],
+['ظفار','Dhofar','rain = مطر|green = أخضر|camel = جمل|frankincense = لبان|beach = شاطئ','Salalah, Al Mughsail Beach, Frankincense trees, Wadi Darbat','Salalah is famous for ______ in summer (Khareef).','snow|rain and green hills|ice',1,'Salalah','In summer, the Khareef rains make Dhofar green and cool. Salalah is famous for frankincense trees and beautiful beaches.','Dhofar is famous for ______ trees.','frankincense|pine|apple',0],
+['مسندم','Musandam','fjord = خليج ضيق|boat = قارب|dolphin = دلفين|island = جزيرة|cliff = جرف','Khasab, Telegraph Island, fjords, Kumzar','In Musandam, you can see ______ in the sea.','dolphins|penguins|bears',0,'Khasab','Musandam is in the far north of Oman. Its deep fjords and high cliffs look like mountains rising from the sea, and boats take visitors to see dolphins.','What is the main town of Musandam?','Salalah|Khasab|Nizwa',1],
+['البريمي','Al Buraimi','oasis = واحة|fort = حصن|date palm = نخلة تمر|border = حدود|spring = عين ماء','Al Buraimi Oasis, Al Hillah Fort, Al Khadra Fort','An oasis has water and ______ trees.','pine|palm|apple',1,'Al Buraimi','Al Buraimi is an oasis town near the border with the Emirates. Palm groves, old forts and water channels show how people lived in the desert.','Al Buraimi is near the border with ______.','Yemen|the Emirates|Qatar',1],
+['الداخلية','Ad Dakhiliyah','mountain = جبل|castle = قلعة|falaj = فلج|rose = وردة|pomegranate = رمان','Nizwa Fort, Jabal Akhdar, Bahla Fort, Jabrin Castle','Nizwa is famous for its old ______.','fort|airport|beach',0,'Nizwa','Ad Dakhiliyah is the heart of old Oman. Nizwa was a capital long ago, and Jabal Akhdar, the Green Mountain, grows roses and pomegranates.','Jabal Akhdar means the ______ Mountain.','Red|Green|White',1],
+['شمال الباطنة','North Al Batinah','farm = مزرعة|fish = سمك|coast = ساحل|ship = سفينة|date = تمر','Sohar, Sohar Fort, farms and beaches, Shinas','Sohar is a city on the ______.','coast|desert only|snow',0,'Sohar','North Al Batinah is a green farming coast. Sohar was a famous trading port long ago, and its fort stands near the sea.','Sohar was famous long ago for ______.','trade by sea|skiing|gold mines',0],
+['جنوب الباطنة','South Al Batinah','hot spring = عين حارة|wadi = وادي|village = قرية|castle = قلعة|beach = شاطئ','Rustaq, Al Hazm Castle, Ain Al Kasfah, Nakhal Fort','Ain Al Kasfah is a hot ______.','spring|mountain|market',0,'Rustaq','South Al Batinah has castles, wadis and hot springs between the mountains and the sea. Rustaq and Nakhal were important towns in Omani history.','Which castle is in South Al Batinah?','Al Hazm Castle|Bahla Fort|Jabrin Castle',0],
+['جنوب الشرقية','South Ash Sharqiyah','turtle = سلحفاة|sand = رمل|island = جزيرة|dhow = سفينة خشبية|sea = بحر','Sur, Ras Al Jinz turtles, Masirah Island, Wadi Shab','At Ras Al Jinz, ______ come to the beach.','turtles|lions|wolves',0,'Sur','Sur is famous for building wooden dhows. At Ras Al Jinz, green turtles come onto the beach at night to lay their eggs.','Sur is famous for building ______.','wooden dhows|planes|trains',0],
+['شمال الشرقية','North Ash Sharqiyah','desert = صحراء|dune = كثيب رملي|pool = بركة|camel = جمل|star = نجمة','Wahiba Sands, Wadi Bani Khalid, Ibra, Bidiyah','Wahiba Sands has big sand ______.','dunes|lakes|forests',0,'Ibra','North Ash Sharqiyah has the golden dunes of Wahiba Sands and the clear green pools of Wadi Bani Khalid. Ibra is one of its oldest towns.','Wadi Bani Khalid has clear ______ pools.','green|frozen|salty',0],
+['الظاهرة','Ad Dhahirah','heritage = تراث|tower = برج|valley = وادي|tomb = قبر قديم|history = تاريخ','Ibri, Bat tombs, old towers, Yanqul','Bat is famous for very old ______.','tombs|towers of glass|trains',0,'Ibri','Ad Dhahirah is a land of history. The tombs of Bat are thousands of years old and are protected as a World Heritage site.','The Bat tombs are ______ years old.','ten|thousands of|fifty',1],
+['الوسطى','Al Wusta','empty = خالٍ|gazelle = غزال|rock garden = حديقة صخرية|oryx = مها|port = ميناء','Duqm, Al Huqf, Arabian Oryx Sanctuary, Rock Garden','The Arabian ______ lives in Al Wusta.','oryx|elephant|tiger',0,'Haima','Al Wusta is the largest and emptiest governorate. Duqm has a big new port, and the rare Arabian oryx lives in its wide desert.','Duqm is famous for its big new ______.','port|airport city|ski park',0]
 ];
 var VERBS={go:'goes',play:'plays',like:'likes',watch:'watches',read:'reads',write:'writes',run:'runs',eat:'eats',drink:'drinks',live:'lives',study:'studies',speak:'speaks',swim:'swims',visit:'visits',love:'loves',need:'needs',want:'wants',work:'works',teach:'teaches',fly:'flies',wash:'washes',fix:'fixes',try:'tries',carry:'carries',sing:'sings',dance:'dances',cook:'cooks',help:'helps'};
 function omanState(){ try{return JSON.parse(localStorage.getItem('ee:oman')||'{}');}catch(e){return{};} }
@@ -312,7 +314,7 @@ continueBtn +
 '<div class="w-hub">' +
 '<button type="button" class="w-group" data-page="grades" style="--gc:#0e7c86"><span class="ic">🎓</span><span class="range">Choose Your Grade</span><span class="ar" lang="ar">اختر صفك</span><span class="sub">الصفوف ١ – ١٢ · دروسك وفصولك</span></button>' +
 '<button type="button" class="w-group" data-page="journey" style="--gc:#c8102e"><span class="ic">🧭</span><span class="range">My Journey</span><span class="ar" lang="ar">رحلتي</span><span class="sub">مساري ونقاطي ومراجعتي</span></button>' +
-'<button type="button" class="w-group" data-page="map" style="--gc:#007a3d"><span class="ic">🗺️</span><span class="range">Oman Map</span><span class="ar" lang="ar">خريطة عمان</span><span class="sub">محافظات سلطنة عمان بالإنجليزية</span></button>' +
+'<button type="button" class="w-group" data-page="map" style="--gc:#007a3d"><span class="ic">🗺️</span><span class="range">Oman Map</span><span class="ar" lang="ar">خريطة عمان</span><span class="sub">Explore 11 governorates in English · استكشف ١١ محافظة</span></button>' +
 '<button type="button" class="w-group" data-page="writing" style="--gc:#805ad5"><span class="ic">✍️</span><span class="range">Writing Assistant</span><span class="ar" lang="ar">مساعد الكتابة</span><span class="sub">اكتب جملة وسننبهك لأخطائك</span></button>' +
 '</div>' +
 '<div id="wFun">' +
@@ -331,8 +333,9 @@ continueBtn +
 '</div>' +
 '<div id="wPageMap" class="w-page" hidden>' +
 '<h2 class="w-title" dir="ltr">🗺️ Oman Map</h2><p class="w-title-sub" style="font-size:19px;color:#007a3d">خريطة عمان التعليمية</p>' +
-'<p class="w-title-sub">اضغط على محافظة لتتعلم اسمها بالإنجليزية وكلمات وأماكن مشهورة، ثم أجب واكسب 10 نقاط</p>' +
-'<div class="w-points">⭐ نقاطي: <span id="wOmanPts">0</span></div>' +
+'<p class="w-title-sub" dir="ltr">Tap a governorate. Learn its English name, new words and famous places, listen, then answer 2 challenges and earn 10 points!</p>' +
+'<p class="w-title-sub">اضغط على محافظة، تعلّم كلماتها وأماكنها المشهورة بالإنجليزية، اسمع ثم أجب عن تحدّيين واكسب ١٠ نقاط</p>' +
+'<div class="w-points">⭐ My Points · نقاطي: <span id="wOmanPts">0</span> · <span id="wGovProg" dir="ltr"></span></div>' +
 '<div class="w-govs" id="wGovs"></div>' +
 '<div class="w-govcard" id="wGovCard" hidden></div>' +
 '</div>' +
@@ -429,13 +432,18 @@ var eb=root.getElementById('wEnjoyBadges');
 if(eb) eb.textContent=[10,40,80,150].filter(function(t){return ostate.pts>=t;}).length;
 }
 var govSel = -1;
+ostate.govq = ostate.govq || {};
+function govDoneCount(){ return GOVS.filter(function(g){return ostate.done[g[1]];}).length; }
 function renderGovs() {
 var el = root.getElementById('wGovs'); el.innerHTML = '';
+var pr = root.getElementById('wGovProg');
+if (pr) pr.textContent = 'Explored ' + govDoneCount() + ' of 11 governorates';
 GOVS.forEach(function (g, i) {
 var b = document.createElement('button');
 b.type = 'button';
 b.className = 'w-gov' + (i === govSel ? ' sel' : '') + (ostate.done[g[1]] ? ' done' : '');
-b.textContent = g[0] + (ostate.done[g[1]] ? ' ✓' : '');
+b.setAttribute('aria-expanded', i === govSel ? 'true' : 'false');
+b.innerHTML = '<span dir="ltr">' + g[1] + (ostate.done[g[1]] ? ' ✓' : '') + '</span><small lang="ar">' + g[0] + '</small>';
 b.addEventListener('click', function () { govSel = i; renderGovs(); showGov(g); });
 el.appendChild(b);
 });
@@ -443,28 +451,49 @@ el.appendChild(b);
 function showGov(g) {
 var card = root.getElementById('wGovCard');
 card.hidden = false;
-card.innerHTML = '<h3>' + g[0] + ' — <span dir="ltr">' + g[1] + '</span></h3><div>' +
-g[2].split('|').map(function (x) { return '<span class="w-chip2">' + x + '</span>'; }).join('') +
-'</div><p dir="ltr" style="text-align:left;font-weight:700">📍 Famous places: ' + g[3] + '</p>' +
-'<p dir="ltr" style="text-align:left;font-weight:800">❓ ' + g[4] + '</p><div>' +
-g[5].split('|').map(function (o, i) {
-return '<button type="button" class="w-opt" data-i="' + i + '" dir="ltr">' + o + '</button>';
-}).join('') + '</div><div id="wGovFb" style="font-weight:800;margin-top:8px"></div>';
-card.querySelectorAll('.w-opt').forEach(function (b) {
+if (ostate.done[g[1]] && !ostate.govq[g[1]]) ostate.govq[g[1]] = {0:1,1:1};
+var qs = [[g[4], g[5], g[6]], [g[9], g[10], g[11]]];
+card.innerHTML = '<h3 dir="ltr" style="text-align:left">🗺️ ' + g[1] + ' <span lang="ar" style="font-size:16px;color:#007a3d">· ' + g[0] + '</span></h3>' +
+'<p dir="ltr" style="text-align:left;font-weight:900">🏙️ Main city: ' + g[7] + '</p>' +
+'<p class="fact" dir="ltr">📖 ' + g[8] + '</p>' +
+'<button type="button" class="w-opt" id="wGovListen" dir="ltr">🔊 Listen · اسمع</button>' +
+'<p dir="ltr" style="text-align:left;font-weight:900;margin:10px 0 2px">✏️ New Words · كلمات جديدة</p><div>' +
+g[2].split('|').map(function (x) { return '<span class="w-chip2" dir="ltr">' + x + '</span>'; }).join('') +
+'</div><p dir="ltr" style="text-align:left;font-weight:700">📍 Famous Places: ' + g[3] + '</p>' +
+qs.map(function (q, qi) {
+return '<p dir="ltr" style="text-align:left;font-weight:900">🎯 Challenge ' + (qi + 1) + ' · تحدّي ' + (qi + 1) + ' (+5 ⭐)</p>' +
+'<p dir="ltr" style="text-align:left;font-weight:800">' + q[0] + '</p><div>' +
+q[1].split('|').map(function (o, i) {
+return '<button type="button" class="w-opt" data-q="' + qi + '" data-i="' + i + '" dir="ltr">' + o + '</button>';
+}).join('') + '</div><div id="wGovFb' + qi + '" style="font-weight:800;margin-top:6px"></div>';
+}).join('') +
+'<p style="font-size:13px;font-weight:700">نقاطك وتقدّمك محفوظة على جهازك فقط، ولا تُرفع أبداً</p>';
+var lb = root.getElementById('wGovListen');
+if (lb) lb.addEventListener('click', function () {
+try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(g[1] + '. Main city: ' + g[7] + '. ' + g[8]);
+u.lang = 'en-GB'; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) {}
+});
+card.querySelectorAll('.w-opt[data-q]').forEach(function (b) {
 b.addEventListener('click', function () {
-var fb = root.getElementById('wGovFb');
-if (+b.dataset.i === g[6]) {
+var qi = +b.dataset.q, q = qs[qi];
+var fb = root.getElementById('wGovFb' + qi);
+if (+b.dataset.i === q[2]) {
 b.classList.add('right');
-if (!ostate.done[g[1]]) {
-ostate.done[g[1]] = 1; ostate.pts += 10; omanSave(ostate); showOmanPts(); renderGovs();
-fb.textContent = '🎉 أحسنت! +10 نقاط';
-} else fb.textContent = '🎉 صحيح! (أخذت نقاط هذه المحافظة من قبل)';
+ostate.govq[g[1]] = ostate.govq[g[1]] || {};
+if (!ostate.govq[g[1]][qi]) {
+ostate.govq[g[1]][qi] = 1; ostate.pts += 5;
+if (ostate.govq[g[1]][0] && ostate.govq[g[1]][1]) ostate.done[g[1]] = 1;
+omanSave(ostate); showOmanPts(); renderGovs();
+fb.textContent = ostate.done[g[1]] ? '🎉 Excellent! +5 points — Governorate explored ✓' : '🎉 Excellent! +5 points ⭐';
+} else fb.textContent = '🎉 Correct! You earned these points before.';
 } else {
 b.classList.add('wrong');
-fb.textContent = 'حاول مرة أخرى 💪 تلميح: اقرأ الكلمات والأماكن بالأعلى.';
+try { recordMistake([q[0], q[1].split('|'), q[1].split('|')[q[2]]]); } catch (e) {}
+fb.textContent = 'Try again 💪 Hint: read the words and famous places above. · حاول مرة أخرى';
 }
 });
 });
+card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 renderGovs(); showOmanPts();
 (function(){
