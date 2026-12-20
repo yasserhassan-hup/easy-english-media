@@ -219,8 +219,24 @@ hints.push('⚙️ مع <b dir="ltr">they / we / you</b> يبقى الفعل ب�
 var pn=t.match(/\b(oman|muscat|salalah|nizwa|sohar|sur|duqm)\b/);
 if(pn)hints.push('📍 أسماء الأماكن تبدأ بحرف كبير: <span dir="ltr">'+pn[1].charAt(0).toUpperCase()+pn[1].slice(1)+'</span>.');
 if(/\b(\w+)\s+\1\b/i.test(t))hints.push('🔁 توجد كلمة مكررة مرتين متتاليتين؛ احذف واحدة.');
-if(!hints.length)hints.push('✅ جملة سليمة من الأخطاء البسيطة التي أفحصها. أحسنت!');
-hints.push('🌟 اقتراح تحسين: أضف كلمة وصف مثل <span dir="ltr">beautiful / big / happy</span>، أو سببًا بـ <span dir="ltr">because</span>، لتجعل جملتك أغنى — بصياغتك أنت.');
+var low=' '+t.toLowerCase()+' ';
+if(/\ba\s+[aeiou]/.test(low)&&!/\ba\s+(uni|use|one|eu)/.test(low))hints.push('🍎 قبل صوت متحرك نستخدم <b dir="ltr">an</b> غالباً: <span dir="ltr">an apple</span>. أصلحها بنفسك.');
+if(/\ban\s+[bcdfghjklmnpqrstvwxyz]/.test(low)&&!/\ban\s+(hour|honest)/.test(low))hints.push('🍎 قبل صوت ساكن نستخدم <b dir="ltr">a</b> غالباً: <span dir="ltr">a book</span>. راجعها.');
+if(/\b(i\s+(is|are)|he\s+are|she\s+are|it\s+are|they\s+is|we\s+is|you\s+is)\b/.test(low))hints.push('🧩 راجع <b dir="ltr">be</b>: <span dir="ltr">I am · he/she/it is · they/we/you are</span>. أيّها يناسب فاعلك؟');
+if(/\b(he|she|it)\s+don't\b/.test(low))hints.push('⚙️ مع <b dir="ltr">he/she/it</b> نستخدم <b dir="ltr">doesn\'t</b> لا <b dir="ltr">don\'t</b>.');
+if(/\b(doesn't|does not|didn't|did not)\s+\w+(s|es)\b/.test(low))hints.push('⚙️ بعد <b dir="ltr">doesn\'t/didn\'t</b> الفعل بدون <b dir="ltr">-s</b>. أصلحه بنفسك.');
+if(/\b(can|could|will|must|should)\s+to\s+\w+/.test(low))hints.push('⚙️ بعد <b dir="ltr">can/will/must/should</b> الفعل مباشرة دون <b dir="ltr">to</b>.');
+if(/\bmore\s+(bigger|smaller|faster|taller|happier|easier|better|worse)\b/.test(low))hints.push('📏 لا تجمع <b dir="ltr">more</b> مع <b dir="ltr">-er/better</b>؛ اختر واحدة.');
+var SPELL={alot:'a lot',recieve:'receive',adress:'address',seperate:'separate',definately:'definitely',enviroment:'environment',goverment:'government',wich:'which',becouse:'because',freind:'friend'};
+Object.keys(SPELL).forEach(function(w){if(low.indexOf(' '+w+' ')>=0||low.indexOf(' '+w+'.')>=0)hints.push('✏️ قارن <b dir="ltr">'+w+'</b> بالصحيحة <b dir="ltr">'+SPELL[w]+'</b> وعدّلها بنفسك.');});
+if(/\byesterday\b/.test(low)&&Object.keys(VERBS).some(function(v){return low.indexOf(' '+v+' ')>=0||low.indexOf(' '+VERBS[v]+' ')>=0;}))hints.push('🕰️ <b dir="ltr">yesterday</b> ماضٍ؛ هل فعلُك في الماضي؟');
+if(/^(what|where|when|why|how|who)\s+(you|he|she|it|they|we)\s+\w+\?$/i.test(t))hints.push('❓ السؤال يحتاج مساعداً قبل الفاعل: <span dir="ltr">do/does/is/are</span>. أين تضيفه؟');
+var toks=low.replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+if(toks.length>=3&&!toks.some(function(w){return VERBS[w]||Object.keys(VERBS).some(function(v){return VERBS[v]===w;})||['am','is','are','was','were','can','could','will','must','should','has','have','had','do','does','did'].indexOf(w)>=0;}))hints.push('🧩 هل في جملتك فعل؟ أضف فعلاً مثل <span dir="ltr">is/are/like/go</span> بصياغتك.');
+if(hints.length>3){var extra=hints.length-3;hints=hints.slice(0,3);hints.push('🧩 بداية جميلة! أصلح هذه أولاً، وبقي '+extra+' تلميح لفحصك القادم — خطوة خطوة.');}
+else if(!hints.length)hints.push('✅ جملة سليمة من الأخطاء البسيطة التي أفحصها. أحسنت!');
+var GOALS={adjective:'أضف صفة مثل <span dir="ltr">beautiful/big/happy</span>',because:'أضف سبباً بـ <span dir="ltr">because</span>',connector:'اربط بـ <span dir="ltr">First/Then/Finally</span>',place:'أضف مكاناً أو وقتاً مثل <span dir="ltr">in Muscat/every day</span>'};
+hints.push('🌟 هدف تحسينك: '+(GOALS[window.__eeWGoal]||GOALS.adjective)+' — بصياغتك أنت، لن أكتب بدلاً منك.');
 return hints;
 }
 function showWelcome(step) {
@@ -324,9 +340,17 @@ continueBtn +
 '<h2 class="w-title" dir="ltr">✍️ Writing Assistant</h2><p class="w-title-sub" style="font-size:19px;color:#805ad5">مساعد الكتابة</p>' +
 '<p class="w-title-sub">اكتب جملة إنجليزية، وسينبّهك المساعد لأخطاء بسيطة ويقترح تحسينًا — دون أن يكتب بدلًا منك</p>' +
 '<div class="w-points">⭐ نقاطي: <span id="wWritePts">0</span></div>' +
+'<details class="w-hint"><summary style="cursor:pointer;font-weight:900">Sentence Starters · بدايات جمل — اضغط لتفتح</summary><p>اختر بداية فقط وأكمل بصياغتك:</p>' +
+'<button type="button" class="w-ex" data-start="In my opinion, ">In my opinion, …</button><button type="button" class="w-ex" data-start="First, ">First, …</button>' +
+'<button type="button" class="w-ex" data-start="I like it because ">I like it because …</button><button type="button" class="w-ex" data-start="Yesterday, I ">Yesterday, I …</button></details>' +
+'<details class="w-hint"><summary style="cursor:pointer;font-weight:900">My Writing Goal · هدف كتابتي — اضغط لتفتح</summary>' +
+'<label>Today I will add · اليوم سأضيف <select id="wWriteGoal"><option value="adjective">an adjective · صفة</option><option value="because">because + reason · سبب</option><option value="connector">First / Then / Finally · روابط</option><option value="place">place or time · مكان أو وقت</option></select></label>' +
+'<p style="font-size:13px">هدفك ومحاولاتك ونقاطك على جهازك فقط، ولا تُرفع أبداً</p></details>' +
 '<div id="wExamples"></div>' +
 '<textarea class="w-write" id="wWriteTxt" placeholder="Write your sentence here..." aria-label="اكتب جملتك بالإنجليزية"></textarea>' +
-'<div class="w-cta"><button type="button" class="w-btn w-start" id="wWriteCheck">افحص جملتي 🔍</button></div>' +
+'<p id="wWriteInfo" style="font-weight:900;text-align:center"></p>' +
+'<div class="w-cta"><button type="button" class="w-btn w-start" id="wWriteCheck">Check My Sentence · افحص جملتي 🔍</button>' +
+'<button type="button" class="w-opt" id="wWriteListen">🔊 Listen · اسمع جملتي</button><button type="button" class="w-opt" id="wWriteClear">Clear · امسح</button></div>' +
 '<div id="wWriteOut"></div>' +
 '</div>' +
 '</section>' +
@@ -654,18 +678,24 @@ b.type = 'button'; b.className = 'w-ex'; b.textContent = e;
 b.addEventListener('click', function () { root.getElementById('wWriteTxt').value = e; });
 exEl.appendChild(b);
 });
-root.getElementById('wWriteCheck').addEventListener('click', function () {
-var s = root.getElementById('wWriteTxt').value;
-var hints = checkSentence(s);
-var out = root.getElementById('wWriteOut');
-var clean = hints.length === 2 && hints[0].indexOf('✅') === 0;
-out.innerHTML = hints.map(function (h) {
-return '<div class="w-hint' + (h.indexOf('✅') === 0 ? ' good' : '') + '">' + h + '</div>';
-}).join('');
-if (clean && !ostate.clean[s.trim().toLowerCase()]) {
-ostate.clean[s.trim().toLowerCase()] = 1; ostate.pts += 5; omanSave(ostate); showOmanPts();
-out.innerHTML += '<div class="w-hint good">⭐ +5 نقاط لكتابة جملة سليمة!</div>';
-}
+ostate.write=ostate.write||{try:0,fixed:0,pending:0};
+var wGoal=root.getElementById('wWriteGoal');wGoal.value=ostate.write.goal||'adjective';window.__eeWGoal=wGoal.value;
+wGoal.addEventListener('change',function(){ostate.write.goal=wGoal.value;window.__eeWGoal=wGoal.value;omanSave(ostate);});
+function wInfo(){root.getElementById('wWriteInfo').textContent='✍️ محاولاتي: '+ostate.write.try+' · أصلحت بنفسي: '+ostate.write.fixed+' · على جهازي فقط';}
+wInfo();
+root.querySelectorAll('[data-start]').forEach(function(b){b.addEventListener('click',function(){var ta=root.getElementById('wWriteTxt');ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+' ':'')+b.dataset.start;ta.focus();});});
+root.getElementById('wWriteListen').addEventListener('click',function(){var v=root.getElementById('wWriteTxt').value.trim();if(v&&'speechSynthesis' in window){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(v);u.lang='en-GB';u.rate=0.9;speechSynthesis.speak(u);}});
+root.getElementById('wWriteClear').addEventListener('click',function(){root.getElementById('wWriteTxt').value='';root.getElementById('wWriteOut').innerHTML='';root.getElementById('wWriteTxt').focus();});
+root.getElementById('wWriteCheck').addEventListener('click',function(){
+var s=root.getElementById('wWriteTxt').value;window.__eeWGoal=wGoal.value;
+var hints=checkSentence(s),out=root.getElementById('wWriteOut');
+var clean=hints[0]&&hints[0].indexOf('✅')===0,words=s.trim()?s.trim().split(/\s+/).length:0;
+ostate.write.try++;
+if(clean&&ostate.write.pending){ostate.write.fixed++;ostate.write.pending=0;}else if(!clean&&s.trim())ostate.write.pending=1;
+omanSave(ostate);wInfo();
+out.innerHTML='<div class="w-hint good">📝 كلماتك: '+words+' — '+(clean?'أحسنت يا بطل!':'محاولة جميلة، أصلح تلميحاً واحداً في كل مرة.')+'</div>'+hints.map(function(h){return '<div class="w-hint'+(h.indexOf('✅')===0?' good':'')+'">'+h+'</div>';}).join('');
+if(clean&&!ostate.clean[s.trim().toLowerCase()]){ostate.clean[s.trim().toLowerCase()]=1;ostate.pts+=5;omanSave(ostate);showOmanPts();out.innerHTML+='<div class="w-hint good">⭐ +5 نقاط لكتابة جملة سليمة!</div>';}
+if(!clean&&s.trim())out.innerHTML+='<div class="w-hint">💪 عدّل بنفسك ثم افحص مرة أخرى — أنبّه فقط ولا أكتب بدلاً منك.</div>';
 });
 renderPage();
 root.querySelectorAll('.w-grade').forEach(function (btn) {
