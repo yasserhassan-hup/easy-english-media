@@ -139,6 +139,9 @@ var CSS = [
 '.w-enjoy p{margin:4px auto;color:#eafcff;font-weight:700;line-height:1.8}',
 '.w-hud{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 4px}',
 '.w-pill{background:#fff;color:#12355b;border-radius:999px;padding:9px 16px;font-weight:900}',
+'.w-wotd{background:rgba(255,255,255,.14);border:2px dashed #ffd84d;border-radius:20px;padding:14px;margin:14px auto 4px;max-width:640px}',
+'.w-wotd .ww{font-size:clamp(32px,6vw,44px);font-weight:900;direction:ltr;color:#ffd84d;line-height:1.2}',
+'.w-wotd .ex{direction:ltr;font-size:18px}',
 '.w-mission{max-width:860px;margin:16px auto 0;background:#fff;border:3px solid #e1edf0;border-radius:22px;overflow:hidden;text-align:right}',
 '.w-mission>button{width:100%;border:0;background:#fff8e1;padding:16px;font:inherit;font-weight:900;color:#12355b;cursor:pointer;text-align:right}',
 '.w-mission .body{display:none;padding:16px}.w-mission.open .body{display:block}',
@@ -303,11 +306,14 @@ continueBtn +
 '<div class="w-hud"><span class="w-pill">⭐ My Points · نقاطي: <b id="wEnjoyPts">0</b></span>' +
 '<span class="w-pill">🔥 Days · أيام متتالية: <b id="wEnjoyDays">1</b></span>' +
 '<span class="w-pill">🏅 Badges · شاراتي: <b id="wEnjoyBadges">0</b></span></div>' +
+'<div class="w-wotd"><div dir="ltr" style="font-weight:900">📖 Word of the Day</div><div style="font-weight:900;color:#ffd84d">كلمة اليوم — كلمة جديدة كل يوم</div>' +
+'<div class="ww" id="wWotd"></div><p id="wWotdMean" style="font-size:19px"></p><p class="ex" id="wWotdEx"></p>' +
+'<button type="button" class="w-opt" id="wWotdListen">🔊 Listen · اسمع الكلمة والمثال</button>' +
+'<p dir="ltr" id="wWotdQ" style="font-weight:900"></p><div id="wWotdOpts" dir="ltr"></div>' +
+'<div id="wWotdFb" style="font-weight:900;margin-top:8px"></div></div>' +
 '<p style="font-size:13px">نقاطك وتقدّمك محفوظة على جهازك فقط</p></div>' +
 '<div class="w-mission" id="wMission"><button type="button" id="wMissionBtn" aria-expanded="false">🌅 Today\'s Mission · مهمة اليوم — اضغط لتفتح</button>' +
-'<div class="body"><p>Word of the Day · كلمة اليوم:</p><div class="word" id="wWotd"></div>' +
-'<p id="wWotdQ">ما معناها؟</p><div id="wWotdOpts"></div><div id="wWotdFb" style="font-weight:900;margin-top:8px"></div>' +
-'<p style="margin-top:16px">Falaj Challenge · تحدّي الفلج: رتّب الجملة <b dir="ltr">falaj / The / Oman / in / flows</b></p>' +
+'<div class="body"><p>Falaj Challenge · تحدّي الفلج: رتّب الجملة <b dir="ltr">falaj / The / Oman / in / flows</b></p>' +
 '<div id="wFalajOpts"></div><div id="wFalajFb" style="font-weight:900;margin-top:8px"></div></div></div>' +
 '<h2 class="w-title" dir="ltr">What do you want to do today?</h2>' +
 '<p class="w-title-sub">ماذا تريد أن تفعل اليوم؟ اضغط أي أيقونة لتفتح صفحتها</p>' +
@@ -506,10 +512,58 @@ var m=root.getElementById('wMission'), mb=root.getElementById('wMissionBtn');
 if(mb) mb.addEventListener('click',function(){
 var open=m.classList.toggle('open'); mb.setAttribute('aria-expanded',open?'true':'false');
 });
-var words=[['curious','فضولي',['فضولي','متعب','جائع']],['journey','رحلة',['رحلة','مدرسة','كتاب']],
-['brave','شجاع',['شجاع','بطيء','هادئ']],['discover','يكتشف',['يكتشف','ينام','يرسم']]];
-var w=words[new Date().getDate()%words.length];
+var words=[['curious','فضولي يحب المعرفة','The curious student asks many questions.'],
+['journey','رحلة','Our journey to Nizwa was wonderful.'],
+['brave','شجاع','The brave boy helped his friend.'],
+['discover','يكتشف','Scientists discover new animals in the sea.'],
+['talent','موهبة','She has a talent for singing.'],
+['healthy','صحي','Fruit and vegetables keep us healthy.'],
+['creative','مبدع','Creative students make beautiful posters.'],
+['protect','يحمي','We must protect animals in danger.'],
+['environment','البيئة','Keep the environment clean and green.'],
+['recycle','يعيد التدوير','We recycle paper, plastic and glass.'],
+['adventure','مغامرة','Reading a story is a great adventure.'],
+['treasure','كنز','Books are a treasure of knowledge.'],
+['practise','يتدرب / يمارس','Practise English every day.'],
+['improve','يحسّن / يتحسن','Reading helps you improve your English.'],
+['remember','يتذكر','Remember to do your homework.'],
+['achieve','يحقق / ينجز','You can achieve your dream with hard work.'],
+['challenge','تحدٍّ','Every challenge makes you stronger.'],
+['confident','واثق','Be confident when you speak English.'],
+['describe','يصف','Describe your favourite place in Oman.'],
+['explain','يشرح','The teacher will explain the lesson again.'],
+['explore','يستكشف','Let us explore the old fort together.'],
+['imagine','يتخيل','Imagine you are flying over the falaj.'],
+['prepare','يستعد / يجهّز','Prepare your bag before school.'],
+['proud','فخور','I am proud of my school and my country.'],
+['success','نجاح','Hard work is the key to success.'],
+['together','معاً','We learn better together.'],
+['wonderful','رائع','Oman is a wonderful country.'],
+['famous','مشهور','Muscat is famous for its beautiful sea.']];
+var dayNo=Math.floor(Date.now()/86400000);
+var wi=dayNo%words.length, w=words[wi];
 var wEl=root.getElementById('wWotd'); if(wEl) wEl.textContent=w[0];
+var mEl=root.getElementById('wWotdMean'); if(mEl) mEl.textContent='المعنى: '+w[1];
+var eEl=root.getElementById('wWotdEx'); if(eEl) eEl.textContent=w[2];
+var lEl=root.getElementById('wWotdListen');
+if(lEl) lEl.addEventListener('click',function(){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(w[0]+'. '+w[2]);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u);}catch(e){}});
+var qEl=root.getElementById('wWotdQ');
+if(qEl) qEl.textContent='🎯 Quick question: '+w[2].replace(new RegExp(w[0],'i'),'_____');
+var opts=[w[0],words[(wi+7)%words.length][0],words[(wi+15)%words.length][0]];
+opts.sort(function(a,b){return ((a.charCodeAt(0)+dayNo)%3)-((b.charCodeAt(0)+dayNo)%3);});
+var oEl=root.getElementById('wWotdOpts');
+if(oEl) opts.forEach(function(o){
+var b=document.createElement('button'); b.type='button'; b.className='w-opt'; b.textContent=o;
+b.addEventListener('click',function(){
+var fb=root.getElementById('wWotdFb');
+if(o===w[0]){ b.classList.add('right');
+if(!ostate.mission['wotd-'+today]){ ostate.mission['wotd-'+today]=1; ostate.pts+=10; omanSave(ostate); showOmanPts();
+fb.textContent='🎉 أحسنت! تعلّمت كلمة اليوم +10 نقاط ⭐ — عد غداً لكلمة جديدة'; }
+else fb.textContent='🎉 صحيح! أخذت نقاط كلمة اليوم من قبل يا بطل — عد غداً لكلمة جديدة';
+} else { b.classList.add('wrong'); fb.textContent='حاول مرة أخرى، أنت قريب! 💪'; }
+});
+oEl.appendChild(b);
+});
 function missionQuiz(elId,fbId,options,correct,key,msg){
 var el=root.getElementById(elId); if(!el) return;
 options.forEach(function(o){
@@ -525,7 +579,6 @@ else fb.textContent='🎉 صحيح! أنجزتها من قبل يا بطل';
 el.appendChild(b);
 });
 }
-missionQuiz('wWotdOpts','wWotdFb',w[2],w[1],'wotd-'+today,'أحسنت! تعلّمت كلمة اليوم');
 missionQuiz('wFalajOpts','wFalajFb',
 ['The falaj flows in Oman.','Oman flows the in falaj.','Flows falaj Oman the in.'],
 'The falaj flows in Oman.','falaj-'+today,'أبحرت بنجاح على الفلج ⛵');
