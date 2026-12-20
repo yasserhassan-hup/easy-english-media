@@ -203,7 +203,7 @@ var GOVS=[
 ['الوسطى','Al Wusta','empty = خالٍ|gazelle = غزال|rock garden = حديقة صخرية|oryx = مها|port = ميناء','Duqm, Al Huqf, Arabian Oryx Sanctuary, Rock Garden','The Arabian ______ lives in Al Wusta.','oryx|elephant|tiger',0,'Haima','Al Wusta is the largest and emptiest governorate. Duqm has a big new port, and the rare Arabian oryx lives in its wide desert.','Duqm is famous for its big new ______.','port|airport city|ski park',0]
 ];
 var VERBS={go:'goes',play:'plays',like:'likes',watch:'watches',read:'reads',write:'writes',run:'runs',eat:'eats',drink:'drinks',live:'lives',study:'studies',speak:'speaks',swim:'swims',visit:'visits',love:'loves',need:'needs',want:'wants',work:'works',teach:'teaches',fly:'flies',wash:'washes',fix:'fixes',try:'tries',carry:'carries',sing:'sings',dance:'dances',cook:'cooks',help:'helps'};
-function omanState(){ try{return JSON.parse(localStorage.getItem('ee:oman')||'{}');}catch(e){return{};} }
+function omanState(){ try{var o=JSON.parse(localStorage.getItem('ee:oman')||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){return{};} }
 function omanSave(s){ try{localStorage.setItem('ee:oman',JSON.stringify(s));}catch(e){} }
 function checkSentence(s){
 var hints=[],t=s.trim();
@@ -798,7 +798,7 @@ window.addEventListener('hashchange', function () {
 if (isAppRoute() && host) { entered = true; host.remove(); host = null; document.documentElement.style.overflow = ''; addBackButton(); }
 else if (!isAppRoute() && entered && !exploring && !host) { entered = false; showWelcome(2); }
 });
-function boot() { if (!isAppRoute() && !entered) showWelcome(1); }
+function boot() { try { if (!isAppRoute() && !entered) showWelcome(1); } catch (e) { entered = true; if (host) { host.remove(); host = null; } document.documentElement.style.overflow = ''; } }
 boot();
 document.addEventListener('DOMContentLoaded', boot);
 window.addEventListener('load', boot);
@@ -806,7 +806,7 @@ var tries = 0;
 var heal = setInterval(function () {
 tries++;
 if (entered || isAppRoute() || tries > 40) { clearInterval(heal); return; }
-if (!host || !document.body.contains(host)) { host = null; showWelcome(1); }
+if (!host || !document.body.contains(host)) { host = null; boot(); }
 var home = document.getElementById('ee-home');
 if (home) home.style.display = 'none';
 if (host) host.style.zIndex = '2147483000';
