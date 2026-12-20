@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v60: visible-only home/search; v59: back never jumps home unless home was truly the previous page; v58: back/forward enabled and one step at a time; v57: sections-page tiles navigate by each section's verified real route; v56: protected
+/* Easy English teachers platform — companion fixes v61: icon paths reviewed, visible-only section guard; v60: visible-only home/search; v59: back never jumps home unless home was truly the previous page; v58: back/forward enabled and one step at a time; v57: sections-page tiles navigate by each section's verified real route; v56: protected
    Grade 5-8 preparation files (both terms) published in Preparation
    Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
@@ -181,14 +181,14 @@
   window.eeLearnRoute = learnRoute;
   window.eeRouteFor = function (n) {
     n = String(n);
-    var r = loadRoutes();
-    if (r[n]) return r[n];
     var d = document.querySelector('[data-ee-nav-real][data-ee-num="' + n + '"]');
     var href = d && d.getAttribute && d.getAttribute('href');
     if (href && href.charAt(0) === '#' && href.length > 1) {
       learnRoute(n, href);
       return href;
     }
+    var r = loadRoutes();
+    if (r[n]) return r[n];
     return SEED_ROUTES[n] || '';
   };
   function labelNav() {
@@ -394,7 +394,8 @@
     /* v56: open directly by the section's verified real route */
     var route=window.eeRouteFor?window.eeRouteFor(n):'';
     if(route){window.__eeChosen=String(n);markActive(n);
-      if(location.hash!==route)location.hash=route;return true;}
+      if(location.hash!==route)location.hash=route;
+      else window.dispatchEvent(new HashChangeEvent('hashchange'));return true;}
     var sec=SECTIONS.filter(function(x){return x.n===String(n);})[0];
     var old=document.getElementById('ee-guide-note');if(old)old.remove();
     var note=document.createElement('div');note.id='ee-guide-note';note.setAttribute('role','status');
@@ -627,6 +628,7 @@
         if(route){
           done();
           if(location.hash!==route)location.hash=route;
+          else window.dispatchEvent(new HashChangeEvent('hashchange'));
           window.scrollTo({top:0});
         }else{
           try{sessionStorage.setItem('ee:guide',g);}catch(e){}
@@ -907,6 +909,11 @@
   var PREP_RE = SECTION_RE[2][1];
   var OTHER_RE = /guides|أدلة|teacher library|مكتبة المعلم|library|مكتبة|sources and tools|المصادر والأدوات|noor|منصة نور|records|رصد الدرجات|record files|ملفات رصد|writing|أنواع الكتابة|students|منصة الطالب|listening|الاستماع|planner|مخطط الوحدة|exam|بنك الامتحانات/;
   var HOME_RE = /أهلاً بك|welcome, mr|easy english teachers|منصة المعلمين الرئيسية/;
+  function headVisible(el){if(!el.getClientRects||!el.getClientRects().length)return false;
+    for(var n=el;n&&n!==document.body;n=n.parentElement){var cs=null;
+      try{cs=getComputedStyle(n);}catch(e){}
+      if(cs&&(cs.display==='none'||cs.visibility==='hidden'))return false;}
+    return true;}
 
   function headingView() {
     /* v44: main h1 decides first, then h2; the ordered classifier
@@ -916,7 +923,7 @@
       var heads = document.querySelectorAll(sels[s]);
       for (var i = 0; i < heads.length; i++) {
         var h = heads[i];
-        if (h.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,#ee-seq,.ee-search-ov')) continue;
+        if (h.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,#ee-seq,.ee-search-ov,#ee-store-links,#ee-nav-tools') || !headVisible(h)) continue;
         var t = norm(h.textContent);
         if (!t) continue;
         var sec = sectionOf(t);
@@ -934,7 +941,7 @@
       var heads = document.querySelectorAll(sels[s]);
       for (var i = 0; i < heads.length; i++) {
         var h = heads[i];
-        if (h.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,#ee-seq,.ee-search-ov,#ee-prep-groups,#ee-chosen-note')) continue;
+        if (h.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,#ee-seq,.ee-search-ov,#ee-prep-groups,#ee-chosen-note,#ee-store-links,#ee-nav-tools') || !headVisible(h)) continue;
         var sec = sectionOf(h.textContent);
         if (sec && sec !== 'x') return sec;
         if (s === 0 && norm(h.textContent)) return '';
@@ -1660,6 +1667,7 @@
       if (route) {
         window.__eeChosen = guide;
         if (location.hash !== route) location.hash = route;
+        else window.dispatchEvent(new HashChangeEvent('hashchange'));
         return;
       }
       var d = document.querySelector('[data-ee-nav-real][data-ee-num="' + guide + '"]');
