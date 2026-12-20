@@ -348,6 +348,14 @@ continueBtn +
 '<div class="w-mission" id="wMission"><button type="button" id="wMissionBtn" aria-expanded="false">🌅 Today\'s Mission · مهمة اليوم — اضغط لتفتح</button>' +
 '<div class="body"><p>Falaj Challenge · تحدّي الفلج: رتّب الجملة <b dir="ltr">falaj / The / Oman / in / flows</b></p>' +
 '<div id="wFalajOpts"></div><div id="wFalajFb" style="font-weight:900;margin-top:8px"></div></div></div>' +
+'<div class="w-mission w-fun" style="border:3px solid #f2b705"><button type="button" aria-expanded="false">👥 Friends Challenge<span class="ar3">تحدّي الأصدقاء بكود — العب ٥ أسئلة، انسخ الكود، وصديقك يلعب نفس الأسئلة · اضغط لتفتح</span></button><div class="body">' +
+'<p style="font-weight:900">🎮 Create a challenge, play 5 questions, then copy your code and send it to a friend. Your friend plays the <b>same questions</b> and you compare scores — no account needed!</p>' +
+'<p style="font-weight:700">اصنع تحدياً والعب ٥ أسئلة، ثم انسخ الكود وأرسله لصديقك. سيلعب نفس الأسئلة وتقارنان النقاط — دون حساب!</p>' +
+'<button type="button" class="w-opt" id="wFriendCreate">▶ Create Challenge · اصنع تحدياً</button>' +
+'<div style="margin-top:10px"><input id="wFriendCode" dir="ltr" placeholder="EE-XXXXX" aria-label="Friend challenge code · كود تحدي الصديق" style="text-transform:uppercase;text-align:center;letter-spacing:2px">' +
+'<button type="button" class="w-opt" id="wFriendJoin">Join Challenge · العب تحدي صديقك</button></div>' +
+'<div id="wFriendPlay"></div><div id="wFriendOut" style="font-weight:900;margin-top:8px"></div>' +
+'<p style="font-size:13px;font-weight:700">الكود يحمل الأسئلة ونتيجتك فقط، ونقاطك محفوظة على جهازك ولا تُرفع أبداً</p></div></div>' +
 '<div id="wFun">' +
 '<div class="w-mission w-fun" style="border:3px solid #f47220"><button type="button" aria-expanded="false">🧡 1 · Grade 5 Adventure<span class="ar3">مغامرة الصف الخامس — وحدات الفصلين: كلمات وقواعد وتحديات · اضغط لتفتح</span></button><div class="body"><p dir="ltr" style="text-align:left;font-weight:900">Term 1 and Term 2 · الفصل الأول والفصل الثاني — اختر الفصل ثم الوحدة، اسمع الكلمات، تعلّم القاعدة، واكسب النقاط!</p><p id="wG5Prog" style="font-weight:900"></p><div id="wG5Terms"></div><div id="wG5Units" style="margin-top:8px"></div><div id="wG5Card"></div><p style="font-size:13px;font-weight:700">نقاطك وتقدّمك محفوظة على جهازك فقط، ولا تُرفع أبداً</p></div></div>' +
 '<div class="w-mission w-fun"><button type="button" aria-expanded="false">⚡ 2 · Daily Challenge<span class="ar3">تحدّي اليوم — أسئلة قصيرة بنقاط وشارات · اضغط لتفتح</span></button><div class="body"><div id="wDaily"></div><p id="wBadges" style="font-weight:900"></p></div></div>' +
@@ -686,6 +694,115 @@ var GRAM=[
 ['She is good ___ English.',['at','in to','on of'],'at'],
 ['___ many stars can you see?',['How','What time','Where is'],'How'],
 ['They ___ dates in the market now.',['are buying','buys','buy yesterday'],'are buying']];
+/* Friends Challenge: code carries seed + creator score, no accounts, device only */
+ostate.friend=ostate.friend||{};
+function friendCode(seed,score){
+var s=seed.toString(36).toUpperCase();while(s.length<3)s='0'+s;
+var body=s+score,chk=0;
+for(var i=0;i<body.length;i++)chk=(chk*7+body.charCodeAt(i))%36;
+return 'EE-'+body+chk.toString(36).toUpperCase();
+}
+function friendParse(raw){
+var c=(raw||'').trim().toUpperCase().replace(/\s+/g,'');
+if(c.indexOf('EE-')!==0)c='EE-'+c;
+var body=c.slice(3);
+if(!/^[0-9A-Z]{5}$/.test(body))return null;
+var seed=parseInt(body.slice(0,3),36),score=+body[3];
+if(!(score>=0&&score<=5))return null;
+if(friendCode(seed,score)!==c)return null;
+return {code:c,seed:seed,score:score};
+}
+function friendQuestions(seed){
+var pool=DAILY.concat(GRAM),idx=pool.map(function(_,i){return i;}),x=seed+1;
+for(var i=idx.length-1;i>0;i--){x=(x*1664525+1013904223)>>>0;var j=x%(i+1),t=idx[i];idx[i]=idx[j];idx[j]=t;}
+return idx.slice(0,5).map(function(n,k){
+var q=pool[n],opts=q[1].slice(),r=(seed+k)%opts.length;
+opts=opts.slice(r).concat(opts.slice(0,r));
+return [q[0],opts,q[2]];
+});
+}
+function friendPlay(seed,creatorScore){
+var box=root.getElementById('wFriendPlay'),out=root.getElementById('wFriendOut');
+box.innerHTML='';out.innerHTML='';
+var qs=friendQuestions(seed),answered=0,score=0;
+var head=document.createElement('p');head.style.fontWeight='900';
+head.textContent=creatorScore===null?'🎮 Your challenge — answer 5 questions! · تحديك: أجب عن ٥ أسئلة، كل إجابة صحيحة من أول مرة = ٥ نقاط'
+:'🎮 Your friend scored '+(creatorScore*5)+' / 25 — can you beat it? · صديقك جاب '+(creatorScore*5)+' من ٢٥، هل تتفوق عليه؟';
+box.appendChild(head);
+qs.forEach(function(q,i){
+var d=document.createElement('div');
+d.innerHTML='<p dir="ltr" style="text-align:left;font-weight:900">'+(i+1)+'. '+q[0]+'</p>';
+var fb=document.createElement('div');fb.style.fontWeight='900';var done=false;
+q[1].forEach(function(o){
+var b=document.createElement('button');b.type='button';b.className='w-opt';b.dir='ltr';b.textContent=o;
+b.addEventListener('click',function(){
+if(done)return;done=true;answered++;
+d.querySelectorAll('button').forEach(function(x){x.disabled=true;});
+if(o===q[2]){b.classList.add('right');score++;
+var key='friend-'+seed+'-'+i;
+if(!ostate.fun[key]){ostate.fun[key]=1;ostate.pts+=5;omanSave(ostate);showOmanPts();badges();
+fb.textContent='🎉 Correct! +5 points ⭐';}
+else fb.textContent='🎉 Correct! أخذت نقاطها من قبل يا بطل';}
+else{b.classList.add('wrong');recordMistake(q);
+fb.textContent='❌ الصحيحة: '+q[2]+' — وحُفظت في مراجعة أخطائك 🎯';}
+if(answered===5)friendFinish(seed,score,creatorScore);
+});
+d.appendChild(b);
+});
+d.appendChild(fb);box.appendChild(d);
+});
+}
+function friendFinish(seed,score,creatorScore){
+var out=root.getElementById('wFriendOut');out.innerHTML='';
+var pts=score*5;
+if(creatorScore===null){
+var code=friendCode(seed,score);
+ostate.friend.last=code;ostate.friend.lastScore=pts;omanSave(ostate);
+out.innerHTML='<p>🏁 Your score · نتيجتك: '+pts+' / 25</p>'+
+'<p>👥 Send this code to your friend · أرسل هذا الكود لصديقك:</p>';
+var inp=document.createElement('input');inp.dir='ltr';inp.readOnly=true;inp.value=code;
+inp.style.cssText='font:inherit;font-weight:900;font-size:22px;text-align:center;letter-spacing:3px;padding:10px;border:3px solid #f2b705;border-radius:12px;margin:4px';
+inp.setAttribute('aria-label','Your challenge code · كود التحدي');
+out.appendChild(inp);
+var cp=document.createElement('button');cp.type='button';cp.className='w-opt';
+cp.textContent='📋 Copy Code · انسخ الكود';
+cp.addEventListener('click',function(){
+inp.select();inp.setSelectionRange(0,inp.value.length);
+function ok(){cp.textContent='✅ Copied! · تم النسخ، أرسله لصديقك';}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,function(){try{document.execCommand('copy');ok();}catch(e){}});
+else{try{document.execCommand('copy');ok();}catch(e){}}
+});
+out.appendChild(cp);
+var note=document.createElement('p');
+note.textContent='صديقك يفتح Friends Challenge ويلصق الكود، فيلعب نفس أسئلتك الخمسة وتقارنان النقاط.';
+out.appendChild(note);
+}else{
+var code2=friendCode(seed,creatorScore);
+ostate.friend.joined=ostate.friend.joined||{};ostate.friend.joined[code2]=pts;omanSave(ostate);
+var verdict=pts>creatorScore*5?'🏆 You win! فزت على صديقك يا بطل!'
+:(pts===creatorScore*5?'🤝 A draw! تعادل مع صديقك!'
+:'💪 Your friend wins this time — challenge them again! صديقك فاز هذه المرة، تحدّاه من جديد!');
+out.innerHTML='<p>🏁 Your score · نتيجتك: '+pts+' / 25 · Friend · صديقك: '+(creatorScore*5)+' / 25</p><p>'+verdict+'</p>';
+var again=document.createElement('button');again.type='button';again.className='w-opt';
+again.textContent='👥 Create My Challenge · اصنع تحدياً جديداً';
+again.addEventListener('click',function(){root.getElementById('wFriendCreate').click();});
+out.appendChild(again);
+}
+}
+root.getElementById('wFriendCreate').addEventListener('click',function(){
+friendPlay(Math.floor(Math.random()*46656),null);
+});
+root.getElementById('wFriendJoin').addEventListener('click',function(){
+var p=friendParse(root.getElementById('wFriendCode').value);
+var out=root.getElementById('wFriendOut');
+if(!p){root.getElementById('wFriendPlay').innerHTML='';
+out.textContent='⚠️ الكود غير صحيح — تأكد منه مثل EE-AB3C4 وحاول مرة أخرى';return;}
+friendPlay(p.seed,p.score);
+});
+if(ostate.friend.last){
+var lf=root.getElementById('wFriendOut');
+lf.innerHTML='<p>👥 آخر تحدي صنعته على جهازك: <b dir="ltr">'+ostate.friend.last+'</b> · نتيجتك '+(ostate.friend.lastScore||0)+' / 25 — أرسله لصديق أو اصنع تحدياً جديداً</p>';
+}
 var gSel=root.getElementById('wUG'),uSel=root.getElementById('wUU');
 for(var g=1;g<=12;g++)gSel.innerHTML+='<option>'+g+'</option>';
 for(var u=1;u<=8;u++)uSel.innerHTML+='<option>'+u+'</option>';
