@@ -194,6 +194,15 @@
         el.addEventListener('click', function () { markActive(t); });
       }
     });
+    if (set.length) {
+      var rowEl = set[0].el.parentElement;
+      for (var anc = rowEl; anc && anc !== document.body; anc = anc.parentElement) {
+        if (anc.dataset && anc.dataset.eeClean === '1') {
+          anc.removeAttribute('data-ee-clean');
+          anc.style.removeProperty('display');
+        }
+      }
+    }
     var legend = document.querySelector('.ee-nav-legend');
     if (plan === 'legend' && set.length === 7) {
       var row = set[0].el.parentElement;
