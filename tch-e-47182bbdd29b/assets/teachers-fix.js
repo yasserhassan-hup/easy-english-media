@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v69: ONE mission only — injected mission card without circles removed, original mission with its seven small circles is home, fresh nav stack; v68: nav review (guided back/forward keeps stack; unknown pages get no home cards/identity); v67: entry+welcome one page, mission with its seven small circles IS home; v66: icons page cancelled; v65: revert of v64; v61: icon paths reviewed; v60: visible-only home/search; v59: back never jumps home unless truly previous; v58: back/forward one step; v57: tiles by verified route; v56: protected
+/* Easy English teachers platform — companion fixes v70: CLEAN mission page — mission + seven small circles only, injected lessons/prep/store/search/nav cards hidden on that page alone, sections keep their nav; v69: ONE mission only — injected mission card without circles removed, original mission with its seven small circles is home, fresh nav stack; v68: nav review (guided back/forward keeps stack; unknown pages get no home cards/identity); v67: entry+welcome one page, mission with its seven small circles IS home; v66: icons page cancelled; v65: revert of v64; v61: icon paths reviewed; v60: visible-only home/search; v59: back never jumps home unless truly previous; v58: back/forward one step; v57: tiles by verified route; v56: protected
    Grade 5-8 preparation files (both terms) published in Preparation
    Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
@@ -474,6 +474,7 @@
         in fours (1-4, 5-8, 9-12) to keep the home page organised. */
   function lessonsCard(){
     if(document.getElementById('gate')||document.getElementById('ee-lessons'))return;
+    if(document.body.classList.contains('ee-mission-clean'))return; /* v70 */
     var main=document.querySelector('main')||document.body;
     var d=document.createElement('div');d.id='ee-lessons';
     d.style.cssText='max-width:1180px;margin:18px auto;padding:20px;background:linear-gradient(120deg,#12355b,#0e4a63);border-radius:22px;color:#fff;box-shadow:0 12px 30px rgba(18,53,91,.25)';
@@ -678,6 +679,7 @@
   function coverage() {
     if (document.getElementById('gate')) return;          /* gate untouched */
     if (!document.body.classList.contains('ee-inside')) return;
+    if (document.body.classList.contains('ee-mission-clean')) return; /* v70 */
     if (document.getElementById('ee-coverage')) return;
     var anchor = document.getElementById('ee-lessons') ||
                  document.querySelector('.ee-welcome');
@@ -711,6 +713,7 @@
   function card() {
     if (document.getElementById('gate')) return;
     if (!document.body.classList.contains('ee-inside')) return;
+    if (document.body.classList.contains('ee-mission-clean')) return; /* v70 */
     if (document.getElementById('ee-g5-prep')) return;
     var anchor = document.getElementById('ee-coverage') ||
                  document.getElementById('ee-lessons') ||
@@ -777,6 +780,11 @@
       if (lessons) lessons.style.setProperty('display','none','important');
       if (coverage) coverage.style.setProperty('display','none','important');
       if (prep) prep.style.display = 'none';
+    } else if (document.body.classList.contains('ee-mission-clean')) {
+      /* v70: mission page shows mission + circles only */
+      if (lessons) lessons.style.setProperty('display','none','important');
+      if (coverage) coverage.style.setProperty('display','none','important');
+      if (prep) prep.style.setProperty('display','none','important');
     } else {
       if (lessons) lessons.style.display = '';
       if (coverage) coverage.style.display = '';
@@ -963,6 +971,12 @@
         if (lessons) lessons.style.setProperty('display', 'none', 'important');
         if (coverage) coverage.style.setProperty('display', 'none', 'important');
         prep.style.display = 'none';
+      } else if (document.body.classList.contains('ee-mission-clean')) {
+        /* v70: mission page shows mission + circles only */
+        document.body.classList.remove('ee-prep-view');
+        if (lessons) lessons.style.setProperty('display', 'none', 'important');
+        if (coverage) coverage.style.setProperty('display', 'none', 'important');
+        prep.style.setProperty('display', 'none', 'important');
       } else {
         document.body.classList.remove('ee-prep-view');
         if (lessons) lessons.style.removeProperty('display');
@@ -1672,6 +1686,15 @@
     if (!document.body.classList.contains('ee-inside')) return;
     var main = document.querySelector('main');
     if (!main) return;
+    /* v70: clean mission page — no nav/search toolbar, no store
+       card there; inside sections both keep working as in v69 */
+    if (document.body.classList.contains('ee-mission-clean')) {
+      var oldBar = document.getElementById('ee-nav-tools');
+      if (oldBar) oldBar.remove();
+      var oldCard = document.getElementById('ee-store-links');
+      if (oldCard) oldCard.remove();
+      return;
+    }
     var bar = toolbar(main);
     homeCard(main, bar);
   }
@@ -1730,4 +1753,121 @@
     }, 70);
   });
   run();
+})();
+
+
+(function () {
+  'use strict';
+  var css = document.createElement('style');
+  css.id = 'ee-mission-clean-css';
+  css.textContent =
+    'body.ee-mission-clean #ee-lessons,body.ee-mission-clean #ee-coverage,' +
+    'body.ee-mission-clean #ee-g5-prep,body.ee-mission-clean #ee-store-links,' +
+    'body.ee-mission-clean #ee-nav-tools,body.ee-mission-clean #ee-prep-groups,' +
+    'body.ee-mission-clean #ee-chosen-note,body.ee-mission-clean .ee-fab,' +
+    'body.ee-mission-clean .ee-top,body.ee-mission-clean .ee-greet,' +
+    'body.ee-mission-clean .ee-quote,body.ee-mission-clean .ee-tools-row' +
+    '{display:none !important}' +
+    'body.ee-mission-clean main{padding-bottom:24px !important}';
+  document.head.appendChild(css);
+  var OURS = '#ee-lessons,#ee-coverage,#ee-g5-prep,#ee-store-links,' +
+    '#ee-nav-tools,#ee-prep-groups,#ee-chosen-note,#ee-mission-home,.ee-search-ov';
+  var MISSION_RE = /رسالة المنصة|platform mission|our mission/i;
+  var HOME_RE = /أهلاً بك|welcome, mr|منصة المعلمين|رسالة المنصة/i;
+  var SECTION_RE = /guides|أدلة|teacher library|مكتبة المعلم|noor|منصة نور|preparation|مكتبة التحاضير|records|رصد الدرجات|record files|ملفات رصد|writing|أنواع الكتابة|students|منصة الطالب|listening|الاستماع|planner|مخطط الوحدة|exam|بنك الاختبارات|بنك الامتحانات/i;
+  function visible(el) {
+    if (!el || !el.getClientRects || !el.getClientRects().length) return false;
+    for (var n = el; n && n !== document.body; n = n.parentElement) {
+      var cs = null;
+      try { cs = getComputedStyle(n); } catch (e) {}
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+    }
+    return true;
+  }
+  function norm(x) { return (x || '').replace(/\s+/g, ' ').trim(); }
+  function missionHeading(main) {
+    var hash = location.hash || '';
+    if (hash && hash !== '#' && hash !== '#home') return null;
+    var heads = main.querySelectorAll('h1,h2,h3'), mission = null, home = null;
+    for (var i = 0; i < heads.length; i++) {
+      var h = heads[i];
+      if (h.closest(OURS) || !visible(h)) continue;
+      var t = norm(h.textContent);
+      if (!t) continue;
+      if (h.tagName === 'H1' && SECTION_RE.test(t)) return null;
+      if (!mission && MISSION_RE.test(t)) mission = h;
+      if (!home && HOME_RE.test(t)) home = h;
+    }
+    return mission || home;
+  }
+  function hide(el) {
+    if (!el || el.dataset.eeClean === '1') return;
+    el.dataset.eeClean = '1';
+    el.style.setProperty('display', 'none', 'important');
+  }
+  function restore() {
+    document.querySelectorAll('[data-ee-clean="1"]').forEach(function (el) {
+      el.removeAttribute('data-ee-clean');
+      el.style.removeProperty('display');
+    });
+  }
+  var applying = false;
+  function clean() {
+    if (applying) return;
+    applying = true;
+    try {
+      var main = document.querySelector('main');
+      var inside = main && !document.getElementById('gate') &&
+        document.body.classList.contains('ee-inside');
+      var head = inside ? missionHeading(main) : null;
+      if (!head) {
+        if (document.body.classList.contains('ee-mission-clean')) {
+          document.body.classList.remove('ee-mission-clean');
+          restore();
+        }
+        return;
+      }
+      document.body.classList.add('ee-mission-clean');
+      ['ee-lessons', 'ee-coverage', 'ee-g5-prep', 'ee-prep-groups',
+       'ee-chosen-note', 'ee-mission-home'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) hide(el);
+      });
+      ['ee-nav-tools', 'ee-store-links'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.remove(); 
+      });
+      document.querySelectorAll('.ee-fab,.ee-top,.ee-greet,.ee-quote,.ee-tools-row')
+        .forEach(hide);
+      var block = head.parentElement;
+      if (block && block !== main && !block.querySelector('p') &&
+          block.parentElement && block.parentElement !== main) {
+        block = block.parentElement;
+      }
+      var node = block;
+      while (node && node !== main && node.parentElement) {
+        var parent = node.parentElement;
+        [].forEach.call(parent.children, function (sib) {
+          if (sib === node) return;
+          if (sib.contains(head)) return;
+          if (sib.querySelector && sib.querySelector('[data-ee-nav-real]')) return;
+          hide(sib);
+        });
+        node = parent;
+      }
+    } finally { applying = false; }
+  }
+  var tick = false;
+  new MutationObserver(function () {
+    if (tick) return; tick = true;
+    requestAnimationFrame(function () { tick = false; clean(); });
+  }).observe(document.body, { childList: true, subtree: true,
+    attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('click', function () {
+    [0, 150, 450, 900].forEach(function (ms) { setTimeout(clean, ms); });
+  }, true);
+  window.addEventListener('hashchange', function () {
+    setTimeout(clean, 60); setTimeout(clean, 350);
+  });
+  clean();
 })();
