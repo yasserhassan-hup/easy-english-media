@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v65: revert of v64, restoring v63 behaviour; v61: icon paths reviewed, visible-only section guard; v60: visible-only home/search; v59: back never jumps home unless home was truly the previous page; v58: back/forward enabled and one step at a time; v57: sections-page tiles navigate by each section's verified real route; v56: protected
+/* Easy English teachers platform — companion fixes v66: icons/sections page cancelled by Yasser's decision — entry is gate -> welcome -> mission -> home, sections open only by his own press on the original small circles; v65: revert of v64; v61: icon paths reviewed, visible-only section guard; v60: visible-only home/search; v59: back never jumps home unless home was truly the previous page; v58: back/forward enabled and one step at a time; v57: sections-page tiles navigate by each section's verified real route; v56: protected
    Grade 5-8 preparation files (both terms) published in Preparation
    Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
@@ -537,18 +537,18 @@
   }).observe(document.body, { childList: true, subtree: true });
 })();
 
-/* v25 approved entry sequence — password gate first (untouched), then after
-   login: welcome chalkboard -> platform mission -> seven numbered icons.
-   Overlay only; search, Interactive Lessons and all sections stay intact. */
+/* v66: entry sequence by Yasser's decision — password gate first
+   (untouched), then welcome chalkboard -> platform mission -> the
+   internal home page. The icons/sections page is cancelled
+   completely: no tiles page in the sequence and no button or route
+   anywhere reopens it. Sections open by the teacher's own press on
+   the original small numbered circles. Overlay only; search,
+   Interactive Lessons and all sections stay intact. */
 (function () {
   'use strict';
-  var LABELS = ['Guides','Noor','Preparation','Records','Record Files','Writing','Students'];
-  var AR = ['أدلة المعلم','منصة نور','التحضير','رصد الدرجات','ملفات رصد جاهزة','أنواع الكتابة','منصة الطالب'];
-  var ICONS = ['📘','🌙','✎','☰','🗂️','✒️','🎓'];
-  var COLORS = ['#12355b','#0e7c86','#e07b1f','#7b4fa6','#2e9e5b','#2696dc','#c9930a'];
   var shown = false;
   function done(){ try{sessionStorage.setItem('ee:seq','1');}catch(e){} var o=document.getElementById('ee-seq'); if(o)o.remove(); }
-  function stepDots(n){ return [1,2,3].map(function(i){return '<span style="width:11px;height:11px;border-radius:50%;display:inline-block;margin:0 4px;background:'+(i===n?'#f2b705':'rgba(255,255,255,.35)')+'"></span>';}).join(''); }
+  function stepDots(n){ return [1,2].map(function(i){return '<span style="width:11px;height:11px;border-radius:50%;display:inline-block;margin:0 4px;background:'+(i===n?'#f2b705':'rgba(255,255,255,.35)')+'"></span>';}).join(''); }
   function shell(step, inner){
     var o=document.getElementById('ee-seq');
     if(!o){ o=document.createElement('div'); o.id='ee-seq'; document.body.appendChild(o); }
@@ -579,61 +579,10 @@
       +'<p style="color:#0e7c86;font-weight:800;margin:0 0 18px" dir="ltr">Our Mission</p>'
       +'<p style="color:#16324a;font-size:18px;line-height:2;margin:0 auto 14px;max-width:620px">أن نجعل تعليم اللغة الإنجليزية أوضح وأمتع وأقرب إلى الطالب، وأن نضع بين يدي المعلم كل ما يحتاجه في مكان واحد: الأدلة، والتحضير، والرصد، والكتابة، والدروس التفاعلية.</p>'
       +'<p style="color:#55707f;font-size:15px;line-height:1.8;margin:0 auto 26px;max-width:620px" dir="ltr">Making English teaching clearer and more joyful, with everything the teacher needs in one place.</p>'
-      +'<button type="button" data-ee-next style="'+BTN+'">إلى أقسام المنصة ←</button></div>'+SKIP);
-    o.querySelector('[data-ee-next]').onclick=icons;
+      +'<button type="button" data-ee-next style="'+BTN+'">إلى الصفحة الرئيسية ←</button></div>'+SKIP);
+    o.querySelector('[data-ee-next]').onclick=function(){ done(); if(location.hash)location.hash=''; window.scrollTo({top:0}); };
     o.querySelector('[data-ee-skip]').onclick=done;
   }
-  function icons(){
-    /* v56: the seven original sections exactly as the platform has
-       them, plus Activity Store and Today Board. A numbered tile now
-       NAVIGATES to its section by the section's verified real route
-       (original link href / learned from the teacher's own press on
-       the original circle / Guides verified from his screenshot).
-       Before, it only closed this page and revealed whatever was
-       underneath — that is why most tiles "opened wrong". Only when
-       no verified route is known yet does it fall back to guiding
-       the teacher to the original circle, once; that press teaches
-       the route and the tile opens directly ever after. Nothing is
-       pressed on his behalf. */
-    var G=[['1','📘','Guides','أدلة المعلم','#12355b'],['2','🌙','Noor','منصة نور','#0e7c86'],
-           ['3','✎','Preparation','التحضير','#e07b1f'],['4','☰','Records','رصد الدرجات','#7b4fa6'],
-           ['5','🗂️','Record Files','ملفات رصد جاهزة','#2e9e5b'],['6','✒️','Writing','أنواع الكتابة','#2696dc'],
-           ['7','🎓','Students','منصة الطالب','#c9930a'],
-           ['store','<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.6H8a1.8 1.8 0 0 1-1.8-1.6L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg>','Activity Store','متجر الأنشطة','#0e7c86'],['today','<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#12355b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="#f2b705" stroke="none"/></svg>','لوحة اليوم','Today Board','#12355b']];
-    var tiles=G.map(function(g){
-      return '<button type="button" data-ee-group="'+g[0]+'" style="background:#fff;border:1px solid #e0e9ed;border-top:6px solid '+g[4]+';border-radius:22px;padding:22px 10px 18px;cursor:pointer;box-shadow:0 10px 24px rgba(18,53,91,.12);min-height:140px;color:#12355b">'
-        +'<span style="display:block;font-size:38px;line-height:1.1" aria-hidden="true">'+g[1]+'</span>'
-        +'<span style="display:block;font-weight:900;font-size:18px;margin-top:6px" dir="ltr">'+(g[0].length===1?g[0]+' · ':'')+g[2]+'</span>'
-        +'<small style="display:block;color:#55707f;margin-top:3px">'+g[3]+'</small></button>';
-    }).join('');
-    var o=shell(3,'<h1 style="color:#12355b !important;margin:0 0 6px;font-size:clamp(28px,5vw,40px)">أقسام المنصة</h1>'
-      +'<p style="color:#55707f;margin:0 0 22px">الأقسام السبعة الأصلية، ومعها Activity Store ولوحة اليوم</p>'
-      +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px">'+tiles+'</div>'+SKIP);
-    o.querySelectorAll('[data-ee-group]').forEach(function(b){
-      b.onclick=function(){
-        var g=b.getAttribute('data-ee-group');
-        if(g==='store'||g==='today'){
-          try{sessionStorage.setItem('ee:openFrame',g);}catch(e){}
-          done();
-          return;
-        }
-        var route=window.eeRouteFor?window.eeRouteFor(g):'';
-        window.__eeChosen=g;
-        try{sessionStorage.setItem('ee:drawer',g);}catch(e){}
-        if(route){
-          done();
-          if(location.hash!==route)location.hash=route;
-          else window.dispatchEvent(new HashChangeEvent('hashchange'));
-          window.scrollTo({top:0});
-        }else{
-          try{sessionStorage.setItem('ee:guide',g);}catch(e){}
-          done();
-        }
-      };
-    });
-    o.querySelector('[data-ee-skip]').onclick=done;
-  }
-  window.eeShowSections=function(){ shown=true; icons(); };
   function check(){
     if(document.getElementById('gate')){ shown=false; try{sessionStorage.removeItem('ee:seq');}catch(e){} return; }
     if(shown||document.getElementById('ee-seq'))return;
@@ -1044,8 +993,6 @@
     var el = e.target.closest && e.target.closest('button,a,[data-ee-go]');
     if (el && !el.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,.ee-search-ov')) {
       var go = el.getAttribute && el.getAttribute('data-ee-go');
-      var grp = el.getAttribute && el.getAttribute('data-ee-group');
-      if (grp && /^[1-7]$/.test(grp)) window.__eeChosen = grp;
       if (el.id === 'ee-back-btn') window.__eeChosen = '';
       if (el.classList && el.dataset.eeNavReal==='1' && el.dataset.eeNum)
         window.__eeChosen = el.dataset.eeNum;
@@ -1254,7 +1201,7 @@
            Identity now comes only from VISIBLE headings/bands.
        (b) navCommit seeded a synthetic "home" entry before the
            first section even when home was never visited (entry
-           goes welcome -> mission -> sections -> section), so
+           goes welcome -> mission -> home), so
            back from that section landed home by construction.
            No synthetic entry any more: back is disabled on the
            first truly visited page.
@@ -1372,7 +1319,7 @@
   /* v62: the visited stack survives a reload/re-entry in the same
      tab session, so back does not suddenly go dead mid-journey */
   try {
-    var savedNav = JSON.parse(sessionStorage.getItem('ee:nav63') || 'null');
+    var savedNav = JSON.parse(sessionStorage.getItem('ee:nav66') || 'null');
     if (savedNav && Array.isArray(savedNav.s) && savedNav.s.length &&
         savedNav.s.every(function (e) { return e && e.k; })) {
       navStack = savedNav.s.slice(-60);
@@ -1385,7 +1332,7 @@
     '6': '6 · Writing · الكتابة', '7': '7 · Students · الطلاب' };
   function navSave() {
     try {
-      sessionStorage.setItem('ee:nav63',
+      sessionStorage.setItem('ee:nav66',
         JSON.stringify({ s: navStack, i: navIdx }));
     } catch (e) {}
   }
@@ -1701,54 +1648,8 @@
     var bar = toolbar(main);
     homeCard(main, bar);
   }
-  function honourChoice() {
-    if (document.getElementById('ee-seq')) return;
-    var frame = '', guide = '';
-    try {
-      frame = sessionStorage.getItem('ee:openFrame') || '';
-      guide = sessionStorage.getItem('ee:guide') || '';
-      if (frame) sessionStorage.removeItem('ee:openFrame');
-      if (guide) sessionStorage.removeItem('ee:guide');
-    } catch (e) {}
-    if (frame) { openFrame(frame); return; }
-    if (guide) {
-      /* v56: verified real route wins — open the section itself */
-      var route = window.eeRouteFor ? window.eeRouteFor(guide) : '';
-      if (route) {
-        window.__eeChosen = guide;
-        if (location.hash !== route) location.hash = route;
-        else window.dispatchEvent(new HashChangeEvent('hashchange'));
-        return;
-      }
-      var d = document.querySelector('[data-ee-nav-real][data-ee-num="' + guide + '"]');
-      if (d) {
-        d.style.outline = '4px solid #f2b705';
-        d.style.outlineOffset = '3px';
-        if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' });
-        setTimeout(function () { d.style.outline = ''; d.style.outlineOffset = ''; }, 25000);
-      }
-      /* v56 fallback, once only: no verified route for this section
-         yet. Say so plainly and point at the original circle; that
-         press teaches the route and the tile opens directly after. */
-      var old = document.getElementById('ee-guide-note'); if (old) old.remove();
-      var note = document.createElement('div');
-      note.id = 'ee-guide-note'; note.setAttribute('role', 'status');
-      note.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
-      note.innerHTML = 'اضغط الرقم الدائري الأصلي <b dir="ltr">' + guide +
-        '</b> لفتح القسم في مكانه الطبيعي ' +
-        '<button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
-      note.querySelector('button').onclick = function () { note.remove(); };
-      document.body.appendChild(note);
-      setTimeout(function () { if (note.parentNode) note.remove(); }, 25000);
-      document.addEventListener('click', function h(e) {
-        if (e.target.closest && e.target.closest('[data-ee-nav-real]')) {
-          note.remove(); document.removeEventListener('click', h);
-        }
-      }, true);
-    }
-  }
   var tick = false;
-  function run() { place(); honourChoice(); navSchedule(); }
+  function run() { place(); navSchedule(); }
   new MutationObserver(function () {
     if (tick) return; tick = true;
     requestAnimationFrame(function () { tick = false; run(); });
@@ -1760,10 +1661,9 @@
        intended section; until it renders, no transient home or
        previous page may be committed to the visited stack */
     var el = e.target && e.target.closest ?
-      e.target.closest('[data-ee-nav-real],[data-ee-group],[data-ee-go]') : null;
+      e.target.closest('[data-ee-nav-real],[data-ee-go]') : null;
     if (el) {
-      var n = el.dataset.eeNum || el.getAttribute('data-ee-group') ||
-        el.getAttribute('data-ee-go') || '';
+      var n = el.dataset.eeNum || el.getAttribute('data-ee-go') || '';
       if (/^[1-7]$/.test(n)) {
         /* v62: record the page being left right now. It needed two
            confirmations 180ms apart, so a quick press could leave
