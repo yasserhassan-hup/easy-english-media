@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v66: icons/sections page cancelled by Yasser's decision — entry is gate -> welcome -> mission -> home, sections open only by his own press on the original small circles; v65: revert of v64; v61: icon paths reviewed, visible-only section guard; v60: visible-only home/search; v59: back never jumps home unless home was truly the previous page; v58: back/forward enabled and one step at a time; v57: sections-page tiles navigate by each section's verified real route; v56: protected
+/* Easy English teachers platform — companion fixes v67: entry+welcome one page, mission with its seven small circles IS home; v66: icons page cancelled; v65: revert of v64; v61: icon paths reviewed; v60: visible-only home/search; v59: back never jumps home unless truly previous; v58: back/forward one step; v57: tiles by verified route; v56: protected
    Grade 5-8 preparation files (both terms) published in Preparation
    Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
@@ -69,7 +69,7 @@
     var els = document.querySelectorAll('button,a,[role="button"],div,span,li');
     var byParent = new Map();
     els.forEach(function (el) {
-      if (el.closest && el.closest('#ee-hub,#ee-seq,.ee-search-ov,#ee-prep-groups,#ee-lessons,#ee-coverage')) return;
+      if (el.closest && el.closest('#ee-hub,.ee-search-ov,#ee-prep-groups,#ee-lessons,#ee-coverage')) return;
       var t = (el.dataset && el.dataset.eeNum) || (el.textContent || '').trim();
       if (!/^[1-7]$/.test(t)) return;
       /* leaf-ish: no element children except our own icon/label spans */
@@ -421,7 +421,7 @@
     function pageItems(){
       var seen={},out=[];
       document.querySelectorAll('main a,main button,main h1,main h2,main h3').forEach(function(el){
-        if(el.closest('.ee-search-ov,#ee-nav-tools,#ee-store-links,#ee-seq')||el.dataset.eeNavReal==='1'||!searchVisible(el))return;
+        if(el.closest('.ee-search-ov,#ee-nav-tools,#ee-store-links')||el.dataset.eeNavReal==='1'||!searchVisible(el))return;
         var t=(el.textContent||'').replace(/\s+/g,' ').trim();
         if(!t||t.length<3||t.length>90||seen[t])return;seen[t]=1;
         out.push({t:t,k:t,c:'#0e7c86',el:el,sub:'في هذه الصفحة · On this page'});
@@ -487,7 +487,7 @@
   var runQueued=false,lastRun=0;
   function run() { lastRun=Date.now(); fixLogo(); labelNav(); guardLinks(); planner(); decorate(); v7ui(); lessonsCard(); }
   function scheduleRun(records){
-    if(records&&records.every(function(r){return r.target.closest&&r.target.closest('#ee-hub,#ee-seq,.ee-search-ov');}))return;
+    if(records&&records.every(function(r){return r.target.closest&&r.target.closest('#ee-hub,.ee-search-ov');}))return;
     if(runQueued)return;runQueued=true;
     var wait=Math.max(0,250-(Date.now()-lastRun));
     setTimeout(function(){requestAnimationFrame(function(){runQueued=false;run();});},wait);
@@ -537,62 +537,94 @@
   }).observe(document.body, { childList: true, subtree: true });
 })();
 
-/* v66: entry sequence by Yasser's decision — password gate first
-   (untouched), then welcome chalkboard -> platform mission -> the
-   internal home page. The icons/sections page is cancelled
-   completely: no tiles page in the sequence and no button or route
-   anywhere reopens it. Sections open by the teacher's own press on
-   the original small numbered circles. Overlay only; search,
-   Interactive Lessons and all sections stay intact. */
+/* v67: two pages only — entry+welcome one page (gate/code untouched,
+   greeting inside the code card), then the mission page IS home:
+   mission card in front, original seven small circles untouched where
+   the platform renders them, store/today+search quietly below. No
+   separate welcome/home, icons page stays cancelled; Home/back
+   return to the mission. */
 (function () {
   'use strict';
-  var shown = false;
-  function done(){ try{sessionStorage.setItem('ee:seq','1');}catch(e){} var o=document.getElementById('ee-seq'); if(o)o.remove(); }
-  function stepDots(n){ return [1,2].map(function(i){return '<span style="width:11px;height:11px;border-radius:50%;display:inline-block;margin:0 4px;background:'+(i===n?'#f2b705':'rgba(255,255,255,.35)')+'"></span>';}).join(''); }
-  function shell(step, inner){
-    var o=document.getElementById('ee-seq');
-    if(!o){ o=document.createElement('div'); o.id='ee-seq'; document.body.appendChild(o); }
-    o.setAttribute('dir','rtl');
-    o.style.cssText='position:fixed;inset:0;z-index:10003;overflow:auto;background:linear-gradient(160deg,#fdf6e7,#eef5f6);display:flex;align-items:center;justify-content:center;padding:18px;font-family:inherit';
-    o.innerHTML='<div style="max-width:860px;width:100%;text-align:center">'
-      +'<div aria-hidden="true" style="margin-bottom:14px">'+stepDots(step)+'</div>'+inner+'</div>';
-    var b=o.querySelector('[data-ee-next]'); if(b)b.focus();
-    return o;
+  var QUOTES = ['«التعليم هو أقوى سلاح يمكنك استخدامه لتغيير العالم.»',
+    '«المعلم الجيد يلهم الأمل ويشعل الخيال ويغرس حب التعلم.»',
+    '«ازرع اليوم في طلابك ما تريد أن تحصده غداً.»'];
+  function gateWelcome() {
+    var gate = document.getElementById('gate');
+    if (!gate || document.getElementById('ee-gate-welcome')) return;
+    var title = gate.querySelector('#gateTitle');
+    if (!title || !title.parentNode) return;
+    var box = document.createElement('div');
+    box.id = 'ee-gate-welcome';
+    box.setAttribute('dir', 'rtl');
+    box.style.cssText = 'background:linear-gradient(120deg,#12355b,#0e4a63 60%,#0e7c86);' +
+      'border:5px solid #8a5a2b;border-radius:22px;padding:18px 20px;margin:0 0 18px;' +
+      'color:#fff;text-align:center;box-shadow:0 12px 28px rgba(18,53,91,.28)';
+    box.innerHTML = '<div style="font-size:34px" aria-hidden="true">🍎</div>' +
+      '<p style="margin:4px 0 2px;font-size:clamp(22px,4vw,30px);font-weight:900;color:#fff">أهلاً بك، أستاذ ياسر</p>' +
+      '<p dir="ltr" style="margin:0 0 8px;color:#ffe9a8;font-weight:700">Welcome, Mr. Yasser · Easy English Teachers Platform</p>' +
+      '<p style="margin:0;font-size:15px;line-height:1.9;color:#fff">' +
+      QUOTES[new Date().getDate() % 3] + '</p>';
+    title.parentNode.insertBefore(box, title);
   }
-  var BTN='background:linear-gradient(135deg,#f2b705,#e07b1f);color:#12355b;border:0;border-radius:999px;padding:15px 34px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 12px 26px rgba(18,53,91,.28);min-height:54px';
-  var SKIP='<div style="margin-top:16px"><button type="button" data-ee-skip style="background:none;border:0;color:#55707f;font-size:14px;font-weight:700;cursor:pointer;text-decoration:underline">تخطي والدخول مباشرة</button></div>';
-  function welcome(){
-    var q=['«التعليم هو أقوى سلاح يمكنك استخدامه لتغيير العالم.»','«المعلم الجيد يلهم الأمل ويشعل الخيال ويغرس حب التعلم.»','«ازرع اليوم في طلابك ما تريد أن تحصده غداً.»'][new Date().getDate()%3];
-    var o=shell(1,'<div style="background:linear-gradient(120deg,#12355b,#0e4a63 60%,#0e7c86);border:8px solid #8a5a2b;outline:2px dashed rgba(255,255,255,.35);outline-offset:-16px;border-radius:28px;padding:clamp(28px,6vw,52px);color:#fff;box-shadow:0 22px 48px rgba(18,53,91,.32)">'
-      +'<div style="font-size:52px" aria-hidden="true">🍎</div>'
-      +'<h1 style="color:#fff !important;margin:8px 0 6px;font-size:clamp(30px,6vw,46px)">أهلاً بك، أستاذ ياسر</h1>'
-      +'<p style="color:#ffe9a8;font-size:19px;margin:0 0 14px" dir="ltr">Welcome, Mr. Yasser · Easy English Teachers Platform</p>'
-      +'<p style="color:#fff;font-size:17px;line-height:1.9;margin:0 auto 26px;max-width:560px">'+q+'</p>'
-      +'<button type="button" data-ee-next style="'+BTN+'">ادخل المنصة ←</button></div>'+SKIP);
-    o.querySelector('[data-ee-next]').onclick=mission;
-    o.querySelector('[data-ee-skip]').onclick=done;
+  var SECTION_RE = /record files|ملفات رصد|noor|منصة نور|preparation|مكتبة التحاضير|التحاضير|records|رصد الدرجات|writing|أنواع الكتابة|students|منصة الطالب|guides|أدلة المعلم|teacher library|مكتبة المعلم|sources and tools|المصادر والأدوات|listening|الاستماع|planner|مخطط الوحدة|exam|بنك الامتحانات/i;
+  function visible(el) {
+    if (!el || !el.getClientRects || !el.getClientRects().length) return false;
+    for (var n = el; n && n !== document.body; n = n.parentElement) {
+      var cs = null;
+      try { cs = getComputedStyle(n); } catch (e) {}
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+    }
+    return true;
   }
-  function mission(){
-    var o=shell(2,'<div style="background:#fff;border:1px solid #e3ebef;border-top:8px solid #f2b705;border-radius:28px;padding:clamp(28px,6vw,48px);box-shadow:0 22px 48px rgba(18,53,91,.16)">'
-      +'<div style="font-size:48px" aria-hidden="true">🎯</div>'
-      +'<h1 style="color:#12355b !important;margin:8px 0 6px;font-size:clamp(28px,5vw,40px)">رسالة المنصة</h1>'
-      +'<p style="color:#0e7c86;font-weight:800;margin:0 0 18px" dir="ltr">Our Mission</p>'
-      +'<p style="color:#16324a;font-size:18px;line-height:2;margin:0 auto 14px;max-width:620px">أن نجعل تعليم اللغة الإنجليزية أوضح وأمتع وأقرب إلى الطالب، وأن نضع بين يدي المعلم كل ما يحتاجه في مكان واحد: الأدلة، والتحضير، والرصد، والكتابة، والدروس التفاعلية.</p>'
-      +'<p style="color:#55707f;font-size:15px;line-height:1.8;margin:0 auto 26px;max-width:620px" dir="ltr">Making English teaching clearer and more joyful, with everything the teacher needs in one place.</p>'
-      +'<button type="button" data-ee-next style="'+BTN+'">إلى الصفحة الرئيسية ←</button></div>'+SKIP);
-    o.querySelector('[data-ee-next]').onclick=function(){ done(); if(location.hash)location.hash=''; window.scrollTo({top:0}); };
-    o.querySelector('[data-ee-skip]').onclick=done;
+  function onHome(main) {
+    var heads = main.querySelectorAll('h1,h2');
+    for (var i = 0; i < heads.length; i++) {
+      if (heads[i].closest('#ee-mission-home,#ee-store-links,#ee-lessons,#ee-coverage,#ee-g5-prep,#ee-prep-groups,#ee-nav-tools,.ee-search-ov')) continue;
+      if (!visible(heads[i])) continue;
+      if (SECTION_RE.test(heads[i].textContent || '')) return false;
+    }
+    return true;
   }
-  function check(){
-    if(document.getElementById('gate')){ shown=false; try{sessionStorage.removeItem('ee:seq');}catch(e){} return; }
-    if(shown||document.getElementById('ee-seq'))return;
-    try{ if(sessionStorage.getItem('ee:seq')==='1')return; }catch(e){}
-    shown=true; welcome();
+  var entered = false;
+  function missionHome() {
+    gateWelcome();
+    if (document.getElementById('gate')) return;
+    if (!document.body.classList.contains('ee-inside')) return;
+    var main = document.querySelector('main');
+    if (!main) return;
+    var card = document.getElementById('ee-mission-home');
+    if (!onHome(main)) { if (card) card.remove(); return; }
+    if (!card) {
+      card = document.createElement('section');
+      card.id = 'ee-mission-home';
+      card.setAttribute('dir', 'rtl');
+      card.setAttribute('aria-label', 'رسالة المنصة · الصفحة الرئيسية');
+      card.style.cssText = 'background:#fff;border:1px solid #e3ebef;border-top:8px solid #f2b705;' +
+        'border-radius:28px;padding:clamp(22px,4vw,38px);margin:12px 0 16px;text-align:center;' +
+        'box-shadow:0 18px 42px rgba(18,53,91,.16)';
+      card.innerHTML = '<div style="font-size:44px" aria-hidden="true">🎯</div>' +
+        '<h1 style="color:#12355b !important;margin:6px 0 4px;font-size:clamp(28px,5vw,40px)">رسالة المنصة</h1>' +
+        '<p style="color:#0e7c86;font-weight:800;margin:0 0 14px" dir="ltr">Our Mission · Home</p>' +
+        '<p style="color:#16324a;font-size:18px;line-height:2;margin:0 auto 10px;max-width:620px">أن نجعل تعليم اللغة الإنجليزية أوضح وأمتع وأقرب إلى الطالب، وأن نضع بين يدي المعلم كل ما يحتاجه في مكان واحد: الأدلة، والتحضير، والرصد، والكتابة، والدروس التفاعلية.</p>' +
+        '<p style="color:#55707f;font-size:15px;line-height:1.8;margin:0 auto 6px;max-width:620px" dir="ltr">Making English teaching clearer and more joyful, with everything the teacher needs in one place.</p>' +
+        '<p style="color:#12355b;font-weight:800;font-size:15px;margin:0">اضغط الرقم الدائري الأصلي لفتح قسمك · 1 Guides إلى 7 Students</p>';
+    }
+    if (card.parentNode !== main) main.insertBefore(card, main.firstChild);
+    if (!entered) { entered = true; window.scrollTo({ top: 0 }); }
   }
-  var seqQ=false;
-  new MutationObserver(function(){if(seqQ)return;seqQ=true;requestAnimationFrame(function(){seqQ=false;check();});})
-    .observe(document.body,{childList:true,subtree:true});
-  check();
+  var tick = false;
+  new MutationObserver(function () {
+    if (tick) return; tick = true;
+    requestAnimationFrame(function () { tick = false; missionHome(); });
+  }).observe(document.body, { childList: true, subtree: true,
+    attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('click', function () {
+    [0, 150, 450].forEach(function (ms) { setTimeout(missionHome, ms); });
+  }, true);
+  window.addEventListener('hashchange', function () {
+    setTimeout(missionHome, 60); setTimeout(missionHome, 350);
+  });
+  missionHome();
 })();
 
 /* v26 luxury teacher-desk design + navigation polish — inside only.
@@ -627,11 +659,6 @@
     '#ee-lessons{border:3px solid #f2b705 !important;border-radius:28px !important;box-shadow:0 22px 48px rgba(18,53,91,.32) !important;animation:eeRise .5s ease both}' +
     '#ee-lessons a{transition:transform .2s ease,box-shadow .2s ease}' +
     '@media(hover:hover){#ee-lessons a:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(0,0,0,.28)}}' +
-    /* sequence overlay polish */
-    '#ee-seq>div{animation:eeRise .45s ease both}' +
-    '#ee-seq button{transition:transform .2s ease,box-shadow .2s ease}' +
-    '@media(hover:hover){#ee-seq button:hover{transform:translateY(-3px)}}' +
-    '#ee-seq button:focus-visible{outline:3px solid #f2b705;outline-offset:3px}' +
     /* search + fabs */
     '.ee-fab{min-height:54px;font-size:16px;border-width:3px}' +
     '.ee-search-box{border-radius:28px;border-top:8px solid #f2b705;animation:eeRise .3s ease both}' +
@@ -639,7 +666,7 @@
     'body.ee-inside input,body.ee-inside select,body.ee-inside textarea{min-height:48px;font-size:16px}' +
     'body.ee-inside table{border-radius:22px;overflow:hidden}' +
     'body.ee-inside th{background:linear-gradient(120deg,#12355b,#0e4a63)}' +
-    '@media(prefers-reduced-motion:reduce){body.ee-inside main,#ee-lessons,#ee-seq>div,.ee-search-box{animation:none}body.ee-inside .ee-welcome{animation:none}}';
+    '@media(prefers-reduced-motion:reduce){body.ee-inside main,#ee-lessons,.ee-search-box{animation:none}body.ee-inside .ee-welcome{animation:none}}';
   document.head.appendChild(css);
   /* navigation: keep active drawer in view, announce current section */
   function navPolish(){
@@ -867,7 +894,7 @@
       var heads = document.querySelectorAll(sels[s]);
       for (var i = 0; i < heads.length; i++) {
         var h = heads[i];
-        if (h.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,#ee-seq,.ee-search-ov,#ee-store-links,#ee-nav-tools') || !headVisible(h)) continue;
+        if (h.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,#ee-mission-home,.ee-search-ov,#ee-store-links,#ee-nav-tools') || !headVisible(h)) continue;
         var t = norm(h.textContent);
         if (!t) continue;
         var sec = sectionOf(t);
@@ -885,7 +912,7 @@
       var heads = document.querySelectorAll(sels[s]);
       for (var i = 0; i < heads.length; i++) {
         var h = heads[i];
-        if (h.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,#ee-seq,.ee-search-ov,#ee-prep-groups,#ee-chosen-note,#ee-store-links,#ee-nav-tools') || !headVisible(h)) continue;
+        if (h.closest('#ee-g5-prep,#ee-lessons,#ee-coverage,#ee-mission-home,.ee-search-ov,#ee-prep-groups,#ee-chosen-note,#ee-store-links,#ee-nav-tools') || !headVisible(h)) continue;
         var sec = sectionOf(h.textContent);
         if (sec && sec !== 'x') return sec;
         if (s === 0 && norm(h.textContent)) return '';
@@ -1235,8 +1262,8 @@
     ['1', /guides|teacher guide|أدلة المعلم|الأدلة|أدلة|teacher library|مكتبة المعلم|library|مكتبة|sources and tools|المصادر والأدوات|مصادر/]
   ];
   var NAV_HOME_RE = /أهلاً بك|welcome, mr|easy english teachers|منصة المعلمين الرئيسية/;
-  var NAV_OURS = '#ee-store-links,#ee-lessons,#ee-coverage,#ee-g5-prep,' +
-    '#ee-prep-groups,#ee-chosen-note,#ee-nav-tools,#ee-seq,.ee-search-ov';
+  var NAV_OURS = '#ee-mission-home,#ee-store-links,#ee-lessons,#ee-coverage,#ee-g5-prep,' +
+    '#ee-prep-groups,#ee-chosen-note,#ee-nav-tools,.ee-search-ov';
   function navNorm(x) { return (x || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
   function navSectionOf(t) {
     t = navNorm(t);
@@ -1319,20 +1346,20 @@
   /* v62: the visited stack survives a reload/re-entry in the same
      tab session, so back does not suddenly go dead mid-journey */
   try {
-    var savedNav = JSON.parse(sessionStorage.getItem('ee:nav66') || 'null');
+    var savedNav = JSON.parse(sessionStorage.getItem('ee:nav67') || 'null');
     if (savedNav && Array.isArray(savedNav.s) && savedNav.s.length &&
         savedNav.s.every(function (e) { return e && e.k; })) {
       navStack = savedNav.s.slice(-60);
       navIdx = Math.min(Math.max(savedNav.i | 0, 0), navStack.length - 1);
     }
   } catch (e) {}
-  var NAV_NAMES = { home: '🏠 الرئيسية', '1': '1 · Guides · الأدلة',
+  var NAV_NAMES = { home: '🏠 الرسالة · الرئيسية', '1': '1 · Guides · الأدلة',
     '2': '2 · Noor · نور', '3': '3 · Preparation · التحضير',
     '4': '4 · Records · الرصد', '5': '5 · Record Files · ملفات الرصد',
     '6': '6 · Writing · الكتابة', '7': '7 · Students · الطلاب' };
   function navSave() {
     try {
-      sessionStorage.setItem('ee:nav66',
+      sessionStorage.setItem('ee:nav67',
         JSON.stringify({ s: navStack, i: navIdx }));
     } catch (e) {}
   }
@@ -1373,7 +1400,7 @@
   }
   function navRecord() {
     navTimer = null;
-    if (document.getElementById('gate') || document.getElementById('ee-seq')) return;
+    if (document.getElementById('gate')) return;
     if (!document.body.classList.contains('ee-inside')) return;
     /* v59: ee-mismatch no longer blocks recording forever; hidden
        content simply yields no visible heading below */
@@ -1641,7 +1668,7 @@
       main.insertBefore(card, after ? after.nextSibling : main.firstChild);
   }
   function place() {
-    if (document.getElementById('gate') || document.getElementById('ee-seq')) return;
+    if (document.getElementById('gate')) return;
     if (!document.body.classList.contains('ee-inside')) return;
     var main = document.querySelector('main');
     if (!main) return;
@@ -1670,7 +1697,6 @@
            it unrecorded and back stayed disabled on the next page */
         if (Date.now() >= navGoingUntil &&
             !document.getElementById('gate') &&
-            !document.getElementById('ee-seq') &&
             document.body.classList.contains('ee-inside')) {
           var leaving = pageIdentity();
           if (leaving && (leaving.s || leaving.t) && leaving.s !== n)
@@ -1689,7 +1715,7 @@
   window.addEventListener('hashchange', function () {
     setTimeout(run, 60); setTimeout(run, 350);
     if (!reduced) setTimeout(function () {
-      if (document.getElementById('ee-seq') || document.getElementById('gate')) return;
+      if (document.getElementById('gate')) return;
       var m = document.querySelector('main');
       if (!m) return;
       m.classList.remove('ee-page-in'); void m.offsetWidth;
