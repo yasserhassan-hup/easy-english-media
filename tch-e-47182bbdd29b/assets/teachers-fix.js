@@ -1578,7 +1578,8 @@
     '.ee-rating-hidden{display:none !important}';
   document.head.appendChild(css);
   var OURS = '#ee-lessons,#ee-coverage,#ee-g5-prep,#ee-store-links,' +
-    '#ee-nav-tools,#ee-prep-groups,#ee-chosen-note,#ee-mission-home,.ee-search-ov';
+    '#ee-nav-tools,#ee-prep-groups,#ee-chosen-note,#ee-mission-home,.ee-search-ov,' +
+    '.ee-nav-legend,[data-ee-nav-real]';
   var MISSION_RE = /رسالة المنصة|platform mission|our mission/i;
 
   var HOME_RE = /أهلاً بك|welcome|easy english|منصة المعلمين|رسالة المنصة/i;
