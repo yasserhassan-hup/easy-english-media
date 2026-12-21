@@ -1,4 +1,4 @@
-/* Easy English teachers platform companion v73: navigation review — Activity Store/Today Board reachable from the in-section toolbar (they were cut off after the mission page was cleaned to mission+circles only; only search reached them), dead home-card code removed; behaviour otherwise as v72/v71 — entry+welcome one page, cleaned mission with seven small circles is home, Home returns there, no icons page, exam bank locked untouched. DOM observation only, no code entry. */
+/* Easy English teachers platform companion v74: remove the five-star 'rate the platform' icon/widget from every page (mission and all sections, incl. redraws); behaviour otherwise as v73 — entry+welcome one page, cleaned mission with seven small circles is home, Home returns there, Activity Store/Today Board buttons in in-section toolbar, no icons page, exam bank locked untouched. DOM observation only, no code entry. */
 (function () {
   'use strict';
   var LABELS = ['Guides', 'Noor', 'Preparation', 'Records', 'Record Files', 'Writing', 'Students'];
@@ -1489,7 +1489,8 @@
     'body.ee-mission-clean .ee-top,body.ee-mission-clean .ee-greet,' +
     'body.ee-mission-clean .ee-quote,body.ee-mission-clean .ee-tools-row' +
     '{display:none !important}' +
-    'body.ee-mission-clean main{padding-bottom:24px !important}';
+    'body.ee-mission-clean main{padding-bottom:24px !important}' +
+    '.ee-rating-hidden{display:none !important}';
   document.head.appendChild(css);
   var OURS = '#ee-lessons,#ee-coverage,#ee-g5-prep,#ee-store-links,' +
     '#ee-nav-tools,#ee-prep-groups,#ee-chosen-note,#ee-mission-home,.ee-search-ov';
@@ -1507,6 +1508,60 @@
     return true;
   }
   function norm(x) { return (x || '').replace(/\s+/g, ' ').trim(); }
+  function ratingNorm(x) {
+    return norm(x).toLowerCase().replace(/[ً-ٰٟ]/g, '')
+      .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+  }
+  var RATING_RE = /قيم المنصه|rate (the )?platform/;
+  function ratingText(el) {
+    return ratingNorm((el.textContent || '') + ' ' +
+      (el.getAttribute && (el.getAttribute('aria-label') || '')) + ' ' +
+      (el.getAttribute && (el.getAttribute('title') || '')));
+  }
+  function starControls(el) {
+    var n = 0, list = [el].concat([].slice.call(
+      el.querySelectorAll ? el.querySelectorAll('button,a,[role="button"]') : []));
+    list.forEach(function (x) {
+      if (/^[1-5★☆⭐\s]+$/.test(norm(x.textContent))) n++;
+    });
+    return n;
+  }
+  function hasStars(el) {
+    var stars = (el.textContent || '').match(/[★☆⭐]/g);
+    return (stars && stars.length >= 3) || starControls(el) >= 3;
+  }
+  function hideRating() {
+    if (!document.body) return;
+    document.querySelectorAll(
+      'body button,body a,body [role="button"],body div,body span,' +
+      'body section,body aside,body footer,body p,body h2,body h3,body h4'
+    ).forEach(function (el) {
+      if (el.closest(OURS + ',.ee-search-ov,#ee-nav-tools,[data-ee-nav-real]')) return;
+      if (!RATING_RE.test(ratingText(el))) return;
+      var childMatches = [].some.call(el.children, function (c) {
+        return RATING_RE.test(ratingText(c));
+      });
+      if (childMatches) return;
+      var target = el, parent = el.parentElement;
+      while (parent && parent !== document.body &&
+             parent.tagName !== 'MAIN' && parent.tagName !== 'HTML') {
+        if (parent.closest(OURS + ',.ee-search-ov,#ee-nav-tools')) break;
+        if (parent.querySelector('[data-ee-nav-real],[data-ee-tool],h1')) break;
+        var ptxt = ratingNorm(parent.textContent);
+        if (ptxt.length > 420) break;
+        var isControl = parent.matches('button,a,[role="button"]');
+        var ratingBox = /(rating|eval|star)/i.test(
+          (parent.className || '') + ' ' + (parent.id || ''));
+        var pos = '';
+        try { pos = getComputedStyle(parent).position; } catch (e) {}
+        var floating = (pos === 'fixed' || pos === 'sticky') && ptxt.length <= 220;
+        if (!isControl && !ratingBox && !hasStars(parent) && !floating) break;
+        target = parent; parent = parent.parentElement;
+      }
+      target.classList.add('ee-rating-hidden');
+      target.setAttribute('aria-hidden', 'true');
+    });
+  }
   function missionHeading(main) {
 
     var h1s = main.querySelectorAll('h1');
@@ -1545,6 +1600,7 @@
     if (applying) return;
     applying = true;
     try {
+      hideRating();
       var main = document.querySelector('main');
       var inside = main && !document.getElementById('gate') &&
         document.body.classList.contains('ee-inside');
