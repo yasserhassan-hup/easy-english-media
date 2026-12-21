@@ -1,4 +1,4 @@
-/* Easy English teachers platform companion v75: the public login card and the in-app welcome band now greet every teacher generically (no personal name); behaviour otherwise as v74 — five-star widget removed, entry+welcome one page, cleaned mission with seven small circles is home, Home returns there, in-section toolbar, no icons page, exam bank locked untouched. DOM observation only, no code entry. */
+/* Easy English teachers platform companion v76: (1) generic greeting on the public login card and in the in-app welcome band; (2) Back/Forward and search now open sections 1,3,4,5,6 through their real routes (#/tbooks, #/lplib, #/rasd, #/rasdprint, #/wtypes) instead of asking for a circle press; (3) Home returns to the mission page (falls back to the tools page), never the splash; (4) the seven circles carry their names again (small caption under each, or one compact legend line when the circles are too close); (5) the three injected cards mount inside the app container after it mounts, never above the app. Behaviour otherwise as v75: five-star widget removed, exam bank locked untouched. DOM observation only, no code entry. */
 (function () {
   'use strict';
   var LABELS = ['Guides', 'Noor', 'Preparation', 'Records', 'Record Files', 'Writing', 'Students'];
@@ -11,6 +11,15 @@
     '.ee-badge{display:inline-block;background:#f2b705;color:#12355b;font-size:11px;' +
     'font-weight:700;border-radius:20px;padding:1px 8px;margin-inline-start:6px}' +
     '.ee-nav-label{display:block;font-size:10px;line-height:1.2;font-weight:700;letter-spacing:.02em}' +
+    '[data-ee-nav-real]{position:relative !important}' +
+    'body.ee-inside [data-ee-nav-real]>.ee-nav-label{position:absolute;top:100%;left:50%;' +
+    'transform:translateX(-50%);margin-top:2px;width:64px;max-width:64px;white-space:normal;' +
+    'text-align:center;font-size:10px;line-height:1.15;font-weight:800;color:#12355b;' +
+    'pointer-events:none;direction:rtl}' +
+    '@media(max-width:640px){body.ee-inside [data-ee-nav-real]>.ee-nav-label{width:54px;max-width:54px;font-size:9px}}' +
+    '.ee-nav-legend{display:block;text-align:center;font-size:11px;line-height:1.7;font-weight:800;' +
+    'color:#12355b;margin:6px 10px 10px;direction:rtl}' +
+    '@media(max-width:640px){.ee-nav-legend{font-size:10px;line-height:1.6}}' +
 
     'body.ee-inside{background:linear-gradient(180deg,#fdf6e7 0,#f4f8fa 340px,#eef5f6 100%) !important;color:#16324a}' +
     'body.ee-inside main{max-width:1180px;margin-inline:auto;padding-inline:clamp(12px,3vw,28px)}' +
@@ -110,7 +119,8 @@
     return best || [];
   }
 
-  var SEED_ROUTES = { '1': '#/tbooks' };
+  var SEED_ROUTES = { '1': '#/tbooks', '3': '#/lplib', '4': '#/rasd',
+    '5': '#/rasdprint', '6': '#/wtypes' };
   function learnRoute() {
 
     try { localStorage.removeItem('ee:routes'); } catch (e) {}
@@ -120,22 +130,64 @@
     learnRoute();
     return SEED_ROUTES[String(n)] || '';
   };
+  function circleRoom(set) {
+    if (!set || set.length < 2) return 'inline';
+    var xs = set.map(function (m) {
+      var r = m.el.getBoundingClientRect(); return r.left + r.width / 2;
+    }).sort(function (a, b) { return a - b; });
+    var min = 1e9;
+    for (var i = 1; i < xs.length; i++) {
+      var g = xs[i] - xs[i - 1];
+      if (g > 0 && g < min) min = g;
+    }
+    return min >= 46 ? 'inline' : 'legend';
+  }
   function labelNav() {
 
     var set = realNavSet();
+    var plan = circleRoom(set);
+    var inSet = {};
+    set.forEach(function (m) { inSet[m.n] = 1; });
     document.querySelectorAll('[data-ee-nav-real]').forEach(function (el) {
       el.classList.remove('ee-drawer', 'ee-active');
-      el.querySelectorAll('.ee-nav-icon,.ee-nav-label').forEach(function (x) { x.remove(); });
+      if (!inSet[el.dataset.eeNum]) {
+        el.querySelectorAll('.ee-nav-icon,.ee-nav-label').forEach(function (x) { x.remove(); });
+      }
     });
     set.forEach(function (m) {
       var el = m.el, t = m.n;
       el.dataset.eeNavReal = '1'; el.dataset.eeNum = t;
       el.setAttribute('aria-label', t + ' ' + (LABELS[+t - 1] || ''));
+      var nm = CIRCLE_NAMES[t] || '';
+      var lbl = null;
+      for (var ci = 0; ci < el.children.length; ci++)
+        if (el.children[ci].classList && el.children[ci].classList.contains('ee-nav-label')) lbl = el.children[ci];
+      if (nm && plan === 'inline') {
+        if (!lbl) { lbl = document.createElement('span'); lbl.className = 'ee-nav-label'; el.appendChild(lbl); }
+        if (lbl.textContent !== nm) lbl.textContent = nm;
+      } else if (lbl) { lbl.remove(); }
+      if (nm && plan === 'inline' && el.parentElement) el.parentElement.style.paddingBottom = '18px';
       if (!el.dataset.ee) {
         el.dataset.ee = '1';
         el.addEventListener('click', function () { markActive(t); });
       }
     });
+    var legend = document.querySelector('.ee-nav-legend');
+    if (plan === 'legend' && set.length === 7) {
+      var row = set[0].el.parentElement;
+      var host = row && row.parentElement;
+      var txt = set.map(function (m) {
+        return m.n + ' ' + (CIRCLE_NAMES[m.n] || '');
+      }).join(' \u00b7 ');
+      if (host) {
+        if (!legend) {
+          legend = document.createElement('div');
+          legend.className = 'ee-nav-legend';
+          host.insertBefore(legend, row.nextSibling);
+        }
+        if (legend.textContent !== txt) legend.textContent = txt;
+      }
+    } else if (legend) { legend.remove(); }
   }
 
   var checked = {};
@@ -283,6 +335,10 @@
     {n:'',act:'today',t:'لوحة اليوم · Today Board',k:'today board لوحة اليوم حصص درس اليوم',c:'#12355b'},
     {n:'',act:'lessons',t:'Interactive Lessons · الدروس التفاعلية',k:'interactive lessons دروس تفاعلية grade 8 unit',c:'#e07b1f'}
   ];
+  var CIRCLE_NAMES = {};
+  SECTIONS.forEach(function (x) {
+    if (x.n && x.t.indexOf('\u00b7') > -1) CIRCLE_NAMES[x.n] = x.t.split('\u00b7')[1].trim();
+  });
   function norm(x){return (x||'').toLowerCase().replace(/[ً-ٰٟ]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();}
   function searchVisible(el){if(!el||!el.getClientRects||!el.getClientRects().length)return false;
     for(var n=el;n&&n!==document.body;n=n.parentElement){var cs=null;
@@ -374,7 +430,8 @@
   function lessonsCard(){
     if(document.getElementById('gate')||document.getElementById('ee-lessons'))return;
     if(document.body.classList.contains('ee-mission-clean'))return;
-    var main=document.querySelector('main')||document.body;
+    var main=document.querySelector('main');
+    if(!main||main===document.body)return;
     var d=document.createElement('div');d.id='ee-lessons';
     d.style.cssText='max-width:1180px;margin:18px auto;padding:20px;background:linear-gradient(120deg,#12355b,#0e4a63);border-radius:22px;color:#fff;box-shadow:0 12px 30px rgba(18,53,91,.25)';
     var G=[['🌱','Grades 1–4','الصفوف 1 إلى 4','./lessons/grades-1-4/','قيد الإعداد'],
@@ -1237,7 +1294,8 @@
       window.__eeChosen = '';
       if (location.hash) location.hash = '';
       else window.dispatchEvent(new HashChangeEvent('hashchange'));
-      if (window.eeCleanMission) window.eeCleanMission();
+      if (window.eeGotoMission) window.eeGotoMission();
+      else if (window.eeCleanMission) window.eeCleanMission();
       navButtons(); return;
     }
     if (next < 0 || next >= navStack.length) { navButtons(); return; }
@@ -1254,6 +1312,7 @@
                target.h && target.h !== '#home') route = target.h;
 
     }
+    if (!route && !target.s) target = { k: '|home', h: '', s: 'home', t: target.t };
     if (target.s !== 'home' && !route) { navPendingGo = { idx: next, sec: target.s, until: Date.now() + 60000 }; navNote(target.s); navButtons(); return; }
     var prevIdx = navIdx;
     navIdx = next;
@@ -1266,7 +1325,10 @@
     if (target.s === 'home') window.__eeChosen = '';
     if ((location.hash || '') !== route) location.hash = route;
     else window.dispatchEvent(new HashChangeEvent('hashchange'));
-    if (target.s === 'home' && window.eeCleanMission) window.eeCleanMission();
+    if (target.s === 'home') {
+      if (window.eeGotoMission) window.eeGotoMission();
+      else if (window.eeCleanMission) window.eeCleanMission();
+    }
     navButtons();
     [60, 350, 800].forEach(function (ms) { setTimeout(run, ms); });
 
@@ -1388,8 +1450,9 @@
         window.__eeChosen = '';
         if (location.hash) location.hash = '';
         else window.dispatchEvent(new HashChangeEvent('hashchange'));
-        if (window.eeCleanMission) window.eeCleanMission();
-        [60, 350, 800].forEach(function (ms) { setTimeout(run, ms); });
+        if (window.eeGotoMission) window.eeGotoMission();
+        else if (window.eeCleanMission) window.eeCleanMission();
+        [60, 350, 800, 1400].forEach(function (ms) { setTimeout(run, ms); });
       };
       bar.querySelector('[data-ee-tool="search"]').onclick = function () {
         if (window.eeOpenSearch) { window.eeOpenSearch(); return; }
@@ -1651,6 +1714,31 @@
   }).observe(document.body, { childList: true, subtree: true,
     attributes: true, attributeFilter: ['class'] });
 
+  function splashPress() {
+    var cands = document.querySelectorAll('main a,main button,main [role="button"]');
+    for (var i = 0; i < cands.length; i++) {
+      var el = cands[i];
+      if ((el.closest && el.closest(OURS)) || !visible(el)) continue;
+      var t = norm(el.textContent).toLowerCase();
+      if (!t || t.length > 48) continue;
+      if (/let.?s work|let.?s go|continue|get started|start/.test(t)) { el.click(); return true; }
+    }
+    return false;
+  }
+  window.eeGotoMission = function () {
+    if (document.getElementById('gate')) return;
+    if (location.hash) location.hash = '';
+    else window.dispatchEvent(new HashChangeEvent('hashchange'));
+    var pressed = false, n = 0;
+    var timer = setInterval(function () {
+      n++;
+      var stale = document.getElementById('ee-nav-note');
+      if (stale) stale.remove();
+      if (!pressed && !location.hash && splashPress()) pressed = true;
+      window.eeCleanMission();
+      if (n >= 12) clearInterval(timer);
+    }, 250);
+  };
   window.eeCleanMission = function () {
     [0, 150, 450, 900, 1600, 2600].forEach(function (ms) {
       setTimeout(clean, ms);
