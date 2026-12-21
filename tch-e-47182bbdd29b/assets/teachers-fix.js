@@ -212,6 +212,8 @@
     } else if (legend) { legend.remove(); }
   }
 
+  window.eeLabelNav = labelNav;
+
   var checked = {};
   try { checked = JSON.parse(localStorage.getItem('ee:pdfcheck') || '{}'); } catch (e) {}
   function badgeBroken(a) {
@@ -1681,7 +1683,7 @@
       el.style.removeProperty('display');
     });
   }
-  var applying = false;
+  var applying = false, labelTick = false;
   function clean() {
     if (applying) return;
     applying = true;
@@ -1696,9 +1698,19 @@
           document.body.classList.remove('ee-mission-clean');
           restore();
         }
+        labelTick = false;
         return;
       }
       document.body.classList.add('ee-mission-clean');
+      if (!labelTick) {
+        labelTick = true;
+        var ln = 0;
+        var lt = setInterval(function () {
+          ln++;
+          if (window.eeLabelNav) window.eeLabelNav();
+          if (document.querySelector('.ee-nav-legend,.ee-nav-label') || ln >= 8) clearInterval(lt);
+        }, 300);
+      }
       ['ee-lessons', 'ee-coverage', 'ee-g5-prep', 'ee-prep-groups',
        'ee-chosen-note', 'ee-mission-home'].forEach(function (id) {
         var el = document.getElementById(id);
