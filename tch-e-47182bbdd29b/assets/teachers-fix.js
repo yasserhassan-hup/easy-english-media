@@ -1345,8 +1345,11 @@
     navPending = '';
     if (target.s && target.s !== 'home') window.__eeChosen = target.s;
     if (target.s === 'home') window.__eeChosen = '';
-    if ((location.hash || '') !== route) location.hash = route;
-    else window.dispatchEvent(new HashChangeEvent('hashchange'));
+    if ((location.hash || '') !== route) {
+      try { history.pushState(null, '', route || location.pathname + location.search); }
+      catch (e) { location.hash = route; }
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } else window.dispatchEvent(new HashChangeEvent('hashchange'));
     if (target.s === 'home') {
       if (window.eeGotoMission) window.eeGotoMission();
       else if (window.eeCleanMission) window.eeCleanMission();
@@ -1579,7 +1582,8 @@
     '.ee-rating-hidden{display:none !important}';
   document.head.appendChild(css);
   var OURS = '#ee-lessons,#ee-coverage,#ee-g5-prep,#ee-store-links,' +
-    '#ee-nav-tools,#ee-prep-groups,#ee-chosen-note,#ee-mission-home,.ee-search-ov';
+    '#ee-nav-tools,#ee-prep-groups,#ee-chosen-note,#ee-mission-home,.ee-search-ov,' +
+    '.ee-nav-legend';
   var MISSION_RE = /رسالة المنصة|platform mission|our mission/i;
 
   var HOME_RE = /أهلاً بك|welcome|easy english|منصة المعلمين|رسالة المنصة/i;
