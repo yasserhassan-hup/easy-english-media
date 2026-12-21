@@ -485,10 +485,13 @@ const go=async()=>{
     let files;
     try{files=JSON.parse(new TextDecoder().decode(await dec(key,m.slice(16))))}catch(e){err.textContent='الكود غير صحيح · Wrong code';document.getElementById('c').value='';btn.disabled=false;return}
     err.textContent='… 0%';let done=0;
-    const one=async f=>{let last;for(let a=0;a<4;a++){try{return {f,d:await dec(key,await get('p/'+f.id+'.bin'+(a?'?r='+a+Date.now():'')))}}catch(e){last=e;await new Promise(r=>setTimeout(r,300*(a+1)))}}throw last};
+    const one=async f=>{let last;for(let a=0;a<6;a++){try{return {f,d:await dec(key,await get('p/'+f.id+'.bin'+(a?'?r='+a+Date.now():'')))}}catch(e){last=e;await new Promise(r=>setTimeout(r,Math.min(2000,250*Math.pow(2,a))))}}throw last};
     const data=[];let idx=0;
-    const worker=async()=>{while(idx<files.length){const f=files[idx++];const r=await one(f);data.push(r);err.textContent='… '+Math.round(100*(++done)/files.length)+'%'}};
-    await Promise.all(Array.from({length:Math.min(5,files.length)},()=>worker()));
+    const worker=async(list,failed)=>{while(idx<list.length){const f=list[idx++];try{data.push(await one(f));err.textContent='… '+Math.round(100*(++done)/files.length)+'%'}catch(e){failed.push(f)}}};
+    let failed=[];
+    await Promise.all(Array.from({length:Math.min(5,files.length)},()=>worker(files,failed)));
+    if(failed.length){const again=failed;failed=[];idx=0;await Promise.all(Array.from({length:Math.min(5,again.length)},()=>worker(again,failed)));}
+    if(failed.length)throw new Error('chunk load failed: '+failed.map(f=>f.id).join(','));
     const urls={};
     for(const {f,d} of data){if(f.type==='blob')urls[f.name]=URL.createObjectURL(new Blob([d],{type:f.mime}))}
     let js='';
