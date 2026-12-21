@@ -1,4 +1,4 @@
-/* Easy English teachers platform companion v74: remove the five-star 'rate the platform' icon/widget from every page (mission and all sections, incl. redraws); behaviour otherwise as v73 — entry+welcome one page, cleaned mission with seven small circles is home, Home returns there, Activity Store/Today Board buttons in in-section toolbar, no icons page, exam bank locked untouched. DOM observation only, no code entry. */
+/* Easy English teachers platform companion v75: the public login card and the in-app welcome band now greet every teacher generically (no personal name); behaviour otherwise as v74 — five-star widget removed, entry+welcome one page, cleaned mission with seven small circles is home, Home returns there, in-section toolbar, no icons page, exam bank locked untouched. DOM observation only, no code entry. */
 (function () {
   'use strict';
   var LABELS = ['Guides', 'Noor', 'Preparation', 'Records', 'Record Files', 'Writing', 'Students'];
@@ -244,7 +244,7 @@
           ];
           var q=QUOTES[new Date().getDate()%QUOTES.length];
           var g=document.createElement('div');
-          g.innerHTML='<p class="ee-greet">🍎 أهلاً بك أستاذ ياسر · Welcome, Mr. Yasser</p>'
+          g.innerHTML='<p class="ee-greet">🍎 أهلاً بك في منصة المعلم · Welcome to the Teacher Platform</p>'
             +'<p class="ee-quote"></p><div class="ee-tools-row" aria-hidden="true">🖍️ 📓 ✏️ ⏰ 📚</div>';
           g.querySelector('.ee-quote').textContent=q[0];
           var sm=document.createElement('small');sm.textContent=q[1];g.querySelector('.ee-quote').appendChild(sm);
@@ -455,8 +455,8 @@
       'border:5px solid #8a5a2b;border-radius:22px;padding:18px 20px;margin:0 0 18px;' +
       'color:#fff;text-align:center;box-shadow:0 12px 28px rgba(18,53,91,.28)';
     box.innerHTML = '<div style="font-size:34px" aria-hidden="true">🍎</div>' +
-      '<p style="margin:4px 0 2px;font-size:clamp(22px,4vw,30px);font-weight:900;color:#fff">أهلاً بك، أستاذ ياسر</p>' +
-      '<p dir="ltr" style="margin:0 0 8px;color:#ffe9a8;font-weight:700">Welcome, Mr. Yasser · Easy English Teachers Platform</p>' +
+      '<p style="margin:4px 0 2px;font-size:clamp(22px,4vw,30px);font-weight:900;color:#fff">أهلاً بك في منصة المعلم</p>' +
+      '<p dir="ltr" style="margin:0 0 8px;color:#ffe9a8;font-weight:700">Welcome to the Teacher Platform · Easy English</p>' +
       '<p style="margin:0;font-size:15px;line-height:1.9;color:#fff">' +
       QUOTES[new Date().getDate() % 3] + '</p>';
     title.parentNode.insertBefore(box, title);
