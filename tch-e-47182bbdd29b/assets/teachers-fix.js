@@ -130,6 +130,27 @@
     learnRoute();
     return SEED_ROUTES[String(n)] || '';
   };
+  function missionCircles() {
+    var rows = document.querySelectorAll('main div,main nav,main section');
+    for (var i = 0; i < rows.length; i++) {
+      var p = rows[i];
+      if (p.children.length !== 7) continue;
+      var members = [], ok = true;
+      for (var j = 0; j < 7; j++) {
+        var el = p.children[j];
+        if (!(el.tagName === 'A' || el.tagName === 'BUTTON')) { ok = false; break; }
+        var t = (el.textContent || '').trim();
+        if (!/^[1-7]$/.test(t)) { ok = false; break; }
+        members.push({ el: el, n: t });
+      }
+      if (!ok) continue;
+      if (members.map(function (m) { return m.n; }).join('') !== '1234567') continue;
+      var r = p.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0)) continue;
+      return members;
+    }
+    return [];
+  }
   function circleRoom(set) {
     if (!set || set.length < 2) return 'inline';
     var xs = set.map(function (m) {
@@ -140,11 +161,12 @@
       var g = xs[i] - xs[i - 1];
       if (g > 0 && g < min) min = g;
     }
-    return min >= 46 ? 'inline' : 'legend';
+    return min >= 90 ? 'inline' : 'legend';
   }
   function labelNav() {
 
     var set = realNavSet();
+    if (!set.length) set = missionCircles();
     var plan = circleRoom(set);
     var inSet = {};
     set.forEach(function (m) { inSet[m.n] = 1; });
