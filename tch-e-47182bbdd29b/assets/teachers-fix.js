@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v68: nav review (guided back/forward keeps stack; unknown pages get no home cards/identity); v67: entry+welcome one page, mission with its seven small circles IS home; v66: icons page cancelled; v65: revert of v64; v61: icon paths reviewed; v60: visible-only home/search; v59: back never jumps home unless truly previous; v58: back/forward one step; v57: tiles by verified route; v56: protected
+/* Easy English teachers platform — companion fixes v69: ONE mission only — injected mission card without circles removed, original mission with its seven small circles is home, fresh nav stack; v68: nav review (guided back/forward keeps stack; unknown pages get no home cards/identity); v67: entry+welcome one page, mission with its seven small circles IS home; v66: icons page cancelled; v65: revert of v64; v61: icon paths reviewed; v60: visible-only home/search; v59: back never jumps home unless truly previous; v58: back/forward one step; v57: tiles by verified route; v56: protected
    Grade 5-8 preparation files (both terms) published in Preparation
    Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
@@ -569,54 +569,18 @@
       QUOTES[new Date().getDate() % 3] + '</p>';
     title.parentNode.insertBefore(box, title);
   }
-  var SECTION_RE = /record files|ملفات رصد|noor|منصة نور|preparation|مكتبة التحاضير|التحاضير|records|رصد الدرجات|writing|أنواع الكتابة|students|منصة الطالب|guides|أدلة المعلم|teacher library|مكتبة المعلم|sources and tools|المصادر والأدوات|listening|الاستماع|planner|مخطط الوحدة|exam|بنك الامتحانات/i;
-  function visible(el) {
-    if (!el || !el.getClientRects || !el.getClientRects().length) return false;
-    for (var n = el; n && n !== document.body; n = n.parentElement) {
-      var cs = null;
-      try { cs = getComputedStyle(n); } catch (e) {}
-      if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
-    }
-    return true;
-  }
-  var HOME_RE = /أهلاً بك|welcome, mr|easy english|منصة المعلمين|رسالة المنصة/i;
-  function onHome(main) {
-    var heads = main.querySelectorAll('h1,h2');
-    for (var i = 0; i < heads.length; i++) {
-      if (heads[i].closest('#ee-mission-home,#ee-store-links,#ee-lessons,#ee-coverage,#ee-g5-prep,#ee-prep-groups,#ee-nav-tools,.ee-search-ov')) continue;
-      if (!visible(heads[i])) continue;
-      if (SECTION_RE.test(heads[i].textContent || '')) return false;
-      /* v68: unknown visible h1 = real page, not home */
-      if (heads[i].tagName === 'H1' && (heads[i].textContent || '').trim() &&
-          !HOME_RE.test(heads[i].textContent || '')) return false;
-    }
-    return true;
-  }
+  /* v69: the platform's own mission (with its seven small circles)
+     IS home. The v67 injected mission card had no circles and sat
+     back-to-back with the original, so it is gone: no second
+     mission in the sequence or the nav stack. Store/today, search
+     and back/home/forward keep working below the original. */
   var entered = false;
   function missionHome() {
     gateWelcome();
     if (document.getElementById('gate')) return;
     if (!document.body.classList.contains('ee-inside')) return;
-    var main = document.querySelector('main');
-    if (!main) return;
-    var card = document.getElementById('ee-mission-home');
-    if (!onHome(main)) { if (card) card.remove(); return; }
-    if (!card) {
-      card = document.createElement('section');
-      card.id = 'ee-mission-home';
-      card.setAttribute('dir', 'rtl');
-      card.setAttribute('aria-label', 'رسالة المنصة · الصفحة الرئيسية');
-      card.style.cssText = 'background:#fff;border:1px solid #e3ebef;border-top:8px solid #f2b705;' +
-        'border-radius:28px;padding:clamp(22px,4vw,38px);margin:12px 0 16px;text-align:center;' +
-        'box-shadow:0 18px 42px rgba(18,53,91,.16)';
-      card.innerHTML = '<div style="font-size:44px" aria-hidden="true">🎯</div>' +
-        '<h1 style="color:#12355b !important;margin:6px 0 4px;font-size:clamp(28px,5vw,40px)">رسالة المنصة</h1>' +
-        '<p style="color:#0e7c86;font-weight:800;margin:0 0 14px" dir="ltr">Our Mission · Home</p>' +
-        '<p style="color:#16324a;font-size:18px;line-height:2;margin:0 auto 10px;max-width:620px">أن نجعل تعليم اللغة الإنجليزية أوضح وأمتع وأقرب إلى الطالب، وأن نضع بين يدي المعلم كل ما يحتاجه في مكان واحد: الأدلة، والتحضير، والرصد، والكتابة، والدروس التفاعلية.</p>' +
-        '<p style="color:#55707f;font-size:15px;line-height:1.8;margin:0 auto 6px;max-width:620px" dir="ltr">Making English teaching clearer and more joyful, with everything the teacher needs in one place.</p>' +
-        '<p style="color:#12355b;font-weight:800;font-size:15px;margin:0">اضغط الرقم الدائري الأصلي لفتح قسمك · 1 Guides إلى 7 Students</p>';
-    }
-    if (card.parentNode !== main) main.insertBefore(card, main.firstChild);
+    var stale = document.getElementById('ee-mission-home');
+    if (stale) stale.remove();
     if (!entered) { entered = true; window.scrollTo({ top: 0 }); }
   }
   var tick = false;
@@ -1358,7 +1322,7 @@
   /* v62: the visited stack survives a reload/re-entry in the same
      tab session, so back does not suddenly go dead mid-journey */
   try {
-    var savedNav = JSON.parse(sessionStorage.getItem('ee:nav68') || 'null');
+    var savedNav = JSON.parse(sessionStorage.getItem('ee:nav69') || 'null');
     if (savedNav && Array.isArray(savedNav.s) && savedNav.s.length &&
         savedNav.s.every(function (e) { return e && e.k; })) {
       navStack = savedNav.s.slice(-60);
@@ -1371,7 +1335,7 @@
     '6': '6 · Writing · الكتابة', '7': '7 · Students · الطلاب' };
   function navSave() {
     try {
-      sessionStorage.setItem('ee:nav68',
+      sessionStorage.setItem('ee:nav69',
         JSON.stringify({ s: navStack, i: navIdx }));
     } catch (e) {}
   }
