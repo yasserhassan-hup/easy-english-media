@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v64: no-route tile guidance; v61: icon paths reviewed, visible-only section guard; v60: visible-only home/search; v59: back never jumps home unless home was truly the previous page; v58: back/forward enabled and one step at a time; v57: sections-page tiles navigate by each section's verified real route; v56: protected
+/* Easy English teachers platform — companion fixes v65: revert of v64, restoring v63 behaviour; v61: icon paths reviewed, visible-only section guard; v60: visible-only home/search; v59: back never jumps home unless home was truly the previous page; v58: back/forward enabled and one step at a time; v57: sections-page tiles navigate by each section's verified real route; v56: protected
    Grade 5-8 preparation files (both terms) published in Preparation
    Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
@@ -626,25 +626,8 @@
           else window.dispatchEvent(new HashChangeEvent('hashchange'));
           window.scrollTo({top:0});
         }else{
-          /* v64: no-route tile stays here with guidance, never reveals home */
-          var meta=G.filter(function(x){return x[0]===g;})[0]||[];
-          var old=document.getElementById('ee-tile-guide');if(old)old.remove();
-          var note=document.createElement('div');note.id='ee-tile-guide';
-          note.setAttribute('role','status');
-          note.style.cssText='background:#12355b;color:#fff;border:3px solid #f2b705;border-radius:20px;padding:18px 20px;margin:0 0 18px;font-weight:800;font-size:17px;line-height:1.9;box-shadow:0 14px 34px rgba(18,53,91,.35);text-align:center';
-          note.innerHTML='قسم <b dir="ltr">'+g+' \u00b7 '+(meta[2]||'')+'</b> \u00b7 '+(meta[3]||'')+
-            ' يفتح بالرقم الدائري الأصلي <b dir="ltr">'+g+'</b> نفسه، وهو المميز عندك. '+
-            'اضغط الزر التالي لإظهاره محدداً بالذهبي، ثم اضغطه أنت لفتح القسم في مكانه الطبيعي.'+
-            '<div style="margin-top:12px"><button type="button" data-ee-show-circle style="background:#f2b705;color:#12355b;border:0;border-radius:999px;padding:13px 26px;font-weight:900;font-size:16px;cursor:pointer;min-height:50px">أظهر لي الرقم الدائري الأصلي '+g+'</button></div>';
-          var grid=o.querySelector('[data-ee-group]').parentNode;
-          grid.parentNode.insertBefore(note,grid);
-          note.scrollIntoView({behavior:'smooth',block:'center'});
-          var btn=note.querySelector('[data-ee-show-circle]');
-          btn.onclick=function(){
-            try{sessionStorage.setItem('ee:guide',g);}catch(e){}
-            done();
-          };
-          btn.focus();
+          try{sessionStorage.setItem('ee:guide',g);}catch(e){}
+          done();
         }
       };
     });
@@ -1742,7 +1725,7 @@
         d.style.outline = '4px solid #f2b705';
         d.style.outlineOffset = '3px';
         if (d.scrollIntoView) d.scrollIntoView({ block: 'nearest' });
-        /* v64: outline stays until the teacher presses a circle */
+        setTimeout(function () { d.style.outline = ''; d.style.outlineOffset = ''; }, 25000);
       }
       /* v56 fallback, once only: no verified route for this section
          yet. Say so plainly and point at the original circle; that
@@ -1751,21 +1734,15 @@
       var note = document.createElement('div');
       note.id = 'ee-guide-note'; note.setAttribute('role', 'status');
       note.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:10005;background:#12355b;color:#fff;border:2px solid #f2b705;border-radius:16px;padding:14px 18px;font-weight:800;font-size:16px;box-shadow:0 14px 34px rgba(18,53,91,.4);max-width:min(92vw,560px);text-align:center;direction:rtl';
-      var guideNames = { '1': '1 \u00b7 Guides', '2': '2 \u00b7 Noor',
-        '3': '3 \u00b7 Preparation \u00b7 التحضير', '4': '4 \u00b7 Records',
-        '5': '5 \u00b7 Record Files', '6': '6 \u00b7 Writing',
-        '7': '7 \u00b7 Students' };
-      note.innerHTML = 'اضغط الرقم الدائري الأصلي المحدد بالذهبي <b dir="ltr">' +
-        (guideNames[guide] || guide) +
+      note.innerHTML = 'اضغط الرقم الدائري الأصلي <b dir="ltr">' + guide +
         '</b> لفتح القسم في مكانه الطبيعي ' +
         '<button type="button" style="margin-inline-start:10px;background:#f2b705;border:0;border-radius:999px;padding:6px 16px;font-weight:900;cursor:pointer">حاضر</button>';
       note.querySelector('button').onclick = function () { note.remove(); };
       document.body.appendChild(note);
-      /* v64: guidance stays until a circle press or dismiss */
+      setTimeout(function () { if (note.parentNode) note.remove(); }, 25000);
       document.addEventListener('click', function h(e) {
         if (e.target.closest && e.target.closest('[data-ee-nav-real]')) {
           note.remove(); document.removeEventListener('click', h);
-          if (d) { d.style.outline = ''; d.style.outlineOffset = ''; }
         }
       }, true);
     }
