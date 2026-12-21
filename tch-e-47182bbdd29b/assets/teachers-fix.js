@@ -1356,7 +1356,8 @@
 
     setTimeout(function () {
       var now = pageIdentity();
-      if (now && before && now.k === before.k && target.k !== before.k) {
+      var hashOk = route && (location.hash || '') === route;
+      if (now && before && now.k === before.k && target.k !== before.k && !hashOk) {
         navIdx = prevIdx; navGoingUntil = 0; navTargetKey = '';
         navButtons();
         if (target.s && target.s !== 'home') navNote(target.s);
