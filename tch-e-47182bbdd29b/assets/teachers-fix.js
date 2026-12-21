@@ -194,15 +194,6 @@
         el.addEventListener('click', function () { markActive(t); });
       }
     });
-    if (set.length) {
-      var rowEl = set[0].el.parentElement;
-      for (var anc = rowEl; anc && anc !== document.body; anc = anc.parentElement) {
-        if (anc.dataset && anc.dataset.eeClean === '1') {
-          anc.removeAttribute('data-ee-clean');
-          anc.style.removeProperty('display');
-        }
-      }
-    }
     var legend = document.querySelector('.ee-nav-legend');
     if (plan === 'legend' && set.length === 7) {
       var row = set[0].el.parentElement;
@@ -220,8 +211,6 @@
       }
     } else if (legend) { legend.remove(); }
   }
-
-  window.eeLabelNav = labelNav;
 
   var checked = {};
   try { checked = JSON.parse(localStorage.getItem('ee:pdfcheck') || '{}'); } catch (e) {}
@@ -1589,8 +1578,7 @@
     '.ee-rating-hidden{display:none !important}';
   document.head.appendChild(css);
   var OURS = '#ee-lessons,#ee-coverage,#ee-g5-prep,#ee-store-links,' +
-    '#ee-nav-tools,#ee-prep-groups,#ee-chosen-note,#ee-mission-home,.ee-search-ov,' +
-    '.ee-nav-legend,[data-ee-nav-real]';
+    '#ee-nav-tools,#ee-prep-groups,#ee-chosen-note,#ee-mission-home,.ee-search-ov';
   var MISSION_RE = /رسالة المنصة|platform mission|our mission/i;
 
   var HOME_RE = /أهلاً بك|welcome|easy english|منصة المعلمين|رسالة المنصة/i;
@@ -1692,7 +1680,7 @@
       el.style.removeProperty('display');
     });
   }
-  var applying = false, labelTick = false;
+  var applying = false;
   function clean() {
     if (applying) return;
     applying = true;
@@ -1707,19 +1695,9 @@
           document.body.classList.remove('ee-mission-clean');
           restore();
         }
-        labelTick = false;
         return;
       }
       document.body.classList.add('ee-mission-clean');
-      if (!labelTick) {
-        labelTick = true;
-        var ln = 0;
-        var lt = setInterval(function () {
-          ln++;
-          if (window.eeLabelNav) window.eeLabelNav();
-          if (document.querySelector('.ee-nav-legend,.ee-nav-label') || ln >= 8) clearInterval(lt);
-        }, 300);
-      }
       ['ee-lessons', 'ee-coverage', 'ee-g5-prep', 'ee-prep-groups',
        'ee-chosen-note', 'ee-mission-home'].forEach(function (id) {
         var el = document.getElementById(id);
