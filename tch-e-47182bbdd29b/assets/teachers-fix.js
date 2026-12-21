@@ -1,4 +1,4 @@
-/* Easy English teachers platform — companion fixes v70: CLEAN mission page — mission + seven small circles only, injected lessons/prep/store/search/nav cards hidden on that page alone, sections keep their nav; v69: ONE mission only — injected mission card without circles removed, original mission with its seven small circles is home, fresh nav stack; v68: nav review (guided back/forward keeps stack; unknown pages get no home cards/identity); v67: entry+welcome one page, mission with its seven small circles IS home; v66: icons page cancelled; v65: revert of v64; v61: icon paths reviewed; v60: visible-only home/search; v59: back never jumps home unless truly previous; v58: back/forward one step; v57: tiles by verified route; v56: protected
+/* Easy English teachers platform — companion fixes v71: Home always returns to the CLEANED mission — clean detection mirrors decorate()/pageIdentity() with no hash gate, re-clean scheduled after every Home/back-to-home and on a slow tick so a late re-render cannot revive the old page, home identity normalised in the nav stack; v70: CLEAN mission page — mission + seven small circles only, injected lessons/prep/store/search/nav cards hidden on that page alone, sections keep their nav; v69: ONE mission only — injected mission card without circles removed, original mission with its seven small circles is home, fresh nav stack; v68: nav review (guided back/forward keeps stack; unknown pages get no home cards/identity); v67: entry+welcome one page, mission with its seven small circles IS home; v66: icons page cancelled; v65: revert of v64; v61: icon paths reviewed; v60: visible-only home/search; v59: back never jumps home unless truly previous; v58: back/forward one step; v57: tiles by verified route; v56: protected
    Grade 5-8 preparation files (both terms) published in Preparation
    Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
    Loaded from index.html after approval. Works from outside the encrypted
@@ -1326,7 +1326,10 @@
         if (other) trustedHash = '';
       }
     }
-    var key = trustedHash + '|' + (sec || ('page:' + title));
+    /* v71: home is one page — the cleaned mission. A leftover
+       hash must not record the old page as a second home. */
+    var key = sec === 'home' ? '|home' :
+      trustedHash + '|' + (sec || ('page:' + title));
     return { k: key, h: trustedHash, s: sec, t: title };
   }
   var navStack = [], navIdx = -1, navTimer = null, navPending = '';
@@ -1339,7 +1342,9 @@
     var savedNav = JSON.parse(sessionStorage.getItem('ee:nav69') || 'null');
     if (savedNav && Array.isArray(savedNav.s) && savedNav.s.length &&
         savedNav.s.every(function (e) { return e && e.k; })) {
-      navStack = savedNav.s.slice(-60);
+      navStack = savedNav.s.slice(-60).map(function (e) {
+        return e.s === 'home' ? { k: '|home', h: '', s: 'home', t: e.t } : e;
+      });
       navIdx = Math.min(Math.max(savedNav.i | 0, 0), navStack.length - 1);
     }
   } catch (e) {}
@@ -1465,6 +1470,7 @@
       window.__eeChosen = '';
       if (location.hash) location.hash = '';
       else window.dispatchEvent(new HashChangeEvent('hashchange'));
+      if (window.eeCleanMission) window.eeCleanMission();
       navButtons(); return;
     }
     if (next < 0 || next >= navStack.length) { navButtons(); return; }
@@ -1498,6 +1504,7 @@
     if (target.s === 'home') window.__eeChosen = '';
     if ((location.hash || '') !== route) location.hash = route;
     else window.dispatchEvent(new HashChangeEvent('hashchange'));
+    if (target.s === 'home' && window.eeCleanMission) window.eeCleanMission();
     navButtons();
     [60, 350, 800].forEach(function (ms) { setTimeout(run, ms); });
     /* if the page truly did not move, restore the index and guide
@@ -1630,6 +1637,7 @@
         if (stale) stale.remove(); navPendingGo = null; navGuidedIdx = -1;
         var id = pageIdentity();
         if (id && id.s === 'home') {
+          if (window.eeCleanMission) window.eeCleanMission();
           window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
           return;
         }
@@ -1639,6 +1647,7 @@
         window.__eeChosen = '';
         if (location.hash) location.hash = '';
         else window.dispatchEvent(new HashChangeEvent('hashchange'));
+        if (window.eeCleanMission) window.eeCleanMission();
         [60, 350, 800].forEach(function (ms) { setTimeout(run, ms); });
       };
       bar.querySelector('[data-ee-tool="search"]').onclick = function () {
@@ -1688,7 +1697,9 @@
     if (!main) return;
     /* v70: clean mission page — no nav/search toolbar, no store
        card there; inside sections both keep working as in v69 */
-    if (document.body.classList.contains('ee-mission-clean')) {
+    var pid = pageIdentity();
+    if (document.body.classList.contains('ee-mission-clean') ||
+        (pid && pid.s === 'home')) {
       var oldBar = document.getElementById('ee-nav-tools');
       if (oldBar) oldBar.remove();
       var oldCard = document.getElementById('ee-store-links');
@@ -1773,8 +1784,10 @@
   var OURS = '#ee-lessons,#ee-coverage,#ee-g5-prep,#ee-store-links,' +
     '#ee-nav-tools,#ee-prep-groups,#ee-chosen-note,#ee-mission-home,.ee-search-ov';
   var MISSION_RE = /رسالة المنصة|platform mission|our mission/i;
-  var HOME_RE = /أهلاً بك|welcome, mr|منصة المعلمين|رسالة المنصة/i;
-  var SECTION_RE = /guides|أدلة|teacher library|مكتبة المعلم|noor|منصة نور|preparation|مكتبة التحاضير|records|رصد الدرجات|record files|ملفات رصد|writing|أنواع الكتابة|students|منصة الطالب|listening|الاستماع|planner|مخطط الوحدة|exam|بنك الاختبارات|بنك الامتحانات/i;
+  /* v71: same home/section signals decorate()/pageIdentity() use;
+     v70's narrower regex + '#home' hash gate missed the real page. */
+  var HOME_RE = /أهلاً بك|welcome|easy english|منصة المعلمين|رسالة المنصة/i;
+  var SECTION_RE = /guides|أدلة|library|مكتبة|sources|مصادر|noor|نور|preparation|تحضير|records|رصد|writing|كتابة|students|طالب|listening|استماع|planner|مخطط|exam|بنك/i;
   function visible(el) {
     if (!el || !el.getClientRects || !el.getClientRects().length) return false;
     for (var n = el; n && n !== document.body; n = n.parentElement) {
@@ -1786,19 +1799,29 @@
   }
   function norm(x) { return (x || '').replace(/\s+/g, ' ').trim(); }
   function missionHeading(main) {
-    var hash = location.hash || '';
-    if (hash && hash !== '#' && hash !== '#home') return null;
-    var heads = main.querySelectorAll('h1,h2,h3'), mission = null, home = null;
-    for (var i = 0; i < heads.length; i++) {
-      var h = heads[i];
-      if (h.closest(OURS) || !visible(h)) continue;
-      var t = norm(h.textContent);
-      if (!t) continue;
-      if (h.tagName === 'H1' && SECTION_RE.test(t)) return null;
-      if (!mission && MISSION_RE.test(t)) mission = h;
-      if (!home && HOME_RE.test(t)) home = h;
+    /* v71: no hash gate — the app routes by SPA hash (Guides is
+       '#/tbooks'), so home is not '#home'. The first visible h1
+       decides, exactly as decorate()/pageIdentity() read it:
+       section h1 = not home, home h1 = mission/home page. */
+    var h1s = main.querySelectorAll('h1');
+    for (var i = 0; i < h1s.length; i++) {
+      var h1 = h1s[i];
+      if (h1.closest(OURS) || !visible(h1)) continue;
+      var t1 = norm(h1.textContent);
+      if (!t1) continue;
+      if (SECTION_RE.test(t1) && !MISSION_RE.test(t1)) return null;
+      if (HOME_RE.test(t1)) return h1;
+      break;
     }
-    return mission || home;
+    var band = main.querySelector('.ee-welcome');
+    if (band && visible(band)) return band;
+    var heads = main.querySelectorAll('h2,h3');
+    for (var j = 0; j < heads.length; j++) {
+      var h = heads[j];
+      if (h.closest(OURS) || !visible(h)) continue;
+      if (MISSION_RE.test(norm(h.textContent))) return h;
+    }
+    return null;
   }
   function hide(el) {
     if (!el || el.dataset.eeClean === '1') return;
@@ -1851,6 +1874,9 @@
           if (sib === node) return;
           if (sib.contains(head)) return;
           if (sib.querySelector && sib.querySelector('[data-ee-nav-real]')) return;
+          /* v71: never hide the mission block itself when it sits
+             beside the home heading band */
+          if (!sib.matches(OURS) && MISSION_RE.test(norm(sib.textContent))) return;
           hide(sib);
         });
         node = parent;
@@ -1863,11 +1889,19 @@
     requestAnimationFrame(function () { tick = false; clean(); });
   }).observe(document.body, { childList: true, subtree: true,
     attributes: true, attributeFilter: ['class'] });
+  /* v71: Home returned to the old uncleaned page (late re-render
+     after the last scheduled clean). Re-clean long + slow tick. */
+  window.eeCleanMission = function () {
+    [0, 150, 450, 900, 1600, 2600].forEach(function (ms) {
+      setTimeout(clean, ms);
+    });
+  };
   document.addEventListener('click', function () {
-    [0, 150, 450, 900].forEach(function (ms) { setTimeout(clean, ms); });
+    window.eeCleanMission();
   }, true);
   window.addEventListener('hashchange', function () {
-    setTimeout(clean, 60); setTimeout(clean, 350);
+    window.eeCleanMission();
   });
+  setInterval(clean, 800);
   clean();
 })();
