@@ -1,16 +1,9 @@
-/* Easy English teachers platform — companion fixes v71: Home always returns to the CLEANED mission — clean detection mirrors decorate()/pageIdentity() with no hash gate, re-clean scheduled after every Home/back-to-home and on a slow tick so a late re-render cannot revive the old page, home identity normalised in the nav stack; v70: CLEAN mission page — mission + seven small circles only, injected lessons/prep/store/search/nav cards hidden on that page alone, sections keep their nav; v69: ONE mission only — injected mission card without circles removed, original mission with its seven small circles is home, fresh nav stack; v68: nav review (guided back/forward keeps stack; unknown pages get no home cards/identity); v67: entry+welcome one page, mission with its seven small circles IS home; v66: icons page cancelled; v65: revert of v64; v61: icon paths reviewed; v60: visible-only home/search; v59: back never jumps home unless truly previous; v58: back/forward one step; v57: tiles by verified route; v56: protected
-   Grade 5-8 preparation files (both terms) published in Preparation
-   Grades 5-8; v55 — restored original icons and small circular numbers, fast entry, Activity Store/Today card + back/forward/search in-flow, no added fixed bars — unified icon system — teacher desk interior
-   Loaded from index.html after approval. Works from outside the encrypted
-   bundle: DOM observation only, no code entry, no exam-bank access. */
+/* Easy English teachers platform companion v72: entry size/speed lightening only (dead code + comments removed, gate logos deduplicated in index); behaviour as v71 — entry+welcome one page, cleaned mission with seven small circles is home, Home returns there, no icons page, exam bank locked untouched. DOM observation only, no code entry. */
 (function () {
   'use strict';
   var LABELS = ['Guides', 'Noor', 'Preparation', 'Records', 'Record Files', 'Writing', 'Students'];
-  var DRAWER_ICONS = ['📘','🌙','✎','☰','🗂️','✒️','🎓'];
-  var DRAWER_COLORS = ['#12355b','#0e7c86','#e07b1f','#7b4fa6','#2e9e5b','#2696dc','#c9930a'];
   var COMING = 'قيد الإعداد · بداية الفصل الثاني';
 
-  /* 1) Contrast: dark navy headings instead of low-contrast gold on light */
   var css = document.createElement('style');
   css.textContent =
     'h1,h2,h3{color:#12355b !important}' +
@@ -18,7 +11,7 @@
     '.ee-badge{display:inline-block;background:#f2b705;color:#12355b;font-size:11px;' +
     'font-weight:700;border-radius:20px;padding:1px 8px;margin-inline-start:6px}' +
     '.ee-nav-label{display:block;font-size:10px;line-height:1.2;font-weight:700;letter-spacing:.02em}' +
-    /* v5 teacher-desk interior: only after the gate is gone */
+
     'body.ee-inside{background:linear-gradient(180deg,#fdf6e7 0,#f4f8fa 340px,#eef5f6 100%) !important;color:#16324a}' +
     'body.ee-inside main{max-width:1180px;margin-inline:auto;padding-inline:clamp(12px,3vw,28px)}' +
     'body.ee-inside h1{font-size:clamp(26px,4vw,40px);line-height:1.2}' +
@@ -48,7 +41,6 @@
     '@media print{body.ee-inside{background:#fff !important}body.ee-inside .card,body.ee-inside table{box-shadow:none}}';
   document.head.appendChild(css);
 
-  /* 2) New horizontal logo on the gate (old circular logo.png) */
   function fixLogo() {
     var img = document.querySelector('#gate img[src$="logo.png"]');
     if (img && !img.dataset.ee) {
@@ -59,12 +51,6 @@
     }
   }
 
-  /* 3) Label numbered bottom-nav buttons 1..7 (mapping to verify inside) */
-  /* v38 natural-path nav: ONLY a sibling set 1..7 in order, visible,
-     inside a fixed/sticky bar at the bottom of the viewport, counts as
-     the original navigation. Evaluation/rating buttons live in page
-     flow (not a fixed bottom bar) and are never labelled or clicked.
-     If no such set exists, nothing is guessed. */
   function realNavSet() {
     var els = document.querySelectorAll('button,a,[role="button"],div,span,li');
     var byParent = new Map();
@@ -72,7 +58,7 @@
       if (el.closest && el.closest('#ee-hub,.ee-search-ov,#ee-prep-groups,#ee-lessons,#ee-coverage')) return;
       var t = (el.dataset && el.dataset.eeNum) || (el.textContent || '').trim();
       if (!/^[1-7]$/.test(t)) return;
-      /* leaf-ish: no element children except our own icon/label spans */
+
       var kids = [].filter.call(el.children, function (c) {
         return !c.classList.contains('ee-nav-icon') && !c.classList.contains('ee-nav-label');
       });
@@ -82,13 +68,7 @@
       if (!byParent.has(parent)) byParent.set(parent, []);
       byParent.get(parent).push({ el: el, n: t });
     });
-    /* v44: score EVERY candidate 1-7 set and keep the best, instead
-       of the first found. A decoy numbered set elsewhere on the page
-       (levels, ratings, cards) could win before, so our Noor label
-       sat on an element that opened Guides while the original
-       numbers themselves were correct. The original bar is the
-       fixed/sticky one near the bottom, in nav/footer, made of
-       real buttons/links. */
+
     var best = null, bestScore = -1;
     byParent.forEach(function (members, parent) {
       if (members.length !== 7) return;
@@ -100,8 +80,7 @@
         var ctxText = (ctx.textContent || '').replace(/\s+/g, ' ').trim();
         if (ctxText.length < 300 && /تقييم|evaluation|rating|قيّم|قيم المنصة/i.test(ctxText)) return;
       }
-      /* v46: a set we already labelled on the home page stays the
-         original set even when a section view hides it */
+
       var labelled = members.every(function (m) {
         return m.el.dataset.eeNavReal === '1' && m.el.dataset.eeNum === m.n;
       });
@@ -130,55 +109,10 @@
     });
     return best || [];
   }
-  /* v56 verified section routes. Root cause of "sections page opens
-     most tiles wrong": a numbered tile only closed the overlay and
-     outlined the original circle, revealing whatever page was
-     underneath. Now a tile navigates by the section's REAL route,
-     obtained only from verified sources, never guessed:
-       (a) the href of the original numbered element itself, when it
-           is a link;
-       (b) the hash observed after the teacher's OWN press on the
-           original circle (learned once, kept on his device);
-       (c) Guides '#/tbooks', verified from the teacher's own
-           screenshot inside Guides.
-     No synthetic click on any original control is ever made. */
+
   var SEED_ROUTES = { '1': '#/tbooks' };
-  function loadRoutes() {
-    var r;
-    try { r = JSON.parse(localStorage.getItem('ee:routes') || '{}') || {}; }
-    catch (e) { return {}; }
-    /* v59: purge poisoned learned routes. Before v59 a press on an
-       original circle learned whatever hash was in the address bar
-       afterwards — for a hashless section that was the PREVIOUS
-       page's route, so one route ended up assigned to several
-       sections and back/forward opened that previous page (often
-       home/Guides) instead of the section itself. One real route
-       belongs to one section: drop duplicates (Guides keeps its
-       verified seed), empty and home hashes. */
-    var seen = {}, clean = {}, dirty = false;
-    Object.keys(r).forEach(function (n) {
-      var h = r[n];
-      if (!/^[1-7]$/.test(n) || !h || h === '#' || h === '#home') { dirty = true; return; }
-      if (seen[h] && seen[h] !== n) {
-        dirty = true;
-        if (n === '1' && h === SEED_ROUTES['1']) { delete clean[seen[h]]; clean[n] = h; seen[h] = n; }
-        return;
-      }
-      seen[h] = n; clean[n] = h;
-    });
-    if (dirty) {
-      try { localStorage.setItem('ee:routes', JSON.stringify(clean)); } catch (e) {}
-    }
-    return clean;
-  }
   function learnRoute() {
-    /* v63 root fix: learned routes are abolished. A press followed
-       quickly by another press taught the first section the second
-       section's hash, so tiles/search/back opened a random wrong
-       section. Purge every learned route; only the documented
-       Guides seed below may ever be navigated to by us. Every
-       other section is opened by the teacher's own press on the
-       original circle, which he confirmed works. */
+
     try { localStorage.removeItem('ee:routes'); } catch (e) {}
   }
   window.eeLearnRoute = learnRoute;
@@ -187,10 +121,7 @@
     return SEED_ROUTES[String(n)] || '';
   };
   function labelNav() {
-    /* v52 restore: identify the platform's own numbered icons only.
-       Never add spans, classes or styling to them: the original small
-       circular numbers stay exactly as the platform renders them and
-       keep working with the teacher's own tap. */
+
     var set = realNavSet();
     document.querySelectorAll('[data-ee-nav-real]').forEach(function (el) {
       el.classList.remove('ee-drawer', 'ee-active');
@@ -200,29 +131,13 @@
       var el = m.el, t = m.n;
       el.dataset.eeNavReal = '1'; el.dataset.eeNum = t;
       el.setAttribute('aria-label', t + ' ' + (LABELS[+t - 1] || ''));
-      /* v56: route read from the original element's own link */
-      var href = el.getAttribute && el.getAttribute('href');
-      if (href && href.charAt(0) === '#' && href.length > 1) learnRoute(t, href);
       if (!el.dataset.ee) {
         el.dataset.ee = '1';
-        el.addEventListener('click', function () {
-          markActive(t);
-          /* v59: learn this section's real route from the teacher's
-             own press on the original circle ONLY if the hash
-             actually changed — an unchanged hash is the previous
-             page's route, and learning it poisoned back/forward */
-          var beforeHash = location.hash || '';
-          [120, 450, 1000].forEach(function (ms) {
-            setTimeout(function () {
-              if ((location.hash || '') !== beforeHash) learnRoute(t, location.hash);
-            }, ms);
-          });
-        });
+        el.addEventListener('click', function () { markActive(t); });
       }
     });
   }
 
-  /* 4) Broken internal PDF links -> dated in-preparation badge, no 404 */
   var checked = {};
   try { checked = JSON.parse(localStorage.getItem('ee:pdfcheck') || '{}'); } catch (e) {}
   function badgeBroken(a) {
@@ -234,8 +149,7 @@
   }
   var guardQueued = false;
   function guardLinks() {
-    /* v38 speed: PDF HEAD checks never compete with entry. They run
-       once, in idle time, a few at a time, and results are cached. */
+
     if (guardQueued || document.getElementById('gate')) return;
     var pending = [];
     document.querySelectorAll('a[href$=".pdf"]').forEach(function (a) {
@@ -258,14 +172,12 @@
           checked[x.href] = { v: r.ok ? 1 : 0, t: Date.now() };
           if (!r.ok) badgeBroken(x.a);
           try { localStorage.setItem('ee:pdfcheck', JSON.stringify(checked)); } catch (e) {}
-        }).catch(function () { /* offline: leave link as-is */ });
+        }).catch(function () {  });
       });
       if (pending.length) idle(step); else guardQueued = false;
     }, { timeout: 6000 });
   }
 
-  /* 5) Planner persistence: save table inputs/checkboxes locally by route.
-        Generic and additive; never touches grade-recording data. */
   function planner() {
     var head = document.querySelector('main h1, main h2, h1');
     var key = 'ee:planner:' + location.hash + ':' +
@@ -291,10 +203,6 @@
     });
   }
 
-  /* 6) v5 interior decoration: desk-drawer nav, welcome band, tool icons.
-        Activates only once the gate is removed; generic, guarded, additive. */
-  /* v9 unified icons: one distinct icon + colour per section/tool,
-     matching the drawers. Order matters: specific before generic. */
   var TOOL_ICONS = [
     [/noor|نور/i, '🌙', '#0e7c86'],
     [/record files|ملفات رصد|سجلات جاهزة/i, '🗂️', '#2e9e5b'],
@@ -318,8 +226,7 @@
     var h1 = null, h1s = document.querySelectorAll('main h1');
     for (var hi = 0; hi < h1s.length; hi++)
       if (!h1s[hi].closest('#ee-mission-home,#ee-store-links,#ee-nav-tools')) { h1 = h1s[hi]; break; }
-    /* v40 audit: the welcome band was re-created atop EVERY section
-       (Records, Students, ...). Only decorate a home-like heading. */
+
     var h1t = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
     var isSection = /guides|أدلة|library|مكتبة|sources|مصادر|noor|نور|preparation|تحضير|records|رصد|writing|كتابة|students|طالب|listening|استماع|planner|مخطط|exam|بنك/i.test(h1t);
     var isHomeHead = /أهلاً بك|welcome|easy english|منصة المعلمين|رسالة المنصة/i.test(h1t);
@@ -347,7 +254,7 @@
     }
     document.querySelectorAll('a.card, .tool, .tile, article a, main a').forEach(function (el) {
       if (el.dataset.eeIcon || el.dataset.eeNavReal==='1') return;
-      if (el.closest('[data-ee-icon]')) return; /* one icon per card, no nesting */
+      if (el.closest('[data-ee-icon]')) return;
       var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (!t || t.length > 90) return;
       for (var i = 0; i < TOOL_ICONS.length; i++) {
@@ -360,8 +267,6 @@
     });
   }
 
-
-  /* 7) v7: active drawer, in-platform search, back-to-top (inside only) */
   function markActive(n){try{sessionStorage.setItem('ee:drawer',n);}catch(e){}
     document.querySelectorAll('[data-ee-nav-real]').forEach(function(d){d.classList.toggle('ee-active',d.dataset.eeNum===String(n));});}
   var SECTIONS=[
@@ -384,12 +289,9 @@
       try{cs=getComputedStyle(n);}catch(e){}
       if(cs&&(cs.display==='none'||cs.visibility==='hidden'))return false;}
     return true;}
-  /* v39: never press a numbered element ourselves — simulations did
-     not match the real decrypted page and tiles landed elsewhere.
-     Guide the teacher to tap the original icon himself: that is the
-     only guaranteed natural path. */
+
   function clickDrawer(n){
-    /* v56: open directly by the section's verified real route */
+
     var route=window.eeRouteFor?window.eeRouteFor(n):'';
     if(route){window.__eeChosen=String(n);markActive(n);
       if(location.hash!==route)location.hash=route;
@@ -443,7 +345,7 @@
           if(x.act==='lessons'){var lc=document.getElementById('ee-lessons');if(lc){lc.style.removeProperty('display');lc.scrollIntoView({behavior:'smooth',block:'start'});}return;}
           if(x.n&&clickDrawer(x.n))return;
           if(x.el){x.el.scrollIntoView({behavior:'smooth',block:'center'});}
-          else if(x.n){/* drawer not on this page */}
+          else if(x.n){}
           else{var q2=norm(x.t.split('·')[0]);var cand=[].slice.call(document.querySelectorAll('main a,main button')).filter(function(el){return norm(el.textContent).indexOf(q2)>-1;})[0];
             if(cand){cand.scrollIntoView({behavior:'smooth',block:'center'});}}};
         box.appendChild(b);
@@ -469,12 +371,9 @@
   document.addEventListener('keydown',function(e){
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.getElementById('gate')){e.preventDefault();openSearch();}});
 
-
-  /* 7) Interactive Lessons card (after login only) — v24: grades grouped
-        in fours (1-4, 5-8, 9-12) to keep the home page organised. */
   function lessonsCard(){
     if(document.getElementById('gate')||document.getElementById('ee-lessons'))return;
-    if(document.body.classList.contains('ee-mission-clean'))return; /* v70 */
+    if(document.body.classList.contains('ee-mission-clean'))return;
     var main=document.querySelector('main')||document.body;
     var d=document.createElement('div');d.id='ee-lessons';
     d.style.cssText='max-width:1180px;margin:18px auto;padding:20px;background:linear-gradient(120deg,#12355b,#0e4a63);border-radius:22px;color:#fff;box-shadow:0 12px 30px rgba(18,53,91,.25)';
@@ -500,8 +399,6 @@
   run();
 })();
 
-/* v22 luxury desk finish — inside only (body.ee-inside); gate untouched.
-   Warm wood-and-gold sheen, lifted tool cards, gold focus rings. */
 (function () {
   'use strict';
   var css = document.createElement('style');
@@ -541,12 +438,6 @@
   }).observe(document.body, { childList: true, subtree: true });
 })();
 
-/* v67: two pages only — entry+welcome one page (gate/code untouched,
-   greeting inside the code card), then the mission page IS home:
-   mission card in front, original seven small circles untouched where
-   the platform renders them, store/today+search quietly below. No
-   separate welcome/home, icons page stays cancelled; Home/back
-   return to the mission. */
 (function () {
   'use strict';
   var QUOTES = ['«التعليم هو أقوى سلاح يمكنك استخدامه لتغيير العالم.»',
@@ -570,11 +461,7 @@
       QUOTES[new Date().getDate() % 3] + '</p>';
     title.parentNode.insertBefore(box, title);
   }
-  /* v69: the platform's own mission (with its seven small circles)
-     IS home. The v67 injected mission card had no circles and sat
-     back-to-back with the original, so it is gone: no second
-     mission in the sequence or the nav stack. Store/today, search
-     and back/home/forward keep working below the original. */
+
   var entered = false;
   function missionHome() {
     gateWelcome();
@@ -599,9 +486,6 @@
   missionHome();
 })();
 
-/* v26 luxury teacher-desk design + navigation polish — inside only.
-   Gate/decryption/exam bank untouched; sequence, search and sections intact.
-   Warm wood, gold trim, chalkboard welcome, desk drawers, big touch targets. */
 (function () {
   'use strict';
   var css = document.createElement('style');
@@ -620,18 +504,18 @@
     '@media(hover:hover){body.ee-inside .card:hover,body.ee-inside article:hover,body.ee-inside .tool:hover,body.ee-inside .tile:hover{transform:translateY(-5px);box-shadow:0 24px 46px rgba(18,53,91,.22),0 6px 14px rgba(242,183,5,.22);border-top-color:#0e7c86}}' +
     'body.ee-inside .card:active,body.ee-inside .tool:active,body.ee-inside .tile:active,body.ee-inside button:active{transform:scale(.98)}' +
     'body.ee-inside [data-ee-icon]::before{width:58px;height:58px;font-size:28px;border-radius:18px 18px 18px 6px;border:2px solid #f2b705;box-shadow:0 10px 22px rgba(18,53,91,.28)}' +
-    /* desk drawers: bigger, clearer active state */
+
     'body.ee-inside .ee-drawer{min-width:64px;min-height:62px;border-radius:16px 16px 8px 8px !important;border-top-width:6px !important;box-shadow:0 8px 20px rgba(90,58,20,.18);transition:transform .2s ease,box-shadow .2s ease,background .2s ease}' +
     'body.ee-inside .ee-drawer .ee-nav-label{font-size:11px}' +
     '@media(hover:hover){body.ee-inside .ee-drawer:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(18,53,91,.24)}}' +
     'body.ee-inside .ee-drawer.ee-active{outline:3px solid #f2b705;outline-offset:2px}' +
     'body.ee-inside .ee-drawer.ee-active .ee-nav-label{color:#ffe9a8}' +
     '@media(max-width:640px){body.ee-inside .ee-drawer{min-width:48px;min-height:56px}body.ee-inside .ee-drawer .ee-nav-label{font-size:9px}}' +
-    /* Interactive Lessons card */
+
     '#ee-lessons{border:3px solid #f2b705 !important;border-radius:28px !important;box-shadow:0 22px 48px rgba(18,53,91,.32) !important;animation:eeRise .5s ease both}' +
     '#ee-lessons a{transition:transform .2s ease,box-shadow .2s ease}' +
     '@media(hover:hover){#ee-lessons a:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(0,0,0,.28)}}' +
-    /* search + fabs */
+
     '.ee-fab{min-height:54px;font-size:16px;border-width:3px}' +
     '.ee-search-box{border-radius:28px;border-top:8px solid #f2b705;animation:eeRise .3s ease both}' +
     '.ee-res{min-height:56px;border-radius:18px}' +
@@ -640,7 +524,7 @@
     'body.ee-inside th{background:linear-gradient(120deg,#12355b,#0e4a63)}' +
     '@media(prefers-reduced-motion:reduce){body.ee-inside main,#ee-lessons,.ee-search-box{animation:none}body.ee-inside .ee-welcome{animation:none}}';
   document.head.appendChild(css);
-  /* navigation: keep active drawer in view, announce current section */
+
   function navPolish(){
     document.querySelectorAll('[data-ee-nav-real]').forEach(function(d){
       var on=d.classList.contains('ee-active');
@@ -653,9 +537,6 @@
   navPolish();
 })();
 
-/* v27 content-coverage gaps panel + broken-PDF click guard.
-   Display only; gate/exam bank untouched. No invented content:
-   states exactly what exists and what is in preparation. */
 (function () {
   var css = document.createElement('style');
   css.textContent =
@@ -669,17 +550,15 @@
     'a.ee-coming{opacity:.75;cursor:not-allowed}';
   document.head.appendChild(css);
 
-  /* broken internal PDFs: badge already added by guardLinks; now also
-     stop the click so teachers never land on a 404 page */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a.ee-coming');
     if (a) { e.preventDefault(); a.setAttribute('aria-disabled', 'true'); }
   }, true);
 
   function coverage() {
-    if (document.getElementById('gate')) return;          /* gate untouched */
+    if (document.getElementById('gate')) return;
     if (!document.body.classList.contains('ee-inside')) return;
-    if (document.body.classList.contains('ee-mission-clean')) return; /* v70 */
+    if (document.body.classList.contains('ee-mission-clean')) return;
     if (document.getElementById('ee-coverage')) return;
     var anchor = document.getElementById('ee-lessons') ||
                  document.querySelector('.ee-welcome');
@@ -705,15 +584,12 @@
   coverage();
 })();
 
-/* v28 Grade 5 Term 1 protected lesson preparation (inside only).
-   New unified-cover file replaces any older Grade 5 Term 1 preparation.
-   Gate and exam bank untouched; platform stays closed as before. */
 (function () {
   var URL = 'https://drive.google.com/file/d/1okadEXxFU5hm6rRcj-bseTlOYuDVFPPs/view?usp=drivesdk';
   function card() {
     if (document.getElementById('gate')) return;
     if (!document.body.classList.contains('ee-inside')) return;
-    if (document.body.classList.contains('ee-mission-clean')) return; /* v70 */
+    if (document.body.classList.contains('ee-mission-clean')) return;
     if (document.getElementById('ee-g5-prep')) return;
     var anchor = document.getElementById('ee-coverage') ||
                  document.getElementById('ee-lessons') ||
@@ -737,10 +613,6 @@
   card();
 })();
 
-/* v29 preparation file lives INSIDE drawer 3 (Preparation) itself:
-   - In Preparation view: Grade 5 Term 1 card is first in main;
-     Interactive Lessons + coverage cards are hidden there.
-   - Elsewhere: lessons/coverage show as before; prep card only on home. */
 (function () {
   function activeDrawer() {
     var d = document.querySelector('[data-ee-nav-real].ee-active');
@@ -760,28 +632,26 @@
       if (coverage) coverage.style.display = 'none';
       if (prep) {
         prep.style.display = '';
-        /* v32: groups box owns the top inside Preparation; moving the
-           hidden prep card here too caused constant DOM churn that
-           cancelled clicks on the Grade 5 file link */
+
         if (!document.getElementById('ee-prep-groups') &&
             (prep.parentNode !== main || main.firstChild !== prep)) {
           main.insertBefore(prep, main.firstChild);
         }
       }
     } else if (a) {
-      /* v43: a numbered section (incl. 1 Guides) never gets home cards */
+
       if (lessons) lessons.style.setProperty('display','none','important');
       if (coverage) coverage.style.setProperty('display','none','important');
       if (prep) prep.style.display = 'none';
     } else if (document.body.classList.contains('ee-other-view') ||
                document.body.classList.contains('ee-prep-view') ||
                document.body.classList.contains('ee-mismatch')) {
-      /* v45: do not fight the section view; home cards stay hidden */
+
       if (lessons) lessons.style.setProperty('display','none','important');
       if (coverage) coverage.style.setProperty('display','none','important');
       if (prep) prep.style.display = 'none';
     } else if (document.body.classList.contains('ee-mission-clean')) {
-      /* v70: mission page shows mission + circles only */
+
       if (lessons) lessons.style.setProperty('display','none','important');
       if (coverage) coverage.style.setProperty('display','none','important');
       if (prep) prep.style.setProperty('display','none','important');
@@ -800,15 +670,6 @@
   sync();
 })();
 
-/* v30 robust Preparation-view fix (inside only; gate/exam bank untouched).
-   Root cause of v29 failure: view detection relied only on an .ee-active
-   drawer / sessionStorage, so entering Preparation via a home card or the
-   sequence tiles (or a re-rendered nav) was not detected, while the
-   Interactive Lessons card is re-created at the top of EVERY view.
-   v30 detects the view from several signals (section heading, drawer,
-   click intent, hash), hides lessons/coverage with !important CSS that
-   survives re-creation, and guarantees the Grade 5 card exists and is
-   first inside Preparation. */
 (function () {
   'use strict';
   var URL = 'https://drive.google.com/file/d/1okadEXxFU5hm6rRcj-bseTlOYuDVFPPs/view?usp=drivesdk';
@@ -817,14 +678,11 @@
   css.textContent =
     'body.ee-prep-view #ee-lessons,body.ee-prep-view #ee-coverage{display:none !important}' +
     'body.ee-prep-view #ee-g5-prep{display:block !important}' +
-    /* v40 audit: these home cards were re-created atop every section */
+
     'body.ee-other-view #ee-lessons,body.ee-other-view #ee-coverage,' +
     'body.ee-other-view .ee-greet,body.ee-other-view .ee-quote,body.ee-other-view .ee-tools-row,' +
     'body.ee-prep-view .ee-greet,body.ee-prep-view .ee-quote,body.ee-prep-view .ee-tools-row{display:none !important}' +
-    /* v45: chosen section != page underneath (e.g. Preparation tile
-       tapped while Teacher Library is still showing): hide the wrong
-       section and home cards entirely, whatever their structure.
-       Only our prep groups / chosen note stay visible. */
+
     'body.ee-mismatch #ee-lessons,body.ee-mismatch #ee-coverage,' +
     'body.ee-mismatch .ee-greet,body.ee-mismatch .ee-quote,body.ee-mismatch .ee-tools-row{display:none !important}' +
 
@@ -833,12 +691,9 @@
     '#ee-chosen-note p{margin:0;color:#43586b;font-size:17px;line-height:1.9}';
   document.head.appendChild(css);
 
-  var intent = ''; /* 'prep' | 'other' | 'home' from last navigation click */
+  var intent = '';
   function norm(x){return (x||'').replace(/\s+/g,' ').trim().toLowerCase();}
-  /* v44: one explicit classifier for the seven sections, ordered so
-     sections never overlap: Record Files before Records, Noor before
-     Guides/Library, Preparation (مكتبة التحاضير) before generic
-     مكتبة, and Guides/Teacher Library only for section 1. */
+
   var SECTION_RE = [
     ['5', /record files|ملفات رصد|ملفات الرصد|سجلات جاهزة/],
     ['2', /\bnoor\b|منصة نور|نور/],
@@ -857,8 +712,6 @@
     if (/listening|الاستماع|planner|مخطط الوحدة|exam|بنك الامتحانات/.test(t)) return 'x';
     return '';
   }
-  var PREP_RE = SECTION_RE[2][1];
-  var OTHER_RE = /guides|أدلة|teacher library|مكتبة المعلم|library|مكتبة|sources and tools|المصادر والأدوات|noor|منصة نور|records|رصد الدرجات|record files|ملفات رصد|writing|أنواع الكتابة|students|منصة الطالب|listening|الاستماع|planner|مخطط الوحدة|exam|بنك الامتحانات/;
   var HOME_RE = /أهلاً بك|welcome, mr|easy english teachers|منصة المعلمين الرئيسية/;
   function headVisible(el){if(!el.getClientRects||!el.getClientRects().length)return false;
     for(var n=el;n&&n!==document.body;n=n.parentElement){var cs=null;
@@ -867,8 +720,7 @@
     return true;}
 
   function headingView() {
-    /* v44: main h1 decides first, then h2; the ordered classifier
-       keeps Noor (2) from ever reading as Guides/Library (1) */
+
     var sels = ['main h1', 'main h2'];
     for (var s = 0; s < sels.length; s++) {
       var heads = document.querySelectorAll(sels[s]);
@@ -881,7 +733,7 @@
         if (sec === '3') return 'prep';
         if (sec) return 'other';
         if (HOME_RE.test(t)) return 'home';
-        if (s === 0) return 'other'; /* unknown h1 is a section */
+        if (s === 0) return 'other';
       }
     }
     return '';
@@ -972,7 +824,7 @@
         if (coverage) coverage.style.setProperty('display', 'none', 'important');
         prep.style.display = 'none';
       } else if (document.body.classList.contains('ee-mission-clean')) {
-        /* v70: mission page shows mission + circles only */
+
         document.body.classList.remove('ee-prep-view');
         if (lessons) lessons.style.setProperty('display', 'none', 'important');
         if (coverage) coverage.style.setProperty('display', 'none', 'important');
@@ -983,14 +835,12 @@
         if (coverage) coverage.style.removeProperty('display');
         prep.style.display = '';
       }
-      /* v45 mismatch guard */
+
       var chosen = window.__eeChosen || '';
       var hsec = headingSection();
       if (chosen && hsec === chosen) { window.__eeChosen = ''; chosen = ''; }
-      /* v49: only a KNOWN different section counts as mismatch.
-         An unknown heading must never hide the section's own
-         content — that made whole sections look empty. */
-      var mismatch = false; /* v63: never hide the page under a stale chosen section */
+
+      var mismatch = false;
       if (chosen && !hsec) { window.__eeChosen = ''; chosen = ''; }
       document.body.classList.toggle('ee-mismatch', mismatch);
       chosenNote(main, mismatch && chosen !== '3' ? chosen : '');
@@ -1013,7 +863,7 @@
       else if (el.classList && el.dataset.eeNavReal==='1' && el.dataset.eeNum) {
         intent = (el.dataset.eeNum === '3') ? 'prep' : 'other';
       } else if (el.id === 'ee-back-btn') intent = 'home';
-      /* v63: no intent guessed from arbitrary button text */
+
     }
     [0, 80, 300, 800].forEach(function (ms) { setTimeout(sync, ms); });
   }, true);
@@ -1027,13 +877,6 @@
   sync();
 })();
 
-/* v32: all three groups CLOSED on entering Preparation (no default
-   open); DOM churn removed so the Grade 5 link click activates.
-   v31 Preparation divided into three grade-group icons (inside only;
-   gate/exam bank untouched): Grades 1-4 / 5-8 / 9-12, each opens its
-   grades with Term 1 / Term 2. Grade 5 Term 1 protected file lives
-   inside Grades 5-8; not-ready terms show in-preparation, no dead links.
-   Interactive Lessons stay hidden inside Preparation (v30 rule kept). */
 (function () {
   'use strict';
   var G5_URL = 'https://drive.google.com/file/d/1okadEXxFU5hm6rRcj-bseTlOYuDVFPPs/view?usp=drivesdk';
@@ -1071,9 +914,6 @@
     { id: '9-12', icon: '🏆', color: '#12355b', grades: [9, 10, 11, 12] }
   ];
 
-  /* v56: protected preparation files, Grades 5-8 both terms,
-     hosted on Drive (anyone-with-link, view/download only) so the
-     platform stays light. Grade 5 Term 1 was already published. */
   var PREP_FILES = {
     '5-1': [G5_URL, 107],
     '5-2': ['https://drive.google.com/file/d/1GGdudhlk-RD_QegLNJ4My0fCW7By3u8R/view?usp=drivesdk', 100],
@@ -1130,7 +970,7 @@
         if (p) p.hidden = false;
       }
     });
-    /* v32: all groups start closed; contents show only after a tap */
+
     return box;
   }
 
@@ -1150,11 +990,10 @@
     try {
       var main = document.querySelector('main') || document.body;
       var box = document.getElementById('ee-prep-groups') || build();
-      /* v32: entering Preparation always starts with all groups closed */
+
       if (!wasInPrep) closeAll(box);
       wasInPrep = true;
-      /* v32: insert once only; never re-insert for position, so a tap
-         on the Grade 5 link is never cancelled by DOM churn */
+
       if (box.parentNode !== main) {
         main.insertBefore(box, main.firstChild);
       }
@@ -1173,23 +1012,6 @@
   sync();
 })();
 
-/* v62: back no longer goes dead after a quick press or a reload
-   (leaving page recorded at press time; stack kept for the tab
-   session), plus an always-on Home button and a you-are-here
-   chip so navigation is as easy as the student platform.
-   v55: back/forward walk the platform's own visited-page stack
-   one step at a time (browser history alone sometimes jumped
-   straight home because section changes replace history entries).
-   v54: smooth navigation motion — press/hover feedback, gentle
-   toolbar/card/frame entrances and a short page transition.
-   v53: Activity Store / Today Board card clearly at the top of the
-   home page, plus simple in-flow back / forward / search buttons.
-   No fixed top/bottom bars: the platform's own icons and small
-   circular numbers are left exactly as they were.
-   v52 cause fixed: the card was gated on body view classes, and an
-   unknown home heading classified the home page as "other", so the
-   card never appeared. Home is now recognised by its welcome/greet
-   block or by the absence of a known section heading. */
 (function () {
   'use strict';
   function hubUrl(view) {
@@ -1204,40 +1026,6 @@
     today: ['لوحة اليوم · Today Board', hubUrl('today')]
   };
 
-  /* v59: back STILL jumped home on the teacher's own entry, so the
-     v58 identity/stack had deeper flaws, all fixed here:
-       (a) pageIdentity read the FIRST h1/h2 in DOM order and any
-           .ee-welcome/.ee-greet anywhere in main — hidden sections
-           and a hidden home band therefore classified every page
-           as the same page (often "home"), so intermediate visits
-           were never recorded and every stack entry opened home.
-           Identity now comes only from VISIBLE headings/bands.
-       (b) navCommit seeded a synthetic "home" entry before the
-           first section even when home was never visited (entry
-           goes welcome -> mission -> home), so
-           back from that section landed home by construction.
-           No synthetic entry any more: back is disabled on the
-           first truly visited page.
-       (c) navCommit collapsed a revisit: arriving at the page
-           equal to stack[idx-1] moved idx back instead of pushing,
-           so home -> A -> B -> A left idx on A with home before
-           it, and back jumped home instead of returning to B.
-           Every fresh visit now pushes; only our own back/forward
-           (or browser popstate) arrival moves the index.
-       (d) recording was blocked forever while body.ee-mismatch
-           was set, and a transient home render while a section
-           loads could be committed as a real home visit between
-           two sections. Recording no longer blocks on mismatch
-           (hidden headings are simply not visible), and after
-           the teacher presses a section circle/tile only that
-           section's identity is committed for a few seconds.
-       (e) learned routes could be poisoned by an unchanged hash
-           (see loadRoutes/labelNav); a recorded hash is trusted
-           only when it belongs to that section.
-     Back/forward move exactly one entry and open it by its
-     verified route; with no verified route they guide to the
-     original circle instead of opening the wrong place. No
-     synthetic click is ever made. */
   var NAV_SECTION_RE = [
     ['5', /record files|ملفات رصد|ملفات الرصد|سجلات جاهزة/],
     ['2', /\bnoor\b|منصة نور|نور/],
@@ -1275,16 +1063,13 @@
     if (!main) return null;
     var hash = location.hash || '';
     var sec = '', title = '', home = false;
-    /* v59: only a VISIBLE welcome/greet band means home; a hidden
-       home band kept in the DOM must not label every section home */
+
     var bands = main.querySelectorAll('.ee-welcome,.ee-greet');
     for (var b = 0; b < bands.length; b++)
       if (navVisible(bands[b]) && !bands[b].closest('#ee-mission-home')) { home = true; break; }
     var mission = document.getElementById('ee-mission-home');
     if (mission && navVisible(mission)) home = true;
-    /* v59: only VISIBLE headings decide, h1 first. A visible h1 is
-       the page title: classified section, home, or an unknown page.
-       With no visible h1, scan visible h2s for a section heading. */
+
     var h1s = main.querySelectorAll('h1');
     for (var i = 0; i < h1s.length; i++) {
       if (h1s[i].closest(NAV_OURS) || !navVisible(h1s[i])) continue;
@@ -1308,10 +1093,7 @@
       }
     }
     if (home && !sec) sec = 'home';
-    /* v59: trust the address-bar hash as this page's route only
-       when it belongs to this section (or the page is home/an
-       unknown page); a leftover hash from the previous page must
-       never be recorded as this section's route */
+
     var trustedHash = hash;
     if (/^[1-7]$/.test(sec) && hash && hash !== '#home') {
       var own = window.eeRouteFor ? window.eeRouteFor(sec) : '';
@@ -1326,8 +1108,7 @@
         if (other) trustedHash = '';
       }
     }
-    /* v71: home is one page — the cleaned mission. A leftover
-       hash must not record the old page as a second home. */
+
     var key = sec === 'home' ? '|home' :
       trustedHash + '|' + (sec || ('page:' + title));
     return { k: key, h: trustedHash, s: sec, t: title };
@@ -1336,8 +1117,7 @@
   var navGoingUntil = 0, navTargetKey = '';
   var navIntentSec = '', navIntentUntil = 0, navPopUntil = 0;
   var navPendingGo = null, navGuidedIdx = -1;
-  /* v62: the visited stack survives a reload/re-entry in the same
-     tab session, so back does not suddenly go dead mid-journey */
+
   try {
     var savedNav = JSON.parse(sessionStorage.getItem('ee:nav69') || 'null');
     if (savedNav && Array.isArray(savedNav.s) && savedNav.s.length &&
@@ -1368,7 +1148,7 @@
       if (chip.textContent !== text) chip.textContent = text;
     }
     document.querySelectorAll('[data-ee-tool="back"]').forEach(function (b) {
-      b.disabled = false; /* v63: back always works; at the first page it goes home */
+      b.disabled = false;
       b.style.opacity = '1';
       b.style.pointerEvents = 'auto';
     });
@@ -1380,13 +1160,7 @@
     });
   }
   function navCommit(id) {
-    /* v59: no synthetic home seed, and no revisit collapse. The
-       first truly visited page starts the stack (back disabled
-       there); every fresh visit pushes, even back to a section
-       visited before, so back always returns to the page the
-       teacher was actually on before this one. Arrival from our
-       own back/forward is handled in navRecord/navGo and never
-       reaches here as a fresh push. */
+
     if (navStack[navIdx] && navStack[navIdx].k === id.k) { navButtons(); return; }
     navStack = navStack.slice(0, navIdx + 1);
     navStack.push(id); navIdx++;
@@ -1397,28 +1171,24 @@
     navTimer = null;
     if (document.getElementById('gate')) return;
     if (!document.body.classList.contains('ee-inside')) return;
-    /* v59: ee-mismatch no longer blocks recording forever; hidden
-       content simply yields no visible heading below */
+
     var id = pageIdentity();
     if (!id || (!id.s && !id.t)) { navSchedule(); return; }
-    /* confirm the same identity twice, 180ms apart, so a transient
-       heading mid-render never becomes a stack entry */
+
     if (id.k !== navPending) { navPending = id.k; navSchedule(); return; }
-    /* arrival from our own back/forward: index already moved in
-       navGo; never push it again as a fresh visit */
+
     if (Date.now() < navGoingUntil) {
       if (id.k === navTargetKey) { navGoingUntil = 0; navTargetKey = ''; navButtons(); }
       else navSchedule();
       return;
     }
-    /* browser back/forward arrival: move the index to the matching
-       adjacent entry instead of pushing a duplicate visit */
+
     if (Date.now() < navPopUntil) {
       navPopUntil = 0;
       if (navStack[navIdx - 1] && navStack[navIdx - 1].k === id.k) { navIdx--; navButtons(); return; }
       if (navStack[navIdx + 1] && navStack[navIdx + 1].k === id.k) { navIdx++; navButtons(); return; }
     }
-    /* v68: guided back/forward arrival moves index, no duplicate push */
+
     if (navGuidedIdx >= 0 && id.s === navIntentSec) {
       navIdx = Math.min(navGuidedIdx, navStack.length - 1);
       navStack[navIdx] = id;
@@ -1426,10 +1196,7 @@
       navIntentSec = ''; navIntentUntil = 0;
       navButtons(); return;
     }
-    /* v59: right after the teacher presses a section circle/tile,
-       only that section may be committed — a transient home or
-       previous-section render while it loads must not become a
-       stack entry that back later lands on */
+
     if (navIntentSec && Date.now() < navIntentUntil && id.s !== navIntentSec) {
       navSchedule(); return;
     }
@@ -1437,7 +1204,7 @@
     navCommit(id);
   }
   function navSchedule() {
-    if (navTimer) return; /* never starve the timer by resetting it */
+    if (navTimer) return;
     navTimer = setTimeout(navRecord, 180);
   }
   function navNote(sec) {
@@ -1463,7 +1230,7 @@
     if (delta < 0 && next < 0) {
       var curId = pageIdentity();
       if (curId && curId.s === 'home') { navButtons(); return; }
-      /* v68: record leaving page + home arrival */
+
       if (curId && (curId.s || curId.t)) navCommit(curId);
       navIntentSec = 'home'; navIntentUntil = Date.now() + 3500;
       navPending = '';
@@ -1479,24 +1246,19 @@
     var route = '';
     if (target.s === 'home') route = '';
     else {
-      /* the section's verified route wins over a recorded hash that
-         belonged to the previous page (hashless section changes) */
+
       var verified = (target.s && window.eeRouteFor) ?
         window.eeRouteFor(target.s) : '';
       if (verified) route = verified;
       else if (!/^[2-7]$/.test(target.s || '') &&
                target.h && target.h !== '#home') route = target.h;
-      /* v63: sections 2-7 have no documented route; a recorded
-         hash may belong to another page, so guide to the original
-         circle instead of opening a wrong section */
+
     }
     if (target.s !== 'home' && !route) { navPendingGo = { idx: next, sec: target.s, until: Date.now() + 60000 }; navNote(target.s); navButtons(); return; }
     var prevIdx = navIdx;
     navIdx = next;
     navTargetKey = target.k;
-    /* v59: a section may take longer than the old 1.4s to render
-       (decrypt/render); while travelling, only the target identity
-       may be recorded, never a transient home in between */
+
     navGoingUntil = Date.now() + 3000;
     navIntentSec = ''; navIntentUntil = 0;
     navPending = '';
@@ -1507,8 +1269,7 @@
     if (target.s === 'home' && window.eeCleanMission) window.eeCleanMission();
     navButtons();
     [60, 350, 800].forEach(function (ms) { setTimeout(run, ms); });
-    /* if the page truly did not move, restore the index and guide
-       instead of leaving back/forward pointing at a phantom step */
+
     setTimeout(function () {
       var now = pageIdentity();
       if (now && before && now.k === before.k && target.k !== before.k) {
@@ -1568,8 +1329,6 @@
   window.eeCloseFrame = closeFrame;
   window.addEventListener('ee:open-frame', function (e) { openFrame(e.detail); });
 
-  /* v60: same visible-only identity as v59 back/forward, so hidden
-     home/section nodes cannot misplace the store/today card. */
   function knownSection(main) {
     var heads = main.querySelectorAll('h1,h2');
     for (var i = 0; i < heads.length; i++) {
@@ -1586,7 +1345,7 @@
     for (var i = 0; i < h1s.length; i++) {
       if (h1s[i].closest(NAV_OURS) || !navVisible(h1s[i])) continue;
       var t = navNorm(h1s[i].textContent);
-      if (t && !NAV_HOME_RE.test(t)) return false; /* unknown page */
+      if (t && !NAV_HOME_RE.test(t)) return false;
     }
     return true;
   }
@@ -1658,8 +1417,7 @@
     }
     show(bar); bar.style.setProperty('display', 'flex', 'important');
     navButtons();
-    /* v58: never move the toolbar once placed — reinserting it during
-       a press can cancel the click and leave back/forward dead */
+
     if (bar.parentNode !== main)
       main.insertBefore(bar, main.firstChild);
     return bar;
@@ -1695,8 +1453,7 @@
     if (!document.body.classList.contains('ee-inside')) return;
     var main = document.querySelector('main');
     if (!main) return;
-    /* v70: clean mission page — no nav/search toolbar, no store
-       card there; inside sections both keep working as in v69 */
+
     var pid = pageIdentity();
     if (document.body.classList.contains('ee-mission-clean') ||
         (pid && pid.s === 'home')) {
@@ -1717,10 +1474,7 @@
   }).observe(document.body, { childList: true, subtree: true,
     attributes: true, attributeFilter: ['class'] });
   document.addEventListener('click', function (e) {
-    /* v59: the teacher's own press on an original circle, a
-       sections tile or a search section result declares the
-       intended section; until it renders, no transient home or
-       previous page may be committed to the visited stack */
+
     var el = e.target && e.target.closest ?
       e.target.closest('[data-ee-nav-real],[data-ee-go]') : null;
     if (el) {
@@ -1732,9 +1486,7 @@
             Date.now() < navPendingGo.until) {
           navGuidedIdx = navPendingGo.idx;
         } else { navPendingGo = null; navGuidedIdx = -1;
-        /* v62: record the page being left right now. It needed two
-           confirmations 180ms apart, so a quick press could leave
-           it unrecorded and back stayed disabled on the next page */
+
         if (Date.now() >= navGoingUntil &&
             !document.getElementById('gate') &&
             document.body.classList.contains('ee-inside')) {
@@ -1766,7 +1518,6 @@
   run();
 })();
 
-
 (function () {
   'use strict';
   var css = document.createElement('style');
@@ -1784,8 +1535,7 @@
   var OURS = '#ee-lessons,#ee-coverage,#ee-g5-prep,#ee-store-links,' +
     '#ee-nav-tools,#ee-prep-groups,#ee-chosen-note,#ee-mission-home,.ee-search-ov';
   var MISSION_RE = /رسالة المنصة|platform mission|our mission/i;
-  /* v71: same home/section signals decorate()/pageIdentity() use;
-     v70's narrower regex + '#home' hash gate missed the real page. */
+
   var HOME_RE = /أهلاً بك|welcome|easy english|منصة المعلمين|رسالة المنصة/i;
   var SECTION_RE = /guides|أدلة|library|مكتبة|sources|مصادر|noor|نور|preparation|تحضير|records|رصد|writing|كتابة|students|طالب|listening|استماع|planner|مخطط|exam|بنك/i;
   function visible(el) {
@@ -1799,10 +1549,7 @@
   }
   function norm(x) { return (x || '').replace(/\s+/g, ' ').trim(); }
   function missionHeading(main) {
-    /* v71: no hash gate — the app routes by SPA hash (Guides is
-       '#/tbooks'), so home is not '#home'. The first visible h1
-       decides, exactly as decorate()/pageIdentity() read it:
-       section h1 = not home, home h1 = mission/home page. */
+
     var h1s = main.querySelectorAll('h1');
     for (var i = 0; i < h1s.length; i++) {
       var h1 = h1s[i];
@@ -1858,7 +1605,7 @@
       });
       ['ee-nav-tools', 'ee-store-links'].forEach(function (id) {
         var el = document.getElementById(id);
-        if (el) el.remove(); 
+        if (el) el.remove();
       });
       document.querySelectorAll('.ee-fab,.ee-top,.ee-greet,.ee-quote,.ee-tools-row')
         .forEach(hide);
@@ -1874,8 +1621,7 @@
           if (sib === node) return;
           if (sib.contains(head)) return;
           if (sib.querySelector && sib.querySelector('[data-ee-nav-real]')) return;
-          /* v71: never hide the mission block itself when it sits
-             beside the home heading band */
+
           if (!sib.matches(OURS) && MISSION_RE.test(norm(sib.textContent))) return;
           hide(sib);
         });
@@ -1889,8 +1635,7 @@
     requestAnimationFrame(function () { tick = false; clean(); });
   }).observe(document.body, { childList: true, subtree: true,
     attributes: true, attributeFilter: ['class'] });
-  /* v71: Home returned to the old uncleaned page (late re-render
-     after the last scheduled clean). Re-clean long + slow tick. */
+
   window.eeCleanMission = function () {
     [0, 150, 450, 900, 1600, 2600].forEach(function (ms) {
       setTimeout(clean, ms);
