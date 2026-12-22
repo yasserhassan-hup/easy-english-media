@@ -472,7 +472,7 @@ footer .preview-note{display:inline-block;background:var(--surface-2);border:1px
 </script><script>
 const norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
 const dec=async(key,buf)=>{const iv=buf.slice(0,12);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,buf.slice(12)))};
-const get=async u=>new Uint8Array(await (await fetch(u,{cache:u.endsWith('m.bin')?'no-cache':'force-cache'})).arrayBuffer());
+const get=async(u,sig)=>new Uint8Array(await (await fetch(u,{cache:u.endsWith('m.bin')?'no-cache':'force-cache',signal:sig})).arrayBuffer());
 const go=async()=>{
   const btn=document.getElementById('go'),err=document.getElementById('err');
   const code=norm(document.getElementById('c').value);
@@ -485,7 +485,7 @@ const go=async()=>{
     let files;
     try{files=JSON.parse(new TextDecoder().decode(await dec(key,m.slice(16))))}catch(e){err.textContent='الكود غير صحيح · Wrong code';document.getElementById('c').value='';btn.disabled=false;return}
     err.textContent='… 0%';let done=0;
-    const one=async f=>{let last;for(let a=0;a<6;a++){try{return {f,d:await dec(key,await get('p/'+f.id+'.bin'+(a?'?r='+a+Date.now():'')))}}catch(e){last=e;await new Promise(r=>setTimeout(r,Math.min(2000,250*Math.pow(2,a))))}}throw last};
+    const one=async f=>{let last;const deadline=(f.size&&f.size>1048576)?30000:20000;for(let a=0;a<6;a++){const ac=new AbortController();const to=setTimeout(()=>{try{ac.abort()}catch(e){}},deadline);try{const d=await dec(key,await get('p/'+f.id+'.bin'+(a?'?r='+a+Date.now():''),ac.signal));clearTimeout(to);return {f,d}}catch(e){clearTimeout(to);last=e;await new Promise(r=>setTimeout(r,Math.min(2000,250*Math.pow(2,a))))}}throw last};
     const data=[];let idx=0;
     const worker=async(list,failed)=>{while(idx<list.length){const f=list[idx++];try{data.push(await one(f));err.textContent='… '+Math.round(100*(++done)/files.length)+'%'}catch(e){failed.push(f)}}};
     let failed=[];
